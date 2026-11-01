@@ -1,0 +1,128 @@
+# República — Simulador da Presidência do Brasil
+
+Next.js 14 + Supabase (login, banco de dados e segurança) + motor de simulação em TypeScript com testes.
+
+## O que já funciona
+
+- **Site de divulgação** com votação animada, painel de dados oficiais com fonte e data, tema claro e escuro.
+- **Site de divulgação** nas cores do Brasil, com simulador econômico, opinião pública, crises e personagens interativos rodando o motor real.
+- **Contas de verdade**: login com Google, cadastro com confirmação de e-mail, login, recuperação de senha, captcha opcional (Cloudflare Turnstile), sair de um aparelho ou de todos.
+- **Progresso na nuvem**: salvamento automático a cada ação, até seis mandatos em andamento por conta, histórico permanente de decisões e conquistas.
+- **Motor econômico** (`src/engine/economia.ts`): hiato do produto e PIB potencial, inflação com expectativas, Copom com regra de Taylor e calendário de oito reuniões, câmbio, 7 rubricas de receita e 8 de despesa da União, juros da dívida, dívida bruta e líquida, balança, reservas, desemprego, informalidade, renda e salário mínimo. Cada mês devolve a decomposição das causas de inflação e atividade.
+- **Regras constitucionais**: quóruns de lei, lei complementar, PEC em dois turnos e impeachment nas duas Casas; noventena do IPI; anterioridade do IR; pisos de saúde e educação; autonomia do Banco Central (LC 179/2021).
+- **Opinião pública transparente** (`src/engine/opiniao.ts`): aprovação por grupo social decomposta por fator, com margem de erro.
+- **Jogabilidade com escolhas difíceis**: agradar o mesmo grupo de novo rende menos; a raiva do eleitor dura mais que a gratidão; o arcabouço limita a despesa nova a 0,30% do PIB por ano (estourar sobe o risco-país); reformas têm apoio extra no primeiro ano; em 2030 a lei eleitoral veda ampliar benefícios e, a partir de julho, pronunciamentos.
+- **Congresso com memória**: partidos que perdem ministério ou são recusados ficam ressentidos por meses; emendas viram fatura que o partido cobra; o presidente da Câmara pode engavetar projetos.
+- **Caricaturas geradas por código** (`src/components/ui/Caricatura.tsx`): cada deputado, senador, ministro e comentarista fictício tem rosto próprio, e a expressão muda conforme a relação com o governo. O presidente escolhe o próprio rosto na posse. Galeria de revisão em `/dev/rostos` (só em desenvolvimento).
+- **Prévias**: antes de decretar ou assinar, o jogo projeta o efeito em 6 e 12 meses sobre IPCA, PIB, primário e dívida.
+
+## Mandato e pontos de partida
+
+- **48 meses**: posse em 5 de janeiro de 2027 (EC 111/2021), eleição em 6 e 27 de outubro de 2030 e dois meses de transição.
+- **Três modos**: a chapa eleita em 2026 (segundo mandato seguido, então em 2030 o seu campo elege um sucessor), a chapa derrotada como hipótese, ou um personagem criado do zero com partido, vice e coligação.
+- **Congresso real**: bancadas eleitas em 2026 para a legislatura 2027–2031 (513 deputados e 81 senadores). Nomes reais só aparecem no registro do resultado; dentro do jogo, pessoas e acontecimentos são fictícios.
+
+## Segurança
+
+- Sessões do Supabase renovadas no middleware; rotas `/jogo` e `/conta` exigem login.
+- RLS em todas as tabelas, limites de tamanho e de registros (`0003_seguranca.sql`) e mandato encerrado travado contra alteração.
+- Redirecionamento depois do login só para caminhos internos conhecidos (`src/lib/destino.ts`).
+- Cabeçalhos: CSP, HSTS, `X-Frame-Options`, `nosniff`, `Referrer-Policy` e `Permissions-Policy` (`next.config.mjs`).
+- No painel do Supabase, ative também: proteção contra senhas vazadas, senha mínima de 8 caracteres, confirmação de e-mail, limites de envio de e-mail e o captcha (Turnstile).
+- A nota é calculada no navegador. Antes de criar um ranking público, recalcule a nota no servidor a partir das decisões salvas.
+
+## Processo legislativo e órgãos de controle
+
+As regras seguem a Constituição, a Resolução 1/2002 do Congresso e os regimentos. O código fica em `src/engine/processo.ts` (ritos, calendário, prazos), `src/engine/instituicoes.ts` (STF, PGR, TCU) e `src/engine/jogo.ts` (tramitação e efeitos).
+
+- **Projeto de lei e lei complementar** (arts. 61, 64 a 69): Câmara como casa iniciadora, Senado como revisora, volta à Câmara se o Senado emendar, sanção ou veto em 15 dias úteis, sanção tácita. O Congresso inclui dispositivos no texto e a AGU aponta os inconstitucionais. Urgência constitucional de 45 dias por Casa. Projeto rejeitado só volta na sessão legislativa seguinte (art. 67).
+- **PEC** (art. 60): três quintos em dois turnos por Casa, volta à Câmara se o Senado mudar o mérito, promulgação pelas Mesas, sem sanção.
+- **Medida provisória** (art. 62): vale na hora, 60 + 60 dias, prazo suspenso no recesso, tranca a pauta da Câmara para lei ordinária depois de 45 dias, comissão mista, projeto de lei de conversão vai à sanção, emenda sem pertinência temática é inconstitucional (ADI 5.127), sem reedição na mesma sessão.
+- **Decreto** (art. 84): pode ser sustado por decreto legislativo (art. 49, V); o governo pode ir ao STF por ADC.
+- **Veto** (art. 66): sessão conjunta em 30 dias, derrubada com 257 deputados e 41 senadores, sobrestamento da pauta, promulgação em 48 horas. Vetos parados atrasam o Orçamento (duodécimos).
+- **Calendário**: recesso em janeiro, posse da legislatura em 1º de fevereiro de 2027, eleição das Mesas em 2027 e 2029, convocação extraordinária, LDO em abril, LOA em dezembro.
+- **STF**: onze ministros, aposentadorias compulsórias em 2028 e 2029, indicação com sabatina e 41 votos secretos no Senado, ADI, ADPF e ADC propostas pelos legitimados do art. 103, liminar com referendo do plenário, AGU na defesa.
+- **TCU**: alertas bimestrais da LRF, parecer prévio sobre as contas em junho, gatilho do arcabouço quando a meta é descumprida, fiscalização de concessões e desestatizações.
+- **PGR**: mandato de dois anos, lista tríplice ou nome alinhado, denúncia por crime comum com autorização de 342 deputados (art. 86).
+- **Impeachment**: precisa de base em crime de responsabilidade e do aceite do presidente da Câmara; 342 votos na Câmara, admissão por maioria simples no Senado e condenação com 54 votos.
+
+## Projeto Supabase já criado
+
+- Projeto `republica` (ref `gujpujgkbsqicjzznvnp`), região São Paulo, organização "República Simulator".
+- Migrações 0001 a 0004 aplicadas e testadas (RLS, travas e limites). O arquivo `.env.local` já tem a URL e a chave publicável.
+- Falta configurar no painel (Authentication): URL do site e de retorno, provedor Google, proteção contra senhas vazadas e senha mínima. Os passos estão abaixo.
+
+## Publicar (cerca de 20 minutos, sem custo)
+
+### 1. Criar o projeto no Supabase
+1. Crie uma conta em [supabase.com](https://supabase.com) e clique em **New project**. Região: **South America (São Paulo)**.
+2. Abra **SQL Editor → New query**, cole o conteúdo de `supabase/migrations/0001_inicial.sql` e clique em **Run**. Depois rode, do mesmo jeito, `0003_seguranca.sql` (limites de tamanho e trava de mandato encerrado).
+
+### 2. Configurar o login
+1. **Authentication → Sign In / Providers → Email**: deixe ligados *Enable Email provider* e *Confirm email*.
+2. **Authentication → URL Configuration**:
+   - *Site URL*: o endereço final (ex.: `https://republica.vercel.app`).
+   - *Redirect URLs*: adicione `https://SEU-DOMINIO/auth/callback` e `http://localhost:3000/auth/callback`.
+3. **Authentication → Emails → Templates** (opcional, para e-mails em português): em *Confirm signup* e *Reset password*, troque o texto e use o link `{{ .ConfirmationURL }}`.
+4. **Login com Google**:
+   - No [Google Cloud Console](https://console.cloud.google.com/apis/credentials), crie um projeto, configure a *Tela de consentimento OAuth* (tipo Externo, nome "República") e crie uma credencial **ID do cliente OAuth** do tipo *Aplicativo da Web*.
+   - Em *URIs de redirecionamento autorizados*, cole o endereço que o Supabase mostra em **Authentication → Sign In / Providers → Google** (algo como `https://SEU-PROJETO.supabase.co/auth/v1/callback`).
+   - Copie o *Client ID* e o *Client secret* para essa mesma tela do Supabase e ligue o provedor Google.
+   - Rode também `supabase/migrations/0002_login_google.sql` no SQL Editor, para o nome da conta Google virar o nome do perfil.
+5. **Proteção contra robôs (recomendado)**: crie um site gratuito no [Cloudflare Turnstile](https://dash.cloudflare.com/?to=/:account/turnstile), ative em **Authentication → Attack Protection → CAPTCHA** com a chave secreta e coloque a chave do site em `NEXT_PUBLIC_TURNSTILE_SITE_KEY`.
+6. Para produção, configure um SMTP próprio em **Authentication → Emails → SMTP Settings** (o servidor de e-mail padrão do Supabase envia poucas mensagens por hora).
+
+### 3. Publicar na Vercel
+1. Suba esta pasta para um repositório no GitHub.
+2. Em [vercel.com](https://vercel.com) → **Add New → Project**, importe o repositório.
+3. Em *Environment Variables*, preencha as variáveis de `.env.example` (URL e chave *anon* ficam em Supabase → Project Settings → API).
+4. Clique em **Deploy**. Depois, aponte seu domínio em **Settings → Domains**.
+
+## Rodar no seu computador
+
+```bash
+npm install
+cp .env.example .env.local   # preencha com os dados do Supabase
+npm run dev                  # http://localhost:3000
+npm test                     # 69 testes
+```
+
+Sem Supabase configurado, `http://localhost:3000/dev/jogo` abre o jogo salvando só no navegador. Essa rota não existe em produção.
+
+## Organização
+
+```
+src/engine/      motor do jogo (sem React, testável)
+  fontes.ts      dados oficiais de calibragem, com fonte e data
+  economia.ts    modelo macroeconômico mensal
+  congresso.ts   513 deputados, 81 senadores, quóruns e votações
+  opiniao.ts     aprovação por grupo, decomposta por fator
+  dados.ts       partidos e bancadas reais de 2026, medidas e crises
+  cenarios.ts    resultado da eleição de 2026 e modos de início
+  jogo.ts        orquestra o mandato; projeções e prévias
+src/components/  interface (site, login, jogo)
+src/app/         páginas e rotas de autenticação
+supabase/        esquema do banco com segurança por linha (RLS)
+```
+
+## Separação de dados
+
+| Tipo | Onde aparece | Marca na tela |
+|---|---|---|
+| Dado real | Ponto de partida (`fontes.ts`) | "dado real", com fonte e data |
+| Projeção de mercado | Focus para câmbio e Selic | "projeção" |
+| Simulado | Tudo a partir de janeiro de 2027 | "simulado" |
+| Real | Partidos, bancadas eleitas em 2026, resultado da eleição | fonte na tela de posse |
+| Ficção | Parlamentares, ministros, comentaristas, manchetes, eventos | "conteúdo fictício do simulador" |
+
+Atualize `src/engine/fontes.ts` quando sair um dado oficial novo; os testes confirmam que o ponto de partida reproduz esses números.
+
+## Próximas etapas do prompt master
+
+- Etapa 4: assessores e medidas escritas com IA generativa, sem a IA alterar os cálculos do motor.
+- Etapa 5: mapa dos 27 estados com dados do TSE e do IBGE, eleição em dois turnos estado a estado, comparação com governos anteriores.
+- Instituições ampliadas: comissões, CPI, vetos, TCU e PGR.
+
+## Sobre "login com Claude"
+
+Não existe um botão "Entrar com Claude" para sites de terceiros: a Anthropic não permite que outros serviços ofereçam login com conta do Claude. Outras opções prontas no Supabase, se quiser além do Google: Apple, Microsoft, GitHub e Discord (Authentication → Sign In / Providers).

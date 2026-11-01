@@ -1,0 +1,485 @@
+'use client';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Anel, Logo, Modal, Simbolo, TemaToggle, iniciais } from '@/components/ui/basicos';
+import { Caricatura } from '@/components/ui/Caricatura';
+import EconomiaPainel from './EconomiaPainel';
+import { Congresso, Gabinete, Imprensa, Pais } from './Telas';
+import { Poderes } from './Poderes';
+import { Articulacao, Catalogo, Final, IndicacaoModal, Resumo, Sancao, Votacao } from './Modais';
+import {
+  agendaCongresso, ajuizar, ajustarAliquota, ajustarDotacao, aplicarDenuncia, aplicarImpeachment, aplicarMP, aplicarPDL, aplicarSabatina, aplicarTramitacao, aplicarVeto,
+  assinar, avancarMes, convocarCongresso, dataMes, deveTerminar, desistirDaGaveta, eleicao, emendas, migrar, negociarPauta, notaFinal, novoJogo, pedirUrgencia,
+  prepararMes, previsao, pronunciamento, pedirSelic, reforcarAGU, resolverEvento, sancionar, sugerirReservas,
+  tramitar, tramitarEspecial, trocaMin, PARTIDOS_ESCOLHA, VERSAO_ESTADO, type ConfigPosse, type Decisao, type EstadoJogo, type FechamentoMes, type Tramitacao,
+} from '@/engine/jogo';
+import { RITOS } from '@/engine/processo';
+import { COMPROMISSOS, DIFS, ELEICAO_MES, ESPECTROS, M, P, TOTAL_MESES, type CompromissoId, type DifId } from '@/engine/dados';
+import { CENARIOS, ELEICAO_2026, type ModoInicio } from '@/engine/cenarios';
+import { criaClienteNavegador } from '@/lib/supabase/client';
+
+export interface Usuario { id: string; nome: string; email: string }
+export interface ResumoMandato { id: string; nome_presidente: string; campo: string; dificuldade: string; mes: number; status: string; resultado: string | null; nota: number | null; letra: string | null; atualizado_em: string }
+
+type ModalJogo =
+  | { k: 'catalogo' }
+  | { k: 'articula'; id: string }
+  | { k: 'votacao'; titulo: string; sub?: string; t: Tramitacao; base: EstadoJogo; resolve: () => void }
+  | { k: 'sancao'; n: number }
+  | { k: 'indicacao'; cargo: 'STF' | 'PGR' }
+  | { k: 'resumo'; fech: FechamentoMes }
+  | { k: 'final' }
+  | { k: 'conta' }
+  | null;
+
+const ICO: Record<string, JSX.Element> = {
+  gabinete: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M4 20h16M6 20V9l6-5 6 5v11M10 20v-5h4v5" /></svg>,
+  economia: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M4 20h16M6 16l4-5 3 3 5-7" /></svg>,
+  congresso: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M3 18a9 9 0 0 1 18 0M7 18a5 5 0 0 1 10 0" /></svg>,
+  pais: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="9" cy="8" r="3" /><circle cx="17" cy="9" r="2.4" /><path d="M3 19c.6-3 3-5 6-5s5.4 2 6 5M15 15c2.8-.3 5 1.2 6 4" /></svg>,
+  poderes: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M3 9l9-5 9 5M5 9v9M9.5 9v9M14.5 9v9M19 9v9M3 20h18" /></svg>,
+  imprensa: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M7 9h10M7 13h10M7 16h6" /></svg>,
+};
+const TABS: [string, string][] = [['gabinete', 'Gabinete'], ['economia', 'Economia'], ['congresso', 'Congresso'], ['poderes', 'Poderes'], ['pais', 'País'], ['imprensa', 'Imprensa']];
+
+/* ---------- persistência ---------- */
+interface Persistencia {
+  criar: (s: EstadoJogo) => Promise<string>;
+  salvar: (id: string, s: EstadoJogo, log: Decisao[]) => Promise<void>;
+  carregar: (id: string) => Promise<EstadoJogo>;
+  listar: () => Promise<ResumoMandato[]>;
+  abandonar: (id: string) => Promise<void>;
+}
+function persistenciaNuvem(uid: string): Persistencia {
+  const sb = criaClienteNavegador();
+  const campos = (s: EstadoJogo) => {
+    const n = s.fim ? notaFinal(s) : null;
+    return {
+      mes: s.mes, estado: { ...s, log: [] }, versao_estado: s.v, status: s.fim ? 'encerrado' : 'ativo',
+      resultado: s.fim ? (s.fim.tipo === 'eleito' ? 'Reeleito' : s.fim.tipo === 'derrotado' ? 'Derrotado na eleição' : 'Afastado por impeachment') : null,
+      nota: n?.nota ?? null, letra: n?.letra ?? null,
+    };
+  };
+  return {
+    async criar(s) {
+      const { data, error } = await sb.from('mandatos').insert({ user_id: uid, nome_presidente: s.nome, campo: s.esp, dificuldade: s.dif, ...campos(s) }).select('id').single();
+      if (error) throw new Error(/Limite/.test(error.message) ? 'Você já tem seis mandatos em andamento. Encerre ou abandone um para começar outro.' : 'Não foi possível criar o mandato. Verifique sua conexão.');
+      return data.id as string;
+    },
+    async salvar(id, s, log) {
+      const { error } = await sb.from('mandatos').update(campos(s)).eq('id', id);
+      if (error) throw error;
+      if (log.length) {
+        const { error: e2 } = await sb.from('decisoes').insert(log.map((d) => ({ mandato_id: id, user_id: uid, mes: d.mes, tipo: d.tipo.slice(0, 40), descricao: d.descricao.slice(0, 500), dados: d.dados ?? null })));
+        if (e2) throw e2;
+      }
+      if (s.fim) {
+        const n = notaFinal(s);
+        await sb.from('conquistas').upsert(n.carimbos.map(([c]) => ({ user_id: uid, codigo: c, mandato_id: id })), { onConflict: 'user_id,codigo', ignoreDuplicates: true });
+      }
+    },
+    async carregar(id) {
+      const { data, error } = await sb.from('mandatos').select('estado').eq('id', id).single();
+      if (error) throw error;
+      return data.estado as EstadoJogo;
+    },
+    async listar() {
+      const { data } = await sb.from('mandatos').select('id,nome_presidente,campo,dificuldade,mes,status,resultado,nota,letra,atualizado_em').neq('status', 'abandonado').order('atualizado_em', { ascending: false });
+      return (data ?? []) as ResumoMandato[];
+    },
+    async abandonar(id) { await sb.from('mandatos').update({ status: 'abandonado' }).eq('id', id); },
+  };
+}
+/** Modo local, só para desenvolvimento sem Supabase. */
+function persistenciaLocal(): Persistencia {
+  const ler = (): Record<string, EstadoJogo> => { try { return JSON.parse(localStorage.getItem('rep-dev') || '{}'); } catch { return {}; } };
+  const grava = (x: Record<string, EstadoJogo>) => { try { localStorage.setItem('rep-dev', JSON.stringify(x)); } catch {} };
+  return {
+    async criar(s) { const id = 'local-' + Date.now(); const x = ler(); x[id] = s; grava(x); return id; },
+    async salvar(id, s) { const x = ler(); x[id] = { ...s, log: [] }; grava(x); },
+    async carregar(id) { return ler()[id]; },
+    async listar() { return Object.entries(ler()).map(([id, s]) => ({ id, nome_presidente: s.nome, campo: s.esp, dificuldade: s.dif, mes: s.mes, status: s.fim ? 'encerrado' : 'ativo', resultado: s.fim?.tipo ?? null, nota: s.fim ? notaFinal(s).nota : null, letra: s.fim ? notaFinal(s).letra : null, atualizado_em: new Date().toISOString() })); },
+    async abandonar(id) { const x = ler(); delete x[id]; grava(x); },
+  };
+}
+
+/* ===================== APP ===================== */
+export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario; mandatos: ResumoMandato[]; local?: boolean }) {
+  const db = useMemo(() => (local ? persistenciaLocal() : persistenciaNuvem(usuario.id)), [local, usuario.id]);
+  const [tela, setTela] = useState<'lista' | 'posse' | 'jogo'>(mandatos.some((m) => m.status === 'ativo') ? 'lista' : 'posse');
+  const [lista, setLista] = useState(mandatos);
+  const [mid, setMid] = useState<string | null>(null);
+  const [s, setS] = useState<EstadoJogo | null>(null);
+  const [tab, setTab] = useState('gabinete');
+  const [modal, setModal] = useState<ModalJogo>(null);
+  const [salvo, setSalvo] = useState<'salvo' | 'salvando' | 'erro'>('salvo');
+  const [erro, setErro] = useState('');
+  const [explic, setExplic] = useState<FechamentoMes['explicacao'] | null>(null);
+  const [lido, setLido] = useState(0);
+  const logPend = useRef<Decisao[]>([]);
+  const timer = useRef<ReturnType<typeof setTimeout>>();
+  const sRef = useRef<EstadoJogo | null>(null);
+  sRef.current = s;
+
+  /** Toda mudança de estado passa por aqui: separa o log de decisões e agenda o salvamento. */
+  const atualiza = useCallback((novo: EstadoJogo) => {
+    if (novo.log.length) { logPend.current.push(...novo.log); novo = { ...novo, log: [] }; }
+    setS(novo);
+  }, []);
+
+  const salvarAgora = useCallback(async () => {
+    const atual = sRef.current; if (!atual || !mid) return;
+    const log = logPend.current; logPend.current = [];
+    setSalvo('salvando');
+    try { await db.salvar(mid, atual, log); setSalvo('salvo'); }
+    catch { logPend.current = [...log, ...logPend.current]; setSalvo('erro'); }
+  }, [db, mid]);
+
+  useEffect(() => {
+    if (!s || !mid) return;
+    clearTimeout(timer.current);
+    timer.current = setTimeout(salvarAgora, 900);
+    return () => clearTimeout(timer.current);
+  }, [s, mid, salvarAgora]);
+
+  useEffect(() => {
+    const sai = () => { if (document.visibilityState === 'hidden') salvarAgora(); };
+    document.addEventListener('visibilitychange', sai);
+    return () => document.removeEventListener('visibilitychange', sai);
+  }, [salvarAgora]);
+
+  /* ---------- fluxos com votação ---------- */
+  const mostraVotacao = (titulo: string, t: Tramitacao, base: EstadoJogo, sub?: string) =>
+    new Promise<void>((resolve) => setModal({ k: 'votacao', titulo, sub, t, base, resolve }));
+
+  const assinarMedida = (id: string, base: EstadoJogo | null = s) => {
+    if (!base) return;
+    const r = assinar(base, id);
+    if (!r.precisaVotar) { atualiza(r.s); setModal(null); return; }
+    atualiza(r.s);
+    setModal({ k: 'articula', id });
+  };
+  const levarAoPlenario = async (id: string) => {
+    if (!s) return;
+    const m = M[id];
+    const base = structuredClone(s);
+    const t = tramitar(base, m.ideo, m.tipo, id);
+    await mostraVotacao(m.n, t, base, RITOS[m.tipo].nome);
+    const n = aplicarTramitacao(base, id, t);
+    atualiza(n);
+    const a = n.autografos.find((x) => x.medida === id);
+    setModal(a ? { k: 'sancao', n: a.n } : null);
+  };
+  const votarMP = async (st: EstadoJogo, id: string) => {
+    const base = structuredClone(st);
+    const t = tramitar(base, M[id].ideo, 'MPV', id);
+    await mostraVotacao(`Conversão da MP: ${M[id].n}`, t, base, 'Medida provisória');
+    return aplicarMP(base, id, t);
+  };
+  const votarMPAgora = async (id: string) => { if (!s) return; const n = await votarMP(s, id); atualiza(n); const a = n.autografos.find((x) => x.medida === id && x.origem === 'mp'); setModal(a ? { k: 'sancao', n: a.n } : null); };
+  const indicar = async (cargo: 'STF' | 'PGR', i: number) => {
+    if (!s) return;
+    const ind = s.indicacoes.find((x) => x.cargo === cargo); if (!ind) return;
+    const c = ind.candidatos[i];
+    const base = structuredClone(s);
+    const t = tramitarEspecial(base, 'SAB', c.ideo, c.vies);
+    await mostraVotacao(`Sabatina de ${c.nome}`, t, base, cargo === 'STF' ? 'Indicação ao Supremo Tribunal Federal' : 'Indicação à Procuradoria-Geral da República');
+    atualiza(aplicarSabatina(base, cargo, i, t));
+    setModal(null);
+  };
+
+  const encerrarMes = async () => {
+    if (!s || (s.ev && s.evRes == null)) return;
+    let st = s;
+    // sessão do Congresso: MPs no prazo, vetos e decretos legislativos
+    const ag = agendaCongresso(st); st = ag.s;
+    for (const it of ag.itens) {
+      if (it.k === 'mp') st = await votarMP(st, it.id);
+      else if (it.k === 'veto') {
+        const v = st.vetos.find((x) => x.n === it.n); if (!v) continue;
+        const base = structuredClone(st);
+        const t = tramitarEspecial(base, 'VETO', v.ideo, v.vies);
+        await mostraVotacao(`Veto ${v.total ? 'total' : 'parcial'}: ${v.titulo}`, t, base, 'Sessão conjunta do Congresso Nacional');
+        st = aplicarVeto(base, v.n, t);
+      } else {
+        const base = structuredClone(st);
+        const t = tramitarEspecial(base, 'PDL', M[it.id].ideo, 0.3);
+        await mostraVotacao(`Decreto legislativo para sustar: ${M[it.id].n}`, t, base, 'Art. 49, V');
+        st = aplicarPDL(base, it.id, t);
+      }
+    }
+    const r = avancarMes(st);
+    st = r.s;
+    if (r.fech.pedeImpeachment) {
+      const base = structuredClone(st);
+      const t = tramitarEspecial(base, 'IMP', st.ideo);
+      await mostraVotacao('Processo de impeachment', t, base, 'Crime de responsabilidade · Lei 1.079/1950');
+      st = aplicarImpeachment(base, t);
+    } else if (r.fech.pedeDenuncia) {
+      const base = structuredClone(st);
+      const t = tramitarEspecial(base, 'DEN', st.ideo);
+      await mostraVotacao('Denúncia da PGR contra o presidente', t, base, 'Crime comum · art. 86');
+      st = aplicarDenuncia(base, t);
+    }
+    if (st.fim) { atualiza(st); setModal({ k: 'final' }); return; }
+    if (deveTerminar(st)) { st = eleicao(st); atualiza(st); setModal({ k: 'final' }); return; }
+    st = prepararMes(st);
+    atualiza(st);
+    setExplic(r.fech.explicacao);
+    setModal({ k: 'resumo', fech: r.fech });
+    window.scrollTo(0, 0);
+  };
+
+  /* ---------- lista e posse ---------- */
+  const abrir = async (id: string) => {
+    setErro('');
+    try {
+      const bruto = await db.carregar(id);
+      const e = bruto ? migrar(bruto) : null;
+      if (!e || e.v !== VERSAO_ESTADO) { setErro('Este mandato foi salvo numa versão antiga do jogo e não pode ser aberto.'); return; }
+      setMid(id); setS(e); setTab('gabinete'); setTela('jogo'); setLido(e.mes);
+      if (e.fim) setModal({ k: 'final' });
+    } catch { setErro('Não foi possível abrir o mandato. Verifique sua conexão.'); }
+  };
+  const tomarPosse = async (cfg: ConfigPosse) => {
+    setErro('');
+    const novo = prepararMes(novoJogo(cfg));
+    try {
+      const id = await db.criar(novo);
+      logPend.current = [...novo.log];
+      setMid(id); setS({ ...novo, log: [] }); setTab('gabinete'); setTela('jogo');
+    } catch (e) { setErro((e as Error).message); }
+  };
+  const voltarLista = async () => { await salvarAgora(); setModal(null); setS(null); setMid(null); setLista(await db.listar()); setTela('lista'); };
+
+  /* ---------- render ---------- */
+  if (tela !== 'jogo' || !s) {
+    return (
+      <>
+        <TopoSimples usuario={usuario} onConta={() => setModal({ k: 'conta' })} local={local} />
+        <main className="wrap">
+          {erro && <p className="erro" style={{ marginTop: 16 }} role="alert">{erro}</p>}
+          {tela === 'lista' ? <ListaMandatos lista={lista} onAbrir={abrir} onNovo={() => setTela('posse')} onAbandonar={async (id) => { await db.abandonar(id); setLista(await db.listar()); }} />
+            : <Posse nomePadrao={usuario.nome} onPosse={tomarPosse} onVoltar={lista.length ? () => setTela('lista') : undefined} />}
+        </main>
+        {modal?.k === 'conta' && <ContaModal usuario={usuario} onFechar={() => setModal(null)} local={local} />}
+      </>
+    );
+  }
+
+  const base = Math.round(previsao(s, s.ideo, 'PL').camara.mean);
+  const novas = s.feed.some((i) => i.mes >= lido) && tab !== 'imprensa';
+  const irTab = (t: string) => { setTab(t); if (t === 'imprensa') setLido(s.mes + 1); window.scrollTo(0, 0); };
+
+  return (
+    <>
+      <header className="apptop">
+        <div className="wrap">
+          <Logo href={local ? '#' : '/'} curto />
+          <div className="quando"><b>{dataMes(s.mes).replace(/^./, (c) => c.toUpperCase())}</b><span>Mês {s.mes + 1} de {TOTAL_MESES} · {s.urna ? 'transição até 5 de janeiro de 2031' : s.mes === ELEICAO_MES ? 'eleição neste mês' : `eleição em ${ELEICAO_MES - s.mes} meses`}</span></div>
+          <div className="medidores">
+            <div className="med-i" title="Aprovação"><Anel v={s.op.aprov} cor={s.op.aprov >= 45 ? 'var(--verde)' : s.op.aprov >= 30 ? 'var(--ouro)' : 'var(--red)'} /><div><b>{Math.round(s.op.aprov)}%</b><span>Aprovação</span></div></div>
+            <div className="med-i mcp" title="Capital político"><Anel v={s.cp} cor="var(--ouro)" /><div><b>{Math.round(s.cp)}</b><span>Capital</span></div></div>
+            <div className="med-i" title="Votos com o governo na Câmara"><Anel v={base / 5.13} cor={base >= 308 ? 'var(--verde)' : base >= 257 ? 'var(--ouro)' : 'var(--red)'} /><div><b>{base}</b><span>Base</span></div></div>
+          </div>
+          <span className="salvo" aria-live="polite">{salvo === 'salvando' ? 'Salvando…' : salvo === 'erro' ? 'Sem conexão: tentando de novo' : 'Salvo'}</span>
+          <button onClick={() => setModal({ k: 'conta' })} aria-label="Sua conta" style={{ borderRadius: '50%', overflow: 'hidden' }}><Caricatura semente={`pres:${s.nome}`} fem={s.avatar.fem} variacao={s.avatar.variacao} cor="#F2C14E" humor={(s.op.aprov - 40) / 20} tamanho={36} /></button>
+        </div>
+        <div className="tabsbar"><div className="wrap"><nav className="tabs" role="tablist">
+          {TABS.map(([id, n]) => (
+            <button key={id} className="tab" role="tab" aria-selected={tab === id} onClick={() => irTab(id)}>
+              {ICO[id]}{n}{((id === 'imprensa' && novas) || (id === 'gabinete' && s.ev && s.evRes == null && tab !== 'gabinete')) && <span className="badge" />}
+            </button>
+          ))}
+        </nav></div></div>
+      </header>
+      <main className="wrap app">
+        {tab === 'gabinete' && <Gabinete s={s} onCatalogo={() => setModal({ k: 'catalogo' })} onEvento={(i) => atualiza(resolverEvento(s, i))} onPronun={() => atualiza(pronunciamento(s))} onEncerrar={encerrarMes} irPara={irTab}
+          onNegociar={() => { const id = s.medida!.id; const n = negociarPauta(s); atualiza(n); if (n.pautaLiberada) assinarMedida(id, n); }}
+          onUrgencia={() => { const id = s.medida!.id; const n = pedirUrgencia(s); atualiza(n); if (n.pautaLiberada) assinarMedida(id, n); }}
+          onDesistir={() => atualiza(desistirDaGaveta(s))} onConvocar={() => atualiza(convocarCongresso(s))}
+          onSancao={(n) => setModal({ k: 'sancao', n })} onIndicacao={(cargo) => setModal({ k: 'indicacao', cargo })} onVotarMP={votarMPAgora} />}
+        {tab === 'poderes' && <Poderes s={s} onAGU={(n) => atualiza(reforcarAGU(s, n))} onAjuizar={(i) => atualiza(ajuizar(s, i))} onSancao={(n) => setModal({ k: 'sancao', n })} onIndicacao={(cargo) => setModal({ k: 'indicacao', cargo })} onVotarMP={votarMPAgora} />}
+        {tab === 'economia' && <EconomiaPainel s={s} acoes={{ aliquota: (k, v) => atualiza(ajustarAliquota(s, k, v)), dotacao: (k, v) => atualiza(ajustarDotacao(s, k, v)), selic: (v) => atualiza(pedirSelic(s, v)), reservas: (v) => atualiza(sugerirReservas(s, v)) }} />}
+        {tab === 'congresso' && <Congresso s={s} onEmenda={(p) => atualiza(emendas(s, p))} onMin={(pa, p) => atualiza(trocaMin(s, pa, p))} />}
+        {tab === 'pais' && <Pais s={s} ultimaExplicacao={explic} />}
+        {tab === 'imprensa' && <Imprensa s={s} />}
+      </main>
+
+      {modal?.k === 'catalogo' && <Catalogo s={s} onFechar={() => setModal(null)} onAssinar={assinarMedida} />}
+      {modal?.k === 'articula' && <Articulacao s={s} id={modal.id} onEmenda={(p) => atualiza(emendas(s, p))} onVotar={() => levarAoPlenario(modal.id)} onRetirar={() => setModal(null)} />}
+      {modal?.k === 'votacao' && <Votacao s={modal.base} titulo={modal.titulo} sub={modal.sub} t={modal.t} onFim={() => { const r = modal.resolve; setModal(null); r(); }} />}
+      {modal?.k === 'sancao' && (() => { const a = s.autografos.find((x) => x.n === modal.n); return a ? <Sancao s={s} a={a} onDepois={() => setModal(null)} onDecidir={(v, total, motivo) => { atualiza(sancionar(s, a.n, v, total, motivo)); setModal(null); }} /> : null; })()}
+      {modal?.k === 'indicacao' && (() => { const ind = s.indicacoes.find((x) => x.cargo === modal.cargo); return ind ? <IndicacaoModal s={s} ind={ind} onFechar={() => setModal(null)} onIndicar={(i) => indicar(modal.cargo, i)} /> : null; })()}
+      {modal?.k === 'resumo' && <Resumo s={s} fech={modal.fech} onFechar={() => setModal(null)} />}
+      {modal?.k === 'final' && s.fim && <Final s={s} onNovo={async () => { await salvarAgora(); setModal(null); setS(null); setMid(null); setTela('posse'); }} onLista={voltarLista} />}
+      {modal?.k === 'conta' && <ContaModal usuario={usuario} onFechar={() => setModal(null)} onLista={voltarLista} local={local} />}
+    </>
+  );
+}
+
+/* ===================== peças ===================== */
+function TopoSimples({ usuario, onConta, local }: { usuario: Usuario; onConta: () => void; local?: boolean }) {
+  return (
+    <header className="apptop"><div className="wrap">
+      <Logo href={local ? '#' : '/'} />
+      <div style={{ marginLeft: 'auto', display: 'flex', gap: 10, alignItems: 'center' }}>
+        <TemaToggle />
+        <span className="muted" style={{ fontSize: 13 }}>{usuario.nome}</span>
+        <button className="avatar" onClick={onConta} aria-label="Sua conta">{iniciais(usuario.nome)}</button>
+      </div>
+    </div></header>
+  );
+}
+
+function ListaMandatos({ lista, onAbrir, onNovo, onAbandonar }: { lista: ResumoMandato[]; onAbrir: (id: string) => void; onNovo: () => void; onAbandonar: (id: string) => void }) {
+  const [confirma, setConfirma] = useState<string | null>(null);
+  const ativos = lista.filter((m) => m.status === 'ativo');
+  const encerrados = lista.filter((m) => m.status === 'encerrado');
+  const campo = (id: string) => ESPECTROS.find((e) => e.id === id)?.nome ?? id;
+  return (
+    <div className="posse">
+      <div><span className="eyebrow">Seus mandatos</span><h1 style={{ marginTop: 12 }}>De volta ao Planalto.</h1></div>
+      <section className="card">
+        <div className="head"><h2>Em andamento</h2><button className="btn gold sm" onClick={onNovo} disabled={ativos.length >= 6}>Novo mandato</button></div>
+        {!ativos.length && <p className="muted">Nenhum mandato em andamento.</p>}
+        {ativos.map((m) => (
+          <div className="mandato-l" key={m.id}>
+            <div><b>{m.nome_presidente}</b><div className="muted" style={{ fontSize: 13 }}>{campo(m.campo)} · {DIFS[m.dificuldade as DifId]?.nome} · {dataMes(m.mes)}</div></div>
+            <div className="row">
+              <button className="btn ghost sm" style={{ color: 'var(--red)' }} onClick={() => (confirma === m.id ? onAbandonar(m.id) : setConfirma(m.id))}>{confirma === m.id ? 'Confirmar' : 'Abandonar'}</button>
+              <button className="btn gold sm" onClick={() => onAbrir(m.id)}>Continuar</button>
+            </div>
+          </div>
+        ))}
+      </section>
+      {encerrados.length > 0 && (
+        <section className="card">
+          <div className="head"><h2>Mandatos encerrados</h2></div>
+          {encerrados.map((m) => (
+            <div className="mandato-l" key={m.id}>
+              <div><b>{m.nome_presidente}</b><div className="muted" style={{ fontSize: 13 }}>{campo(m.campo)} · {m.resultado}</div></div>
+              <button className="btn ghost sm" onClick={() => onAbrir(m.id)}><span className="num" style={{ color: 'var(--ouro-txt)' }}>{m.letra} · {m.nota}</span></button>
+            </div>
+          ))}
+        </section>
+      )}
+    </div>
+  );
+}
+
+function Posse({ nomePadrao, onPosse, onVoltar }: { nomePadrao: string; onPosse: (c: ConfigPosse) => void; onVoltar?: () => void }) {
+  const [modo, setModo] = useState<ModoInicio>('eleito');
+  const [nome, setNome] = useState(nomePadrao);
+  const [partido, setPartido] = useState('PSD');
+  const [vice, setVice] = useState({ nome: '', partido: 'MDB' });
+  const [colig, setColig] = useState<string[]>([]);
+  const [dif, setDif] = useState<DifId>('normal');
+  const [comp, setComp] = useState<CompromissoId[]>([]);
+  const [enviando, setEnviando] = useState(false);
+  const [avatar, setAvatar] = useState({ variacao: 0, fem: false });
+  const toggle = (id: CompromissoId) => setComp((c) => (c.includes(id) ? c.filter((x) => x !== id) : c.length < 3 ? [...c, id] : [...c.slice(1), id]));
+  const toggleColig = (id: string) => setColig((c) => (c.includes(id) ? c.filter((x) => x !== id) : c.length < 4 ? [...c, id] : c));
+  const pronto = comp.length === 3 && nome.trim().length >= 2 && (modo !== 'livre' || vice.nome.trim().length >= 2);
+  const cen = modo === 'livre' ? null : CENARIOS[modo];
+  const chapa = cen ? [...new Set([cen.partido, cen.vicePartido, ...cen.coligacao])] : [...new Set([partido, vice.partido, ...colig])];
+  const cadeiras = chapa.reduce((a, id) => a + (P[id]?.cad ?? 0), 0);
+  const senadores = chapa.reduce((a, id) => a + (P[id]?.sen ?? 0), 0);
+  const MODOS: { id: ModoInicio; t: string; sub: string; d: string; extra?: string }[] = [
+    { id: 'eleito', t: CENARIOS.eleito.titulo, sub: CENARIOS.eleito.sub, d: CENARIOS.eleito.chapa, extra: `${CENARIOS.eleito.turno2.toLocaleString('pt-BR')}% no 2º turno` },
+    { id: 'derrotado', t: CENARIOS.derrotado.titulo, sub: CENARIOS.derrotado.sub, d: CENARIOS.derrotado.chapa, extra: `${CENARIOS.derrotado.turno2.toLocaleString('pt-BR')}% no 2º turno` },
+    { id: 'livre', t: 'Do zero', sub: 'Personagem próprio', d: 'Seu nome, seu partido, seu vice e a sua coligação.' },
+  ];
+  return (
+    <div className="posse">
+      <div>
+        <Simbolo style={{ width: 70, height: 87 }} titulo="Símbolo da República" />
+        <div style={{ height: 14 }} />
+        <span className="eyebrow">Posse · {ELEICAO_2026.posse}</span>
+        <h1 style={{ marginTop: 12 }}>Monte o seu governo.</h1>
+        <p className="muted" style={{ marginTop: 10, fontSize: 16 }}>Quarenta e oito meses, com o Congresso eleito em 2026 e a economia real. {onVoltar && <button className="btn ghost sm" onClick={onVoltar} style={{ marginLeft: 8 }}>Voltar aos mandatos</button>}</p>
+      </div>
+
+      <section className="card">
+        <div className="head" style={{ marginBottom: 8 }}><h3>1. Como você chega ao Planalto</h3></div>
+        <div className="esc-grid c3">{MODOS.map((m) => (
+          <button key={m.id} className="esc modo" aria-pressed={modo === m.id} onClick={() => setModo(m.id)}>
+            <span className="lbl">{m.sub}</span><b style={{ fontSize: 15 }}>{m.t}</b><small>{m.d}</small>{m.extra && <small className="num">{m.extra}</small>}
+          </button>
+        ))}</div>
+        {cen && (
+          <div className="cenario">
+            <p style={{ fontSize: 14 }}>{cen.d}</p>
+            <div className="chips-row" style={{ marginTop: 8 }}>{cen.coligacao.map((id) => <span key={id} className="chipg" style={{ borderColor: P[id].cor }}>{id}</span>)}{cen.apoio.map((id) => <span key={id} className="chipg" style={{ opacity: 0.7 }}>{id} (apoio)</span>)}</div>
+            <p className="dim" style={{ fontSize: 12.5, marginTop: 8 }}>Resultado oficial: 1º turno em {ELEICAO_2026.turno1} ({cen.turno1.toLocaleString('pt-BR')}%), 2º turno em {ELEICAO_2026.turno2} ({cen.turno2.toLocaleString('pt-BR')}%). Os nomes reais ficam só neste registro: no jogo, os acontecimentos são fictícios e o presidente leva o nome que você escolher.</p>
+          </div>
+        )}
+      </section>
+
+      <section className="card" style={{ display: 'flex', gap: 18, alignItems: 'center', flexWrap: 'wrap' }}>
+        <Caricatura semente={`pres:${nome.trim() || 'Presidente'}`} fem={avatar.fem} variacao={avatar.variacao} cor={P[cen?.partido ?? partido].cor} humor={0.6} tamanho={104} titulo="Rosto do presidente" />
+        <div className="stack" style={{ flex: '1 1 240px', minWidth: 0 }}>
+          <div className="campo-f"><label htmlFor="p-nome">Nome no jogo</label><input id="p-nome" type="text" maxLength={40} value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Como o país vai te chamar" /></div>
+          <div className="row">
+            <button className="btn ghost sm" onClick={() => setAvatar((a) => ({ ...a, variacao: a.variacao + 1 }))}>Outro rosto</button>
+            <button className="btn ghost sm" aria-pressed={avatar.fem} onClick={() => setAvatar((a) => ({ ...a, fem: !a.fem }))}>{avatar.fem ? 'Presidenta' : 'Presidente'}</button>
+          </div>
+        </div>
+      </section>
+
+      {modo === 'livre' && (
+        <section className="card">
+          <div className="head" style={{ marginBottom: 8 }}><h3>Partido, vice e coligação</h3></div>
+          <div className="lbl" style={{ marginBottom: 6 }}>Seu partido</div>
+          <div className="part-grid">{PARTIDOS_ESCOLHA.map((p) => (
+            <button key={p.id} className="esc part" aria-pressed={partido === p.id} onClick={() => { setPartido(p.id); setColig((c) => c.filter((x) => x !== p.id)); }}>
+              <span className="dot" style={{ background: p.cor }} /><b>{p.id}</b><small className="num">{p.cad} dep. · {p.sen} sen.</small>
+            </button>
+          ))}</div>
+          <div className="row" style={{ marginTop: 14, gap: 12, alignItems: 'flex-end' }}>
+            <div className="campo-f" style={{ flex: '1 1 200px' }}><label htmlFor="v-nome">Nome do vice</label><input id="v-nome" type="text" maxLength={40} value={vice.nome} onChange={(e) => setVice((v) => ({ ...v, nome: e.target.value }))} placeholder="Quem assume se você cair" /></div>
+            <div className="campo-f" style={{ flex: '1 1 160px' }}><label htmlFor="v-part">Partido do vice</label>
+              <select id="v-part" value={vice.partido} onChange={(e) => setVice((v) => ({ ...v, partido: e.target.value }))}>{PARTIDOS_ESCOLHA.map((p) => <option key={p.id} value={p.id}>{p.id}</option>)}</select>
+            </div>
+          </div>
+          <div className="lbl" style={{ margin: '14px 0 6px' }}>Coligação · até quatro partidos</div>
+          <div className="chips-row">{PARTIDOS_ESCOLHA.filter((p) => p.id !== partido).map((p) => (
+            <button key={p.id} className="fchip" aria-pressed={colig.includes(p.id) || vice.partido === p.id} disabled={vice.partido === p.id} onClick={() => toggleColig(p.id)}>{p.id}</button>
+          ))}</div>
+          <p className="dim" style={{ fontSize: 12.5, marginTop: 8 }}>Partidos da coligação começam mais próximos e recebem ministérios. Bancadas reais da legislatura 2027–2031.</p>
+        </section>
+      )}
+
+      <div className="decidido"><b>Sua base de partida:</b> {cadeiras} deputados e {senadores} senadores nos partidos da chapa. Um projeto de lei precisa da maioria dos presentes; uma PEC, de 308 deputados e 49 senadores.</div>
+
+      <section className="card">
+        <div className="head"><h3>2. Dificuldade</h3></div>
+        <div className="esc-grid c3">{(Object.keys(DIFS) as DifId[]).map((id) => <button key={id} className="esc" aria-pressed={dif === id} onClick={() => setDif(id)}><b style={{ fontSize: 14 }}>{DIFS[id].nome}</b><small>{DIFS[id].d}</small></button>)}</div>
+      </section>
+      <section className="card">
+        <div className="head"><h3>3. Três compromissos de campanha</h3><span className={`num ${comp.length === 3 ? 'up' : 'muted'}`} style={{ fontSize: 13 }}>{comp.length}/3</span></div>
+        <p className="muted" style={{ fontSize: 14, marginBottom: 12 }}>Cumprir dá votos em 2030 e pontos na nota. Descumprir custa caro.</p>
+        <div className="esc-grid c4">{COMPROMISSOS.map((c) => <button key={c.id} className="esc" aria-pressed={comp.includes(c.id)} onClick={() => toggle(c.id)}><b style={{ fontSize: 14 }}>{c.n}</b><small>{c.d}</small></button>)}</div>
+      </section>
+      <button className="btn gold wide" disabled={!pronto || enviando} onClick={async () => { setEnviando(true); await onPosse({ nome, dif, comp, avatar, modo, partido, vice, coligacao: colig }); setEnviando(false); }}>
+        {comp.length < 3 ? 'Escolha três compromissos' : nome.trim().length < 2 ? 'Escreva o seu nome' : modo === 'livre' && vice.nome.trim().length < 2 ? 'Escreva o nome do vice' : enviando ? 'Preparando a posse…' : 'Subir a rampa do Planalto'}
+      </button>
+    </div>
+  );
+}
+
+function ContaModal({ usuario, onFechar, onLista, local }: { usuario: Usuario; onFechar: () => void; onLista?: () => void; local?: boolean }) {
+  return (
+    <Modal onFechar={onFechar} estreito>
+      <div className="between">
+        <div className="row" style={{ gap: 12, minWidth: 0 }}><div className="avatar" style={{ width: 44, height: 44, fontSize: 15 }}>{iniciais(usuario.nome)}</div><div style={{ minWidth: 0 }}><b>{usuario.nome}</b><div className="muted" style={{ fontSize: 13, overflowWrap: 'anywhere' }}>{usuario.email}</div></div></div>
+        <button className="xbtn" onClick={onFechar} aria-label="Fechar">✕</button>
+      </div>
+      <div className="stack" style={{ gap: 8 }}>
+        {onLista && <button className="btn ghost wide" onClick={onLista}>Meus mandatos</button>}
+        {!local && <a className="btn ghost wide" href="/conta">Perfil, histórico e conquistas</a>}
+        <div className="row" style={{ justifyContent: 'center' }}><TemaToggle /><span className="muted" style={{ fontSize: 13 }}>Tema claro ou escuro</span></div>
+        {!local && <form action="/auth/sair" method="post"><button className="btn ghost wide">Sair desta conta</button></form>}
+      </div>
+    </Modal>
+  );
+}
