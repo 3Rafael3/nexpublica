@@ -3,6 +3,16 @@
 O que já foi feito, em ordem, e as decisões que não devem ser desfeitas sem conversar com o dono do projeto.
 Acrescente uma entrada no topo a cada entrega.
 
+## 2026-11-02 · Recuperação de senha e salvamento consistente
+- Corrigido o retorno PKCE da recuperação: `/redefinir-senha` passa pelo filtro de destinos internos.
+- Fila de salvamento com uma gravação por vez, repetição automática com espera progressiva e retomada ao voltar a conexão.
+  O mesmo lote mantém seu identificador nas tentativas; ações novas aguardam a confirmação do lote anterior.
+- Migração `20261102141717_salvamento_atomico.sql`: estado, decisões e conquistas numa transação, sem duplicação após
+  resposta perdida. Revisão por mandato impede uma aba antiga de sobrescrever outra; as políticas RLS continuam valendo.
+- Aviso visível no celular quando há falha ou conflito; sair para a lista, perfil, logout ou novo mandato aguarda a gravação.
+- Testes da fila e testes PostgreSQL com PGlite cobrindo rollback, encerramento, repetição e acesso de outro usuário.
+- **Publicação pendente**: aplicar a migração no projeto República correto e validar na prévia antes de juntar na main.
+
 ## 2026-11-02 · STF real, 8 de janeiro e anistia; propostas próprias (`77724d1`)
 - STF com os 11 ministros reais e aposentadorias por idade (Fux abr/2028, Cármen Lúcia abr/2029, Gilmar Mendes dez/2030).
 - Situação real do fim de 2026 como ponto de partida (Jair Bolsonaro preso, Eduardo Bolsonaro nos EUA, condenados do 8/1).

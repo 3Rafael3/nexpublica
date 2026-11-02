@@ -18,6 +18,7 @@ import { RITOS } from '@/engine/processo';
 import { COMPROMISSOS, DIFS, ELEICAO_MES, ESPECTROS, M, MESES, P, TOTAL_MESES, type CompromissoId, type DifId } from '@/engine/dados';
 import { CENARIOS, ELEICAO_2026, type ModoInicio } from '@/engine/cenarios';
 import { criaClienteNavegador } from '@/lib/supabase/client';
+import { ConflitoSalvamento, FilaSalvamento, type StatusSalvamento } from '@/lib/salvamento';
 
 export interface Usuario { id: string; nome: string; email: string }
 export interface ResumoMandato { id: string; nome_presidente: string; campo: string; dificuldade: string; mes: number; status: string; resultado: string | null; nota: number | null; letra: string | null; atualizado_em: string }
@@ -71,13 +72,14 @@ const TABS: [string, string][] = [['gabinete', 'Gabinete'], ['economia', 'Econom
 /* ---------- persistência ---------- */
 interface Persistencia {
   criar: (s: EstadoJogo) => Promise<string>;
-  salvar: (id: string, s: EstadoJogo, log: Decisao[]) => Promise<void>;
+  salvar: (id: string, s: EstadoJogo, log: Decisao[], operacao: string) => Promise<void>;
   carregar: (id: string) => Promise<EstadoJogo>;
   listar: () => Promise<ResumoMandato[]>;
   abandonar: (id: string) => Promise<void>;
 }
 function persistenciaNuvem(uid: string): Persistencia {
   const sb = criaClienteNavegador();
+  const revisoes = new Map<string, number>();
   const campos = (s: EstadoJogo) => {
     const n = s.fim ? notaFinal(s) : null;
     return {
@@ -90,36 +92,40 @@ function persistenciaNuvem(uid: string): Persistencia {
     async criar(s) {
       const { data, error } = await sb.from('mandatos').insert({ user_id: uid, nome_presidente: s.nome, campo: s.esp, dificuldade: s.dif, ...campos(s) }).select('id').single();
       if (error) throw new Error(/Limite/.test(error.message) ? 'Você já tem seis mandatos em andamento. Encerre ou abandone um para começar outro.' : 'Não foi possível criar o mandato. Verifique sua conexão.');
+      revisoes.set(data.id, 0);
       return data.id as string;
     },
-    async salvar(id, s, log) {
-      const { error } = await sb.from('mandatos').update(campos(s)).eq('id', id);
-      if (error) throw error;
-      if (log.length) {
-        const { error: e2 } = await sb.from('decisoes').insert(log.map((d) => ({ mandato_id: id, user_id: uid, mes: d.mes, tipo: d.tipo.slice(0, 40), descricao: d.descricao.slice(0, 500), dados: d.dados ?? null })));
-        if (e2) throw e2;
+    async salvar(id, s, log, operacao) {
+      const { data, error } = await sb.rpc('salvar_mandato', {
+        p_id: id, p_revisao: revisoes.get(id) ?? 0, p_operacao: operacao,
+        p_campos: campos(s),
+        p_decisoes: log.map((d) => ({ mes: d.mes, tipo: d.tipo.slice(0, 40), descricao: d.descricao.slice(0, 500), dados: d.dados ?? null })),
+        p_conquistas: s.fim ? notaFinal(s).carimbos.map(([c]) => c) : [],
+      });
+      if (error) {
+        if (error.message.includes('CONFLITO_SALVAMENTO')) throw new ConflitoSalvamento();
+        throw error;
       }
-      if (s.fim) {
-        const n = notaFinal(s);
-        await sb.from('conquistas').upsert(n.carimbos.map(([c]) => ({ user_id: uid, codigo: c, mandato_id: id })), { onConflict: 'user_id,codigo', ignoreDuplicates: true });
-      }
+      revisoes.set(id, Number(data));
     },
     async carregar(id) {
-      const { data, error } = await sb.from('mandatos').select('estado').eq('id', id).single();
+      const { data, error } = await sb.from('mandatos').select('estado,revisao').eq('id', id).single();
       if (error) throw error;
+      revisoes.set(id, data.revisao);
       return data.estado as EstadoJogo;
     },
     async listar() {
-      const { data } = await sb.from('mandatos').select('id,nome_presidente,campo,dificuldade,mes,status,resultado,nota,letra,atualizado_em').neq('status', 'abandonado').order('atualizado_em', { ascending: false });
+      const { data, error } = await sb.from('mandatos').select('id,nome_presidente,campo,dificuldade,mes,status,resultado,nota,letra,atualizado_em').neq('status', 'abandonado').order('atualizado_em', { ascending: false });
+      if (error) throw error;
       return (data ?? []) as ResumoMandato[];
     },
-    async abandonar(id) { await sb.from('mandatos').update({ status: 'abandonado' }).eq('id', id); },
+    async abandonar(id) { const { error } = await sb.from('mandatos').update({ status: 'abandonado' }).eq('id', id); if (error) throw error; },
   };
 }
 /** Modo local, só para desenvolvimento sem Supabase. */
 function persistenciaLocal(): Persistencia {
   const ler = (): Record<string, EstadoJogo> => { try { return JSON.parse(localStorage.getItem('rep-dev') || '{}'); } catch { return {}; } };
-  const grava = (x: Record<string, EstadoJogo>) => { try { localStorage.setItem('rep-dev', JSON.stringify(x)); } catch {} };
+  const grava = (x: Record<string, EstadoJogo>) => { localStorage.setItem('rep-dev', JSON.stringify(x)); };
   return {
     async criar(s) { const id = 'local-' + Date.now(); const x = ler(); x[id] = s; grava(x); return id; },
     async salvar(id, s) { const x = ler(); x[id] = { ...s, log: [] }; grava(x); },
@@ -138,16 +144,24 @@ export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario
   const [s, setS] = useState<EstadoJogo | null>(null);
   const [tab, setTab] = useState('gabinete');
   const [modal, setModal] = useState<ModalJogo>(null);
-  const [salvo, setSalvo] = useState<'salvo' | 'salvando' | 'erro'>('salvo');
+  const [salvo, setSalvo] = useState<StatusSalvamento>('salvo');
   const [erro, setErro] = useState('');
   const [explic, setExplic] = useState<FechamentoMes['explicacao'] | null>(null);
   const [lido, setLido] = useState(0);
   const [virada, setVirada] = useState<string | null>(null);
   const [encerrando, setEncerrando] = useState(false);
   const logPend = useRef<Decisao[]>([]);
-  const timer = useRef<ReturnType<typeof setTimeout>>();
+  const filaRef = useRef<FilaSalvamento<EstadoJogo, Decisao> | null>(null);
   const sRef = useRef<EstadoJogo | null>(null);
   sRef.current = s;
+
+  useEffect(() => {
+    if (!mid) return;
+    const fila = new FilaSalvamento<EstadoJogo, Decisao>((estado, log, operacao) => db.salvar(mid, estado, log, operacao), setSalvo);
+    filaRef.current = fila;
+    setSalvo('salvo');
+    return () => { fila.encerrar(); if (filaRef.current === fila) filaRef.current = null; };
+  }, [db, mid]);
 
   /** Toda mudança de estado passa por aqui: separa o log de decisões e agenda o salvamento. */
   const atualiza = useCallback((novo: EstadoJogo) => {
@@ -156,24 +170,35 @@ export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario
   }, []);
 
   const salvarAgora = useCallback(async () => {
-    const atual = sRef.current; if (!atual || !mid) return;
+    const atual = sRef.current, fila = filaRef.current;
+    if (!atual || !fila) return true;
     const log = logPend.current; logPend.current = [];
-    setSalvo('salvando');
-    try { await db.salvar(mid, atual, log); setSalvo('salvo'); }
-    catch { logPend.current = [...log, ...logPend.current]; setSalvo('erro'); }
+    fila.agendar(atual, log);
+    return fila.salvarAgora();
   }, [db, mid]);
 
   useEffect(() => {
-    if (!s || !mid) return;
-    clearTimeout(timer.current);
-    timer.current = setTimeout(salvarAgora, 900);
-    return () => clearTimeout(timer.current);
-  }, [s, mid, salvarAgora]);
+    if (!s || !filaRef.current) return;
+    const log = logPend.current; logPend.current = [];
+    filaRef.current.agendar(s, log);
+  }, [s, db, mid]);
 
   useEffect(() => {
     const sai = () => { if (document.visibilityState === 'hidden') salvarAgora(); };
+    const online = () => { void salvarAgora(); };
+    const antesDeSair = (e: BeforeUnloadEvent) => {
+      if (!filaRef.current?.temPendencias && !logPend.current.length) return;
+      void salvarAgora();
+      e.preventDefault(); e.returnValue = '';
+    };
     document.addEventListener('visibilitychange', sai);
-    return () => document.removeEventListener('visibilitychange', sai);
+    window.addEventListener('online', online);
+    window.addEventListener('beforeunload', antesDeSair);
+    return () => {
+      document.removeEventListener('visibilitychange', sai);
+      window.removeEventListener('online', online);
+      window.removeEventListener('beforeunload', antesDeSair);
+    };
   }, [salvarAgora]);
 
   /* ---------- fluxos com votação ---------- */
@@ -285,7 +310,11 @@ export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario
       setMid(id); setS({ ...novo, log: [] }); setTab('gabinete'); setTela('jogo');
     } catch (e) { setErro((e as Error).message); }
   };
-  const voltarLista = async () => { await salvarAgora(); setModal(null); setS(null); setMid(null); setLista(await db.listar()); setTela('lista'); };
+  const voltarLista = async () => {
+    if (!await salvarAgora()) return;
+    try { const mandatos = await db.listar(); setLista(mandatos); setModal(null); setS(null); setMid(null); setTela('lista'); }
+    catch { setErro('Não foi possível carregar a lista de mandatos. Tente novamente.'); }
+  };
 
   /* ---------- render ---------- */
   if (tela !== 'jogo' || !s) {
@@ -294,7 +323,10 @@ export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario
         <TopoSimples usuario={usuario} onConta={() => setModal({ k: 'conta' })} local={local} />
         <main className="wrap">
           {erro && <p className="erro" style={{ marginTop: 16 }} role="alert">{erro}</p>}
-          {tela === 'lista' ? <ListaMandatos lista={lista} onAbrir={abrir} onNovo={() => setTela('posse')} onAbandonar={async (id) => { await db.abandonar(id); setLista(await db.listar()); }} />
+          {tela === 'lista' ? <ListaMandatos lista={lista} onAbrir={abrir} onNovo={() => setTela('posse')} onAbandonar={async (id) => {
+            try { await db.abandonar(id); setLista(await db.listar()); }
+            catch { setErro('Não foi possível abandonar o mandato. Tente novamente.'); }
+          }} />
             : <Posse nomePadrao={usuario.nome} onPosse={tomarPosse} onVoltar={lista.length ? () => setTela('lista') : undefined} />}
         </main>
         {modal?.k === 'conta' && <ContaModal usuario={usuario} onFechar={() => setModal(null)} local={local} />}
@@ -318,7 +350,7 @@ export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario
             <div className="med-i mcp" title="Capital político"><Anel v={s.cp} cor="var(--ouro)" /><div><b><Num v={s.cp} fmt={(n) => `${Math.round(n)}`} bom={1} /></b><span>Capital</span></div></div>
             <div className="med-i" title="Votos com o governo na Câmara"><Anel v={base / 5.13} cor={base >= 308 ? 'var(--verde)' : base >= 257 ? 'var(--ouro)' : 'var(--red)'} /><div><b><Num v={base} fmt={(n) => `${Math.round(n)}`} bom={1} /></b><span>Base</span></div></div>
           </div>
-          <span className="salvo" aria-live="polite">{salvo === 'salvando' ? 'Salvando…' : salvo === 'erro' ? 'Sem conexão: tentando de novo' : 'Salvo'}</span>
+          <span className="salvo" aria-live="polite">{salvo === 'salvando' ? 'Salvando…' : salvo === 'erro' ? 'Falha ao salvar' : salvo === 'conflito' ? 'Conflito de versão' : 'Salvo'}</span>
           <button onClick={() => setModal({ k: 'conta' })} aria-label="Sua conta" style={{ borderRadius: '50%', overflow: 'hidden' }}><Caricatura semente={`pres:${s.nome}`} fem={s.avatar.fem} variacao={s.avatar.variacao} cor="#F2C14E" humor={(s.op.aprov - 40) / 20} tamanho={36} /></button>
         </div>
         <div className="mandato-prog" aria-hidden="true"><i style={{ width: `${((s.mes + 1) / TOTAL_MESES) * 100}%` }} /></div>
@@ -333,6 +365,10 @@ export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario
       </header>
       <div className="aurora" aria-hidden="true" />
       <main className="wrap app" key={tab}>
+        {erro && <p className="erro" role="alert">{erro}</p>}
+        {(salvo === 'erro' || salvo === 'conflito') && <p className="erro" role="alert">{salvo === 'conflito'
+          ? 'Este mandato foi salvo em outra aba ou aparelho. Para abrir a versão mais recente, recarregue a página. As alterações desta aba ainda não foram salvas.'
+          : 'Não foi possível salvar. Estamos tentando novamente; mantenha esta página aberta até aparecer “Salvo”.'}</p>}
         <Cena id={tab} mes={s.mes} />
         {tab === 'gabinete' && <Gabinete s={s} onCatalogo={() => setModal({ k: 'catalogo' })} onEvento={(i) => atualiza(resolverEvento(s, i))} onPronun={() => atualiza(pronunciamento(s))} onEncerrar={encerrarMes} irPara={irTab}
           onNegociar={() => { const id = s.medida!.id; const n = negociarPauta(s); atualiza(n); if (n.pautaLiberada) assinarMedida(id, n); }}
@@ -356,8 +392,8 @@ export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario
       {modal?.k === 'sancao' && (() => { const a = s.autografos.find((x) => x.n === modal.n); return a ? <Sancao s={s} a={a} onDepois={() => setModal(null)} onDecidir={(v, total, motivo) => { atualiza(sancionar(s, a.n, v, total, motivo)); setModal(null); }} /> : null; })()}
       {modal?.k === 'indicacao' && (() => { const ind = s.indicacoes.find((x) => x.cargo === modal.cargo); return ind ? <IndicacaoModal s={s} ind={ind} onFechar={() => setModal(null)} onIndicar={(i) => indicar(modal.cargo, i)} /> : null; })()}
       {modal?.k === 'resumo' && <Resumo s={s} fech={modal.fech} onFechar={() => setModal(null)} />}
-      {modal?.k === 'final' && s.fim && <Final s={s} onNovo={async () => { await salvarAgora(); setModal(null); setS(null); setMid(null); setTela('posse'); }} onLista={voltarLista} />}
-      {modal?.k === 'conta' && <ContaModal usuario={usuario} onFechar={() => setModal(null)} onLista={voltarLista} local={local} />}
+      {modal?.k === 'final' && s.fim && <Final s={s} onNovo={async () => { if (!await salvarAgora()) return; setModal(null); setS(null); setMid(null); setTela('posse'); }} onLista={voltarLista} />}
+      {modal?.k === 'conta' && <ContaModal usuario={usuario} onFechar={() => setModal(null)} onLista={voltarLista} onSalvar={salvarAgora} local={local} />}
     </>
   );
 }
@@ -569,7 +605,7 @@ function Posse({ nomePadrao, onPosse, onVoltar }: { nomePadrao: string; onPosse:
   );
 }
 
-function ContaModal({ usuario, onFechar, onLista, local }: { usuario: Usuario; onFechar: () => void; onLista?: () => void; local?: boolean }) {
+function ContaModal({ usuario, onFechar, onLista, onSalvar, local }: { usuario: Usuario; onFechar: () => void; onLista?: () => void; onSalvar?: () => Promise<boolean>; local?: boolean }) {
   return (
     <Modal onFechar={onFechar} estreito>
       <div className="between">
@@ -578,9 +614,9 @@ function ContaModal({ usuario, onFechar, onLista, local }: { usuario: Usuario; o
       </div>
       <div className="stack" style={{ gap: 8 }}>
         {onLista && <button className="btn ghost wide" onClick={onLista}>Meus mandatos</button>}
-        {!local && <a className="btn ghost wide" href="/conta">Perfil, histórico e conquistas</a>}
+        {!local && <a className="btn ghost wide" href="/conta" onClick={async (e) => { if (!onSalvar) return; e.preventDefault(); if (await onSalvar()) window.location.assign('/conta'); }}>Perfil, histórico e conquistas</a>}
         <div className="row" style={{ justifyContent: 'center' }}><TemaToggle /><span className="muted" style={{ fontSize: 13 }}>Tema claro ou escuro</span></div>
-        {!local && <form action="/auth/sair" method="post"><button className="btn ghost wide">Sair desta conta</button></form>}
+        {!local && <form action="/auth/sair" method="post" onSubmit={async (e) => { if (!onSalvar) return; e.preventDefault(); const form = e.currentTarget; if (await onSalvar()) form.submit(); }}><button className="btn ghost wide">Sair desta conta</button></form>}
       </div>
     </Modal>
   );

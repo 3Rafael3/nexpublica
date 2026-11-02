@@ -9,6 +9,9 @@ Next.js 14 + Supabase (login, banco de dados e segurança) + motor de simulaçã
 - **Site de divulgação** nas cores do Brasil, com simulador econômico, opinião pública, crises e personagens interativos rodando o motor real.
 - **Contas de verdade**: login com Google, cadastro com confirmação de e-mail, login, recuperação de senha, captcha opcional (Cloudflare Turnstile), sair de um aparelho ou de todos.
 - **Progresso na nuvem**: salvamento automático a cada ação, até seis mandatos em andamento por conta, histórico permanente de decisões e conquistas.
+  O salvamento usa uma transação para o estado, as decisões e as conquistas; repete falhas de conexão sem duplicar o
+  histórico e bloqueia uma aba desatualizada quando outro aparelho já salvou. Para isso, aplique a migração
+  `20261102141717_salvamento_atomico.sql` **antes de publicar esta versão do aplicativo**.
 - **Motor econômico** (`src/engine/economia.ts`): hiato do produto e PIB potencial, inflação com expectativas, Copom com regra de Taylor e calendário de oito reuniões, câmbio, 7 rubricas de receita e 8 de despesa da União, juros da dívida, dívida bruta e líquida, balança, reservas, desemprego, informalidade, renda e salário mínimo. Cada mês devolve a decomposição das causas de inflação e atividade.
 - **Regras constitucionais**: quóruns de lei, lei complementar, PEC em dois turnos e impeachment nas duas Casas; noventena do IPI; anterioridade do IR; pisos de saúde e educação; autonomia do Banco Central (LC 179/2021).
 - **Opinião pública transparente** (`src/engine/opiniao.ts`): aprovação por grupo social decomposta por fator, com margem de erro.
@@ -34,6 +37,7 @@ Next.js 14 + Supabase (login, banco de dados e segurança) + motor de simulaçã
 - Sessões do Supabase renovadas no middleware; rotas `/jogo` e `/conta` exigem login.
 - RLS em todas as tabelas, limites de tamanho e de registros (`0003_seguranca.sql`) e mandato encerrado travado contra alteração.
 - Redirecionamento depois do login só para caminhos internos conhecidos (`src/lib/destino.ts`).
+- A recuperação de senha aceita `/redefinir-senha` no retorno PKCE e mantém o bloqueio de destinos externos.
 - Cabeçalhos: CSP, HSTS, `X-Frame-Options`, `nosniff`, `Referrer-Policy` e `Permissions-Policy` (`next.config.mjs`).
 - No painel do Supabase, ative também: proteção contra senhas vazadas, senha mínima de 8 caracteres, confirmação de e-mail, limites de envio de e-mail e o captcha (Turnstile).
 - A nota é calculada no navegador. Antes de criar um ranking público, recalcule a nota no servidor a partir das decisões salvas.
@@ -58,6 +62,18 @@ As regras seguem a Constituição, a Resolução 1/2002 do Congresso e os regime
 - Projeto `republica` (ref `gujpujgkbsqicjzznvnp`), região São Paulo, organização "República Simulator".
 - Migrações 0001 a 0004 aplicadas e testadas (RLS, travas e limites). O arquivo `.env.local` já tem a URL e a chave publicável.
 - Falta configurar no painel (Authentication): URL do site e de retorno, provedor Google, proteção contra senhas vazadas e senha mínima. Os passos estão abaixo.
+
+### Atualização de acesso e salvamento
+
+- Projeto esperado: `republica`, ref `gujpujgkbsqicjzznvnp`, organização "República Simulator".
+- A conexão do ChatGPT precisa ter acesso a esse projeto. Uma conexão que só lista "NexCat Golden Box" não serve
+  para administrar o República; reautorize a conta/organização correta antes de aplicar alterações.
+- Migração nova: `supabase/migrations/20261102141717_salvamento_atomico.sql`. Ela adiciona revisão e identificador de
+  operação aos mandatos e a função `salvar_mandato`, executada com as permissões do jogador e RLS. Não apaga partidas.
+- Ordem de publicação: confirmar o projeto, aplicar a migração, verificar RLS e a função, testar na prévia e então
+  publicar o aplicativo. Sem a migração, a nova versão não consegue carregar nem salvar mandatos na nuvem.
+- O teste `src/lib/salvamento-banco.test.ts` executa as migrações em PostgreSQL isolado via PGlite. Isso verifica
+  transações, repetição sem duplicação e isolamento entre usuários; não substitui o teste do login real por e-mail.
 
 ## Publicar (cerca de 20 minutos, sem custo)
 
@@ -91,7 +107,7 @@ As regras seguem a Constituição, a Resolução 1/2002 do Congresso e os regime
 npm install
 cp .env.example .env.local   # preencha com os dados do Supabase
 npm run dev                  # http://localhost:3000
-npm test                     # 105 testes, incluindo a sanidade da economia em 36 mandatos simulados
+npm test                     # motor, acesso, fila de salvamento e transações PostgreSQL com RLS
 ```
 
 Sem Supabase configurado, `http://localhost:3000/dev/jogo` abre o jogo salvando só no navegador. Essa rota não existe em produção.
@@ -128,9 +144,9 @@ Atualize `src/engine/fontes.ts` quando sair um dado oficial novo; os testes conf
 
 ## Próximas etapas do prompt master
 
-- Etapa 4: assessores e medidas escritas com IA generativa, sem a IA alterar os cálculos do motor.
-- Etapa 5: mapa dos 27 estados com dados do TSE e do IBGE, eleição em dois turnos estado a estado, comparação com governos anteriores.
-- Instituições ampliadas: comissões, CPI, vetos, TCU e PGR.
+- IA generativa para assessores e medidas escritas em texto livre, sem alterar os cálculos do motor.
+- Evoluir o mapa em quadrados dos 27 estados para o mapa geográfico; campanha regional e comparação com governos anteriores.
+- Ampliar comissões, CPI e eventos institucionais. Vetos, TCU, PGR e eleição estado a estado já estão implementados.
 
 ## Sobre "login com Claude"
 
