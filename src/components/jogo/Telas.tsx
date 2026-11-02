@@ -1,6 +1,8 @@
 'use client';
+import { REAIS, ministroReal, realPorNome } from '@/engine/reais';
 import { useCallback, useMemo, useState } from 'react';
-import { Grafico, Hemiciclo, Spark } from '@/components/ui/basicos';
+import { Hemiciclo, Spark } from '@/components/ui/basicos';
+import GraficoPro from '@/components/ui/GraficoPro';
 import { Caricatura } from '@/components/ui/Caricatura';
 import { ehFeminino, ministro } from '@/engine/pessoas';
 import {
@@ -168,6 +170,31 @@ export function Gabinete({ s, onCatalogo, onEvento, onPronun, onEncerrar, irPara
 }
 
 /* ===================== CONGRESSO ===================== */
+/** Os políticos reais do jogo, com a relação do partido de cada um com o governo. */
+function QuemEQuem({ s }: { s: EstadoJogo }) {
+  const lista = REAIS.filter((r) => realPorNome(s.nome)?.id !== r.id);
+  return (
+    <section className="card">
+      <div className="head"><h2>Quem é quem</h2><span className="pill sim">ações e falas simuladas</span></div>
+      <div className="quem">
+        {lista.map((r) => {
+          const rel = s.rel[r.partido] ?? 50;
+          const tag = r.partido === s.partido ? 'seu partido' : rel >= 62 ? 'aliado' : rel >= 42 ? 'negocia' : 'oposição';
+          return (
+            <div className="quem-i" key={r.id}>
+              <Caricatura semente={`real:${r.nome}`} fem={r.fem} cor={P[r.partido]?.cor ?? '#888'} humor={(rel - 50) / 25} tamanho={58} />
+              <b>{r.nome}</b>
+              <small>{r.partido} · {r.uf}</small>
+              <small className="quem-papel">{r.papel}</small>
+              <span className={`pill ${tag === 'oposição' ? 'no' : tag === 'negocia' ? 'wait' : 'ok'}`}>{tag}</span>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
 export function Congresso({ s, onEmenda, onMin }: { s: EstadoJogo; onEmenda: (p: string) => void; onMin: (pasta: string, p: string) => void }) {
   const { dep } = parlamento(s);
   const [sel, setSel] = useState<number | null>(null);
@@ -180,6 +207,7 @@ export function Congresso({ s, onEmenda, onMin }: { s: EstadoJogo; onEmenda: (p:
   const pct = (x: number) => `${Math.round(x * 100)}%`;
   return (
     <>
+      <QuemEQuem s={s} />
       <section className="card">
         <div className="head"><h2>Câmara dos Deputados</h2><span className="muted num" style={{ fontSize: 13 }}>Governo: ~{Math.round(pl.camara.mean)} votos sim previstos</span></div>
         <Hemiciclo cores={cores} rotulo={String(Math.round(pl.camara.mean))} sub="votos com o governo" onToque={toque} versao={s.mes} />
@@ -215,7 +243,7 @@ export function Congresso({ s, onEmenda, onMin }: { s: EstadoJogo; onEmenda: (p:
           <thead><tr><th>Partido</th><th className="r">Dep.</th><th className="r">Sen.</th><th>Relação</th><th className="r">Pastas</th><th /></tr></thead>
           <tbody>{[...PARTIDOS].sort((a, b) => a.ideo - b.ideo).map((p) => { const r = Math.round(s.rel[p.id]); const np = PASTAS.filter((pa) => s.min[pa.id] === p.id).length; return (
             <tr key={p.id}>
-              <td><span className="dot" style={{ background: p.cor }} /><b>{p.id}</b> <span className="muted" style={{ fontSize: 12 }}>{p.nome}</span></td>
+              <td><span className="dot" style={{ background: p.cor }} /><b>{p.id}</b><span className="muted" style={{ display: 'block', fontSize: 12, lineHeight: 1.3 }}>{p.nome}</span></td>
               <td className="r num">{p.cad}</td><td className="r num">{p.sen}</td>
               <td style={{ minWidth: 120 }}><div className="bar"><i style={{ width: `${r}%`, background: r >= 60 ? 'var(--verde)' : r >= 40 ? 'var(--ouro)' : 'var(--red)' }} /></div><span className="num muted" style={{ fontSize: 11 }}>{r}{p.fis >= 0.8 ? ' · fisiológico' : ''}</span>
                 {((s.magoa[p.id] ?? 0) > 8 || (s.fatura[p.id] ?? 0) >= 1.5) && <div className="row" style={{ gap: 4, marginTop: 3 }}>{(s.magoa[p.id] ?? 0) > 8 && <span className="pill no">Ressentido</span>}{(s.fatura[p.id] ?? 0) >= 1.5 && <span className="pill wait">Cobra emendas</span>}</div>}</td>
@@ -227,7 +255,7 @@ export function Congresso({ s, onEmenda, onMin }: { s: EstadoJogo; onEmenda: (p:
       </section>
       <section className="card">
         <div className="head"><h2>Esplanada</h2><span className="muted" style={{ fontSize: 13 }}>Trocar ministro custa 4 CP</span></div>
-        <div className="pastas">{PASTAS.map((pa) => { const mi = ministro(s.seedParlamento, pa.id, s.min[pa.id]); return (
+        <div className="pastas">{PASTAS.map((pa) => { const mr = ministroReal(s.min, PASTAS.map((x) => x.id), pa.id, [s.nome, s.vice.nome, s.presCamara.nome, s.presSenado.nome]); const mi = mr ? { nome: mr.nome, fem: mr.fem } : ministro(s.seedParlamento, pa.id, s.min[pa.id]); return (
           <div className="campo-f" key={pa.id}>
             <div className="row" style={{ flexWrap: 'nowrap', gap: 10 }}>
               <Caricatura semente={`min:${mi.nome}`} fem={mi.fem} cor={P[s.min[pa.id]].cor} humor={(s.rel[s.min[pa.id]] - 50) / 30} tamanho={40} />
@@ -275,7 +303,7 @@ export function Pais({ s, ultimaExplicacao }: { s: EstadoJogo; ultimaExplicacao:
         </section>
       </div>
       <div className="col">
-        <section className="card"><Grafico hist={s.hist.aprov} rotulo="Aprovação do governo" casas={0} /></section>
+        <section className="card"><div className="head"><h2>Aprovação ao longo do mandato</h2></div><GraficoPro serie={{ hist: s.hist.aprov, rotulo: 'Aprovação do governo, % dos entrevistados', casas: 0, cor: 'var(--verde)', faixa: [45, 100] }} altura={200} /></section>
         <section className="card">
           <div className="head" style={{ marginBottom: 4 }}><h3>Calendário eleitoral</h3></div>
           <div className="prom"><div><b style={{ fontSize: 14 }}>Municipais</b><div className="muted" style={{ fontSize: 12.5 }}>Outubro de 2028 · acima de 42% fortalece a base</div></div>{s.st.municipal ? <span className={`pill ${s.st.municipal.bom ? 'ok' : 'no'}`}>{s.st.municipal.cap} capitais</span> : <span className="pill">Em {Math.max(0, MUNICIPAL - s.mes)} meses</span>}</div>
@@ -294,7 +322,7 @@ export function Pais({ s, ultimaExplicacao }: { s: EstadoJogo; ultimaExplicacao:
 export function Imprensa({ s }: { s: EstadoJogo }) {
   return (
     <section className="card">
-      <div className="head"><h2>Imprensa e redes</h2><span className="pill sim">conteúdo fictício do simulador</span></div>
+      <div className="head"><h2>Imprensa e redes</h2><span className="pill sim">falas simuladas · não são declarações reais</span></div>
       <div className="feed">{s.feed.map((it, i) => it.k === 'p' ? (
         <div className="item" key={i}><div className="post"><Caricatura semente={`voz:${it.autor}`} fem={ehFeminino(it.autor ?? '')} cor="#8FA59B" humor={0} tamanho={36} /><div><div style={{ fontSize: 13.5, fontWeight: 700 }}>{it.autor} <span className="muted" style={{ fontWeight: 400 }}>{it.h} · {dataCurta(it.mes)}</span></div><div>{it.txt}</div></div></div></div>
       ) : (

@@ -2,6 +2,7 @@
 import { useId, useMemo } from 'react';
 import { Rng } from '@/engine/rng';
 import { hashTexto } from '@/engine/pessoas';
+import { fotoReal, realPorNome } from '@/engine/reais';
 
 /**
  * Caricatura gerada por código: cabeça grande, corpo pequeno, volume por luz e sombra.
@@ -43,7 +44,26 @@ export function tracos(semente: string, fem: boolean, variacao = 0): TracosRosto
   };
 }
 
-export function Caricatura({ semente, fem = false, cor = '#F2C14E', humor = 0, tamanho = 56, variacao = 0, titulo, fundo = true }: {
+type PropsRosto = { semente: string; fem?: boolean; cor?: string; humor?: number; tamanho?: number; variacao?: number; titulo?: string; fundo?: boolean };
+
+/**
+ * Rosto de qualquer personagem. Se a semente traz o nome de um político real ("dep:Arthur Lira", "pres:Lula"),
+ * mostra a caricatura 3D dele; senão, desenha um rosto por código. O anel muda de cor com o humor.
+ */
+export function Caricatura(props: PropsRosto) {
+  const real = realPorNome(props.semente.split(':')[1]);
+  if (!real) return <CaricaturaDesenho {...props} />;
+  const { tamanho = 56, humor = 0, cor = '#F2C14E', titulo } = props;
+  const anel = humor > 0.25 ? 'var(--verde)' : humor < -0.25 ? 'var(--red)' : 'var(--ouro)';
+  return (
+    <span className="rosto-real" style={{ width: tamanho, height: tamanho, ['--anel' as string]: anel, ['--partido' as string]: cor }} title={titulo ?? real.nome}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={fotoReal(real)} alt={titulo ?? `Caricatura de ${real.nome}`} width={tamanho} height={tamanho} loading="lazy" decoding="async" />
+    </span>
+  );
+}
+
+function CaricaturaDesenho({ semente, fem = false, cor = '#F2C14E', humor = 0, tamanho = 56, variacao = 0, titulo, fundo = true }: {
   semente: string; fem?: boolean; cor?: string; humor?: number; tamanho?: number; variacao?: number; titulo?: string; fundo?: boolean;
 }) {
   const uid = useId().replace(/:/g, '');

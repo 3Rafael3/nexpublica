@@ -4,7 +4,6 @@ Next.js 14 + Supabase (login, banco de dados e segurança) + motor de simulaçã
 
 ## O que já funciona
 
-- **Site de divulgação** com votação animada, painel de dados oficiais com fonte e data, tema claro e escuro.
 - **Site de divulgação** nas cores do Brasil, com simulador econômico, opinião pública, crises e personagens interativos rodando o motor real.
 - **Contas de verdade**: login com Google, cadastro com confirmação de e-mail, login, recuperação de senha, captcha opcional (Cloudflare Turnstile), sair de um aparelho ou de todos.
 - **Progresso na nuvem**: salvamento automático a cada ação, até seis mandatos em andamento por conta, histórico permanente de decisões e conquistas.
@@ -13,14 +12,15 @@ Next.js 14 + Supabase (login, banco de dados e segurança) + motor de simulaçã
 - **Opinião pública transparente** (`src/engine/opiniao.ts`): aprovação por grupo social decomposta por fator, com margem de erro.
 - **Jogabilidade com escolhas difíceis**: agradar o mesmo grupo de novo rende menos; a raiva do eleitor dura mais que a gratidão; o arcabouço limita a despesa nova a 0,30% do PIB por ano (estourar sobe o risco-país); reformas têm apoio extra no primeiro ano; em 2030 a lei eleitoral veda ampliar benefícios e, a partir de julho, pronunciamentos.
 - **Congresso com memória**: partidos que perdem ministério ou são recusados ficam ressentidos por meses; emendas viram fatura que o partido cobra; o presidente da Câmara pode engavetar projetos.
-- **Caricaturas geradas por código** (`src/components/ui/Caricatura.tsx`): cada deputado, senador, ministro e comentarista fictício tem rosto próprio, e a expressão muda conforme a relação com o governo. O presidente escolhe o próprio rosto na posse. Galeria de revisão em `/dev/rostos` (só em desenvolvimento).
+- **Políticos reais em caricatura 3D** (`src/engine/reais.ts`, imagens em `public/rostos`): os 20 políticos mais conhecidos do país aparecem com nome, partido e caricatura no estilo de animação, gerada no OpenArt. Lula e Alckmin (ou Flávio Bolsonaro, no cenário hipotético) abrem o mandato; Hugo Motta e Davi Alcolumbre presidem Câmara e Senado até fevereiro de 2027; ministérios vão para políticos reais do partido que recebe a pasta; oito deles comentam o governo na Imprensa. Os demais parlamentares, os ministros do STF e o PGR têm nomes e rostos gerados por código (`src/components/ui/Caricatura.tsx`).
+- **Ilustrações** (`public/arte`): cena de cada aba, posse, eleição e uma imagem por tipo de crise, geradas no OpenArt, sem pessoas.
 - **Prévias**: antes de decretar ou assinar, o jogo projeta o efeito em 6 e 12 meses sobre IPCA, PIB, primário e dívida.
 
 ## Mandato e pontos de partida
 
 - **48 meses**: posse em 5 de janeiro de 2027 (EC 111/2021), eleição em 6 e 27 de outubro de 2030 e dois meses de transição.
 - **Três modos**: a chapa eleita em 2026 (segundo mandato seguido, então em 2030 o seu campo elege um sucessor), a chapa derrotada como hipótese, ou um personagem criado do zero com partido, vice e coligação.
-- **Congresso real**: bancadas eleitas em 2026 para a legislatura 2027–2031 (513 deputados e 81 senadores). Nomes reais só aparecem no registro do resultado; dentro do jogo, pessoas e acontecimentos são fictícios.
+- **Congresso real**: bancadas eleitas em 2026 para a legislatura 2027–2031 (513 deputados e 81 senadores). Os 20 políticos mais conhecidos aparecem com nome real; tudo o que acontece no mandato é simulação.
 
 ## Segurança
 
@@ -84,7 +84,7 @@ As regras seguem a Constituição, a Resolução 1/2002 do Congresso e os regime
 npm install
 cp .env.example .env.local   # preencha com os dados do Supabase
 npm run dev                  # http://localhost:3000
-npm test                     # 69 testes
+npm test                     # 73 testes, incluindo a sanidade da economia em 36 mandatos simulados
 ```
 
 Sem Supabase configurado, `http://localhost:3000/dev/jogo` abre o jogo salvando só no navegador. Essa rota não existe em produção.
@@ -113,7 +113,9 @@ supabase/        esquema do banco com segurança por linha (RLS)
 | Projeção de mercado | Focus para câmbio e Selic | "projeção" |
 | Simulado | Tudo a partir de janeiro de 2027 | "simulado" |
 | Real | Partidos, bancadas eleitas em 2026, resultado da eleição | fonte na tela de posse |
-| Ficção | Parlamentares, ministros, comentaristas, manchetes, eventos | "conteúdo fictício do simulador" |
+| Real, em caricatura | Os 20 políticos de `reais.ts` (nome, partido, cargo de referência) | caricatura 3D |
+| Simulação | O que os políticos fazem e dizem no jogo, manchetes, eventos | "falas simuladas · não são declarações reais" |
+| Gerado | Demais parlamentares, STF, PGR | rosto desenhado por código |
 
 Atualize `src/engine/fontes.ts` quando sair um dado oficial novo; os testes confirmam que o ponto de partida reproduz esses números.
 
@@ -126,3 +128,9 @@ Atualize `src/engine/fontes.ts` quando sair um dado oficial novo; os testes conf
 ## Sobre "login com Claude"
 
 Não existe um botão "Entrar com Claude" para sites de terceiros: a Anthropic não permite que outros serviços ofereçam login com conta do Claude. Outras opções prontas no Supabase, se quiser além do Google: Apple, Microsoft, GitHub e Discord (Authentication → Sign In / Providers).
+
+## Políticos reais
+
+`src/engine/reais.ts` guarda os 20 políticos, com a filiação conhecida no fim de 2026. Confira quando alguém trocar de partido.
+As falas atribuídas a eles na Imprensa são inventadas pelo jogo, ficam no campo das ideias e da economia e vêm marcadas como simulação.
+Os acontecimentos negativos (escândalos, CPI, denúncias) nunca citam nomes reais.

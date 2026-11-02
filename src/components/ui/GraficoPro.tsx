@@ -13,6 +13,8 @@ export interface Serie {
   cor?: string;
   /** texto antes do número no balão, como "R$ " */
   prefixo?: string;
+  /** mês do primeiro ponto (séries que começaram a ser gravadas depois da posse) */
+  inicio?: number;
 }
 
 const W = 600, H = 230, PL = 46, PR = 14, PT = 16, PB = 28;
@@ -22,7 +24,7 @@ const W = 600, H = 230, PL = 46, PR = 14, PT = 16, PB = 28;
  * faixa de referência opcional e leitura do valor exato ao passar o dedo ou o mouse.
  */
 export default function GraficoPro({ serie, altura = H }: { serie: Serie; altura?: number }) {
-  const { hist, proj = [], faixa, unidade = '%', casas = 1, rotulo, cor = 'var(--ouro)', prefixo = '' } = serie;
+  const { hist, proj = [], faixa, unidade = '%', casas = 1, rotulo, cor = 'var(--ouro)', prefixo = '', inicio = 0 } = serie;
   const gid = useId().replace(/:/g, '');
   const ref = useRef<SVGSVGElement>(null);
   const [sel, setSel] = useState<number | null>(null);
@@ -32,13 +34,16 @@ export default function GraficoPro({ serie, altura = H }: { serie: Serie; altura
     const todos = [...hist, ...proj, ...(faixa ?? [])];
     let mn = Math.min(...todos), mx = Math.max(...todos);
     if (!isFinite(mn)) { mn = 0; mx = 1; }
-    const pad = (mx - mn) * 0.18 || Math.max(0.5, Math.abs(mx) * 0.05);
+    const plano = mx - mn < 1e-9;
+    const pad = plano ? Math.max(0.5, Math.abs(mx) * 0.05) : (mx - mn) * 0.18;
     mn -= pad; mx += pad;
     const n = Math.max(2, hist.length + proj.length);
     const x = (i: number) => PL + (i / (n - 1)) * (W - PL - PR);
     const y = (v: number) => PT + (1 - (v - mn) / (mx - mn)) * (h - PT - PB);
     const linha = (arr: number[], off: number) => arr.map((v, i) => `${i ? 'L' : 'M'}${x(i + off).toFixed(1)} ${y(v).toFixed(1)}`).join(' ');
-    const ticksY = Array.from({ length: 4 }, (_, i) => mn + pad + ((mx - mn - 2 * pad) * i) / 3);
+    // com todos os valores iguais, os rótulos ocupam a faixa com folga em vez de cair no mesmo ponto
+    const [t0, t1] = plano ? [mn, mx] : [mn + pad, mx - pad];
+    const ticksY = Array.from({ length: 4 }, (_, i) => t0 + ((t1 - t0) * i) / 3);
     const passoX = Math.max(1, Math.ceil(n / 6));
     const ticksX = Array.from({ length: n }, (_, i) => i).filter((i) => i % passoX === 0);
     return { mn, mx, n, x, y, linha, ticksY, ticksX };
@@ -80,7 +85,7 @@ export default function GraficoPro({ serie, altura = H }: { serie: Serie; altura
             <text x={PL - 8} y={g.y(t) + 4} textAnchor="end" className="gpro-eixo">{t.toLocaleString('pt-BR', { maximumFractionDigits: casas })}</text>
           </g>
         ))}
-        {g.ticksX.map((i) => <text key={i} x={g.x(i)} y={h - 8} textAnchor="middle" className="gpro-eixo">{dataCurta(i)}</text>)}
+        {g.ticksX.map((i) => <text key={i} x={g.x(i)} y={h - 8} textAnchor="middle" className="gpro-eixo">{dataCurta(i + inicio)}</text>)}
 
         <g key={chave}>
           {area && <path d={area} fill={`url(#a${gid})`} className="gpro-area" />}
@@ -105,7 +110,7 @@ export default function GraficoPro({ serie, altura = H }: { serie: Serie; altura
       </svg>
       {sel != null && vs != null && (
         <div className="gpro-balao" style={{ left: `${(g.x(sel) / W) * 100}%` }}>
-          <span>{dataCurta(sel)}{sel > ultimo ? ' · projeção' : ''}</span>
+          <span>{dataCurta(sel + inicio)}{sel > ultimo ? ' · projeção' : ''}</span>
           <b className="num">{fmt(vs)}</b>
         </div>
       )}

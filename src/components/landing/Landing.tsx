@@ -2,12 +2,12 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { GoogleG, Grafico, Hemiciclo, Simbolo } from '@/components/ui/basicos';
 import { Caricatura } from '@/components/ui/Caricatura';
+import { REAIS } from '@/engine/reais';
 import { ChipsEfeito } from '@/components/jogo/Telas';
 import { aplicarEfeito, f, novoJogo, projetarEstado, type EstadoJogo } from '@/engine/jogo';
 import { EVENTOS, GRUPOS, M, MEDIDAS, P, PARTIDOS, type OpcaoEvento } from '@/engine/dados';
 import { CENARIOS, ELEICAO_2026 } from '@/engine/cenarios';
 import { DADOS_REAIS } from '@/engine/fontes';
-import { pessoa } from '@/engine/pessoas';
 
 export interface LinksLanding { entrar: string; cadastro: string; jogo: string }
 
@@ -211,7 +211,7 @@ function Crises() {
     <>
       <div className="lp-crise-tabs" data-rv="">{lista.map((e, k) => <button key={e.id} aria-pressed={i === k} onClick={() => setI(k)}>{e.t}</button>)}</div>
       <article className="lp-jornal" data-rv="2">
-        <div className="topo-j"><b>DIÁRIO DO PLANALTO</b><span>EDIÇÃO EXTRA · conteúdo fictício do simulador</span></div>
+        <div className="topo-j"><b>DIÁRIO DO PLANALTO</b><span>EDIÇÃO EXTRA · simulação do jogo</span></div>
         <div key={ev.id} className="lp-troca">
           <h3>{ev.t}</h3>
           <p className="lead">{ev.x}</p>
@@ -225,15 +225,11 @@ function Crises() {
 /* ---------- personagens ---------- */
 function Personagens() {
   const [humor, setHumor] = useState(0.3);
-  const gente = useMemo(() => Array.from({ length: 12 }, (_, i) => {
-    const pe = pessoa(`vitrine-${i}`); const ps = PARTIDOS.filter((p) => p.cad >= 5); const pa = ps[(i * 5) % ps.length];
-    const papeis = pe.fem ? ['Deputada', 'Senadora', 'Ministra', 'Comentarista', 'Líder do governo'] : ['Deputado', 'Senador', 'Ministro', 'Comentarista', 'Líder do governo'];
-    return { ...pe, pa, papel: papeis[i % 5] };
-  }), []);
+  const gente = useMemo(() => REAIS.slice(0, 12).map((r) => ({ nome: r.nome, fem: r.fem, pa: PARTIDOS.find((p) => p.id === r.partido) ?? PARTIDOS[0], papel: r.papel })), []);
   return (
     <>
       <div className="lp-rostos">{gente.map((g, i) => (
-        <div className="lp-rosto" key={i} data-rv={String((i % 4) + 1)}><Caricatura semente={`vitrine-${i}`} fem={g.fem} cor={g.pa.cor} humor={humor + ((i % 3) - 1) * 0.25} tamanho={108} /><b>{g.nome}</b><small>{g.papel} · {g.pa.id}</small></div>
+        <div className="lp-rosto" key={i} data-rv={String((i % 4) + 1)}><Caricatura semente={`vitrine:${g.nome}`} fem={g.fem} cor={g.pa.cor} humor={humor + ((i % 3) - 1) * 0.25} tamanho={108} /><b>{g.nome}</b><small>{g.papel} · {g.pa.id}</small></div>
       ))}</div>
       <div className="lp-ctl" style={{ maxWidth: 560, margin: '48px auto 0', borderBottom: 0 }}>
         <label htmlFor="humor"><span>Relação com o seu governo</span><span style={{ color: 'var(--am)' }}>{humor < -0.3 ? 'Rompidos' : humor > 0.4 ? 'Aliados' : 'Desconfiados'}</span></label>
@@ -384,7 +380,7 @@ export default function Landing({ links, logado }: { links: LinksLanding; logado
       </div></section>
 
       <section className="lp-verde lp-cap" id="personagens"><div className="wrap">
-        <div className="lp-cap-cab"><div data-rv=""><span className="lp-num-cap">07 / Personagens</span><h2>Cada um com rosto, partido <span className="am">e memória.</span></h2></div><p data-rv="2">Deputados, senadores, ministros e comentaristas têm caricatura própria, e a expressão muda com a relação. Arraste a barra. As pessoas são fictícias; os partidos, reais.</p></div>
+        <div className="lp-cap-cab"><div data-rv=""><span className="lp-num-cap">07 / Personagens</span><h2>Cada um com rosto, partido <span className="am">e memória.</span></h2></div><p data-rv="2">Os 20 políticos mais conhecidos do país aparecem em caricatura 3D, e o anel em volta do rosto muda com a relação. Arraste a barra. O que eles fazem e dizem no jogo é simulação.</p></div>
         <Personagens />
       </div></section>
 
@@ -413,7 +409,7 @@ export default function Landing({ links, logado }: { links: LinksLanding; logado
             </div>
           ))}
         </div>
-        <p data-rv="" style={{ marginTop: 18, fontSize: 13.5, color: 'var(--tx2)' }}>Nomes reais aparecem só no registro do resultado da eleição. Dentro do jogo, o presidente usa o nome que você escolher, e pessoas e acontecimentos são fictícios.</p>
+        <p data-rv="" style={{ marginTop: 18, fontSize: 13.5, color: 'var(--tx2)' }}>O jogo começa com a chapa real eleita em 2026 e traz políticos reais em caricatura. Tudo o que acontece durante o mandato, inclusive as falas atribuídas a eles, é simulação.</p>
       </div></section>
 
       <section className="lp-cap" id="conta"><div className="wrap">
@@ -442,7 +438,7 @@ export default function Landing({ links, logado }: { links: LinksLanding; logado
             {[['Quanto custa?', 'Nada. Basta criar a conta.'],
               ['Quanto tempo dura um mandato?', 'São 48 meses, da posse em 5 de janeiro de 2027 até dezembro de 2030. A eleição é em outubro, com 1º e 2º turno; depois dela, ainda há dois meses de transição. Cada mês leva de um a três minutos.'],
               ['Os números são reais?', 'O ponto de partida, sim, com fonte e data de divulgação. A partir de janeiro de 2027, o motor do jogo produz os valores, e eles aparecem marcados como simulados.'],
-              ['O que é real e o que é ficção?', 'São reais os partidos e as bancadas eleitas em 2026, o resultado da eleição, as instituições, as regras e os dados econômicos. São fictícios os parlamentares, ministros, comentaristas e tudo o que acontece durante o mandato.'],
+              ['O que é real e o que é ficção?', 'São reais os partidos e as bancadas eleitas em 2026, o resultado da eleição, as instituições, as regras e os dados econômicos. Os 20 políticos mais conhecidos aparecem com nome e caricatura; os demais parlamentares têm nomes gerados. Tudo o que acontece durante o mandato, e o que os políticos dizem no jogo, é simulação.'],
               ['Dá para ganhar sempre?', 'Não. Um jogador automático que assina tudo sem estratégia perde a maioria das eleições. Para ser reeleito, é preciso equilibrar economia, Congresso e promessas.'],
               ['Funciona no celular?', 'Sim. O jogo foi desenhado primeiro para o celular, com tema claro ou escuro.'],
               ['O que vem por aí?', 'Mapa dos 27 estados com eleição regional, adversários com nome em 2030, assessores com inteligência artificial e medidas escritas com as suas palavras.']].map(([q, r]) => (
@@ -459,12 +455,12 @@ export default function Landing({ links, logado }: { links: LinksLanding; logado
 
       <footer className="lp-rodape">
         <div className="wrap">
-          <div><span className="logo" style={{ color: '#fff' }}><Simbolo cor="#FFFFFF" faixa="#FFD514" />REPÚBLICA</span><p style={{ marginTop: 12, maxWidth: '36ch', lineHeight: 1.6 }}>Simulador da Presidência do Brasil. Ficção construída sobre dados reais.</p></div>
+          <div><span className="logo" style={{ color: '#fff' }}><Simbolo cor="#FFFFFF" faixa="#FFD514" />REPÚBLICA</span><p style={{ marginTop: 12, maxWidth: '36ch', lineHeight: 1.6 }}>Simulador da Presidência do Brasil. Sátira e simulação construídas sobre dados reais.</p></div>
           <div><h4>O jogo</h4><a href="#como">Como se joga</a><a href="#economia">Economia</a><a href="#congresso">Congresso</a><a href="#crises">Crises</a></div>
           <div><h4>Mais</h4><a href="#personagens">Personagens</a><a href="#eleicoes">Calendário</a><a href="#campos">Campos políticos</a><a href="#dados">Dados oficiais</a></div>
           <div><h4>Conta</h4><a href={links.entrar}>Entrar</a><a href={links.cadastro}>Criar conta</a><a href="#perguntas">Perguntas</a></div>
         </div>
-        <div className="wrap base"><span>República · 2026</span><span>Partidos e bancadas são reais; pessoas e acontecimentos do jogo são fictícios.</span></div>
+        <div className="wrap base"><span>República · 2026</span><span>Partidos, bancadas e políticos são reais; os acontecimentos e as falas do jogo são simulação.</span></div>
       </footer>
     </div>
   );

@@ -3,8 +3,8 @@
  * Fontes: TSE e TRE-SP (resultado do 2º turno, 25/10/2026); InfoMoney (1º turno, 04/10/2026);
  * Congresso em Foco e Exame (alianças do 1º e do 2º turno). Posse em 5 de janeiro de 2027 (EC 111/2021).
  *
- * Os nomes reais aparecem só aqui, como registro do resultado. Durante o jogo, o presidente usa o nome escolhido
- * pelo jogador e todos os acontecimentos são fictícios.
+ * Nos dois cenários, o jogo começa com a chapa real (o nome pode ser trocado na posse). Os acontecimentos do
+ * mandato são simulação.
  */
 export type ModoInicio = 'eleito' | 'derrotado' | 'livre';
 
@@ -13,6 +13,9 @@ export interface Cenario {
   titulo: string;
   sub: string;
   chapa: string;
+  /** nome do presidente e do vice da chapa, usados como padrão na posse */
+  presidente: string;
+  viceNome: string;
   partido: string;
   vicePartido: string;
   /** Partidos da coligação do 1º turno. */
@@ -39,6 +42,8 @@ export const CENARIOS: Record<Cenario['modo'], Cenario> = {
     titulo: 'A chapa que venceu',
     sub: 'Governo eleito em 2026',
     chapa: 'Lula (PT) e Geraldo Alckmin (PSB)',
+    presidente: 'Lula',
+    viceNome: 'Geraldo Alckmin',
     partido: 'PT',
     vicePartido: 'PSB',
     coligacao: ['PT', 'PSB', 'PDT', 'PSOL-Rede'],
@@ -53,6 +58,8 @@ export const CENARIOS: Record<Cenario['modo'], Cenario> = {
     titulo: 'E se o outro lado vencesse',
     sub: 'Cenário hipotético',
     chapa: 'Flávio Bolsonaro (PL) e Alfredo Gaspar (PL)',
+    presidente: 'Flávio Bolsonaro',
+    viceNome: 'Alfredo Gaspar',
     partido: 'PL',
     vicePartido: 'PL',
     coligacao: ['PL'],

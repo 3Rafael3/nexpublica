@@ -36,7 +36,7 @@ export function Poderes({ s, onAGU, onAjuizar, onSancao, onIndicacao, onVotarMP 
               <div><b style={{ fontSize: 14 }}>{p.nome}</b><div className="muted" style={{ fontSize: 12.5 }}>{p.cargo} · {p.p}-{p.uf} · relação {Math.round(s.rel[p.p] ?? 0)}/100</div></div>
             </div>
           ))}</div>
-          <p className="dim" style={{ fontSize: 12.5, marginTop: 8 }}>Mandato de dois anos, sem reeleição na mesma legislatura. Próxima eleição das Mesas: {s.mes < 25 ? 'fevereiro de 2029' : 'fevereiro de 2031'}.</p>
+          <p className="dim" style={{ fontSize: 12.5, marginTop: 8 }}>Mandato de dois anos, sem reeleição na mesma legislatura. Próxima eleição das Mesas: {s.mes < 1 ? 'fevereiro de 2027, com a posse da nova legislatura' : s.mes < 25 ? 'fevereiro de 2029' : 'fevereiro de 2031'}.</p>
 
           <div className="lbl" style={{ marginTop: 14 }}>Medidas provisórias</div>
           {s.mps.length ? s.mps.map((mp) => (

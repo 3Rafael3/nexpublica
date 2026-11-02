@@ -261,16 +261,20 @@ export const EVENTOS: EventoDef[] = [
     { t: 'Ampliar programas sociais', d: 'Popularidade agora, despesa permanente.', ef: { despesa: { bolsa: 0.08 }, g: { pobres: 6 } } }] },
 ];
 
-/* ===================== VOZES (personagens fictícios) ===================== */
+/* ===================== VOZES ===================== */
+/**
+ * Políticos reais que comentam o governo, um por grupo social. As falas são simulação do jogo, não declarações reais:
+ * ficam no campo das ideias e da economia, sem acusações a ninguém. A tela marca isso ao lado do feed.
+ */
 export const VOZES = [
-  { n: 'Beto Arantes', h: '@betonafaria', g: 'empres', bom: ['Mercado gostou. Bolsa subindo, juro futuro caindo. Assim dá.', 'Finalmente alguém em Brasília que sabe ler uma planilha.'], ruim: ['Selic a {selic}% e o governo gastando. Quem investe aqui?', 'Dólar a R$ {dolar}. O recibo do fiscal chegou.'] },
-  { n: 'Dona Cida', h: '@cidadozap', g: 'media', bom: ['Mercado mais barato esse mês, graças a Deus. Bom dia a todos.', 'O presidente falou bonito ontem. Repassem.'], ruim: ['Paguei 40 reais no quilo do café!!! Inflação de {ipca}% e eles achando pouco', 'Ninguém aguenta mais. Repassem antes que apaguem.'] },
-  { n: 'Pastor Josué Lins', h: '@prjosuelins', g: 'evang', bom: ['Orando pelo presidente. As famílias brasileiras estão sendo ouvidas.', 'Deus abençoe quem governa com valores.'], ruim: ['A igreja não vai se calar diante deste governo.', 'Irmãos, 2030 está chegando. Lembrem-se disso na urna.'] },
-  { n: 'Kaique Reage', h: '@kaiquereage', g: 'jovens', bom: ['Mano, até que esse governo tá mandando bem. Não acredito que eu tô dizendo isso.', 'Chat, o presidente ganhou essa. Admito.'], ruim: ['Desemprego de {desemp}% e eles postando vídeo dançando.', 'Live hoje reagindo ao pronunciamento. Vai ser longa.'] },
-  { n: 'Toninho do Sindicato', h: '@toninhosind', g: 'trab', bom: ['Vitória da classe trabalhadora. A luta compensa.', 'Carteira assinada voltando. É disso que o povo precisa.'], ruim: ['O trabalhador está pagando a conta outra vez. Assembleia na sexta.', 'Com desemprego de {desemp}% não tem conversa. Greve geral na pauta.'] },
-  { n: 'Zé da Fazenda', h: '@zedafazenda', g: 'agro', bom: ['Colheita boa e governo sem atrapalhar. Raro.', 'Dólar a R$ {dolar} e soja forte. O campo segura o país.'], ruim: ['Brasília não entende nada de quem planta.', 'Mais uma do governo contra o produtor rural.'] },
-  { n: 'Marli Concursada', h: '@marliconcursada', g: 'serv', bom: ['Servidor valorizado é serviço público funcionando.', 'Finalmente respeito com quem atende a população.'], ruim: ['Sete anos sem reposição decente. A conta chega.', 'Querem culpar o servidor por tudo. De novo.'] },
-  { n: 'Jéssica da Quebrada', h: '@jessdaquebrada', g: 'pobres', bom: ['O auxílio caiu e deu pra comprar material da escola das crianças.', 'Na comunidade a gente sentiu a diferença esse mês.'], ruim: ['O gás tá 130 reais. Alguém em Brasília sabe disso?', 'Fila do posto de saúde dobrou. Ninguém vem aqui ver.'] },
+  { n: 'Romeu Zema', h: 'Novo-MG', g: 'empres', bom: ['Juro futuro caindo e conta no lugar. Quando acerta, a gente reconhece.', 'Menos Brasília atrapalhando, mais gente empreendendo. É por aí.'], ruim: ['Selic a {selic}% e o governo gastando. Quem paga é quem produz.', 'Dólar a R$ {dolar}. O mercado está mandando recado sobre o fiscal.'] },
+  { n: 'Ciro Gomes', h: 'PSDB-CE', g: 'media', bom: ['Pela primeira vez em muito tempo, a classe média respira um pouco. Vamos ver se dura.', 'Medida correta. Eu venho dizendo isso há anos.'], ruim: ['Inflação de {ipca}% come o salário da classe média, e ninguém em Brasília parece ligar.', 'Falta projeto nacional. Sobra improviso.'] },
+  { n: 'Michelle Bolsonaro', h: 'PL-DF', g: 'evang', bom: ['As famílias foram ouvidas desta vez. Seguimos orando pelo Brasil.', 'Quando o governo respeita a família, o povo percebe.'], ruim: ['As famílias brasileiras não vão esquecer. Em 2030, a resposta vem nas urnas.', 'Mais uma decisão de costas para quem acredita em valores.'] },
+  { n: 'Nikolas Ferreira', h: 'PL-MG', g: 'jovens', bom: ['Tenho que admitir: essa foi boa. Não se acostumem.', 'Até que enfim uma notícia que o jovem comemora.'], ruim: ['Desemprego de {desemp}% e o governo fazendo propaganda. A juventude está vendo.', 'Vou fazer um vídeo explicando essa medida. Preparem a pipoca.'] },
+  { n: 'Guilherme Boulos', h: 'PSOL-SP', g: 'trab', bom: ['Vitória de quem trabalha. É assim que se governa para a maioria.', 'Carteira assinada voltando. O povo sente no bolso.'], ruim: ['O trabalhador está pagando a conta de novo. Não vamos aceitar calados.', 'Com desemprego de {desemp}%, não dá para falar em ajuste nas costas do povo.'] },
+  { n: 'Ronaldo Caiado', h: 'União-GO', g: 'agro', bom: ['O campo segurou o país mais uma vez, e o governo dessa vez não atrapalhou.', 'Dólar a R$ {dolar} e safra forte. Quem planta sustenta o Brasil.'], ruim: ['Brasília não entende quem produz. O agro não vai pagar essa conta.', 'Mais insegurança jurídica para o produtor rural.'] },
+  { n: 'Gleisi Hoffmann', h: 'PT-PR', g: 'serv', bom: ['Serviço público valorizado é atendimento melhor para a população.', 'Respeito com quem faz o Estado funcionar. Era o mínimo.'], ruim: ['Arrocho no servidor não é responsabilidade fiscal, é desmonte.', 'Não dá para culpar o servidor por tudo.'] },
+  { n: 'Marina Silva', h: 'Rede-AC', g: 'pobres', bom: ['Política pública que chega na ponta muda vidas. Esse é o caminho.', 'Nas periferias e no interior, a diferença já aparece.'], ruim: ['O gás e o alimento mais caros pesam primeiro em quem tem menos.', 'Os mais vulneráveis não podem ser a variável de ajuste.'] },
 ] as const;
 
 export const UFS: Record<string, number> = { SP: 70, MG: 53, RJ: 46, BA: 39, RS: 31, PR: 30, PE: 25, CE: 22, MA: 18, GO: 17, PA: 17, SC: 16, PB: 12, ES: 10, PI: 10, AL: 9, RN: 8, AM: 8, MT: 8, MS: 8, DF: 8, SE: 8, RO: 8, TO: 8, AC: 8, AP: 8, RR: 8 };

@@ -2,6 +2,7 @@
  * Orquestra um mandato: liga economia, Congresso, opinião pública, eventos e imprensa.
  * Todas as funções recebem o estado e devolvem um estado novo (o original não é alterado).
  */
+import { deputadoReal } from './reais';
 import { Rng, RngNeutro, clamp } from './rng';
 import {
   AJUSTE_META, DESPESAS, economiaInicial, passoEconomia, politicaInicial, primarioMeta, RECEITAS, ano,
@@ -25,6 +26,9 @@ import { CENARIOS, type ModoInicio } from './cenarios';
 import { calcOpiniao, explicarVariacao, type Fator, type Opiniao } from './opiniao';
 
 export const VERSAO_ESTADO = 6;
+/** Baixa só a primeira letra quando o texto começa com palavra comum; siglas como IPCA, PIB e PRF ficam intactas. */
+const inicialMinuscula = (t: string) => (/^[A-ZÀ-Ú][a-zà-ú]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t);
+export type HistExtra = 'renda' | 'informalidade' | 'reservas' | 'balanca' | 'confianca' | 'juros';
 /** Despesa permanente nova que o arcabouço comporta por ano (% do PIB). */
 export const TETO_DESPESA_NOVA = 0.3;
 /** Se a meta de primário do ano anterior foi descumprida, o limite de despesa nova cai à metade (LC 200/2023, art. 6º). */
@@ -92,7 +96,9 @@ export interface EstadoJogo {
   vig: { id: string; mes: number }[];
   usadas: Record<string, number>;
   pend: Pendencia[];
-  hist: Record<'aprov' | 'pib' | 'ipca' | 'desemprego' | 'dbgg' | 'selic' | 'cambio' | 'primario' | 'risco', number[]>;
+  hist: Record<'aprov' | 'pib' | 'ipca' | 'desemprego' | 'dbgg' | 'selic' | 'cambio' | 'primario' | 'risco', number[]>
+    /** séries acrescentadas depois: em mandatos antigos começam no meio, por isso são opcionais */
+    & Partial<Record<HistExtra, number[]>>;
   agHist: Record<GrupoId, number[]>;
   feed: ItemFeed[];
   ev: Evento | null;
@@ -189,7 +195,7 @@ export function novoJogo(cfg: ConfigPosse, seed = Math.floor(Math.random() * 1e9
   const partido = cen?.partido ?? cfg.partido ?? ESPECTROS.find((e) => e.id === (cfg.esp ?? 'centro'))!.partido;
   const ideo = P[partido].ideo;
   const esp = espectroDe(ideo);
-  const vice = cen ? { nome: '', partido: cen.vicePartido } : { nome: (cfg.vice?.nome ?? '').trim().slice(0, 40), partido: cfg.vice?.partido && P[cfg.vice.partido] ? cfg.vice.partido : partido };
+  const vice = cen ? { nome: cen.viceNome, partido: cen.vicePartido } : { nome: (cfg.vice?.nome ?? '').trim().slice(0, 40), partido: cfg.vice?.partido && P[cfg.vice.partido] ? cfg.vice.partido : partido };
   const coligacao = [...new Set([partido, vice.partido, ...(cen?.coligacao ?? cfg.coligacao ?? [])])].filter((id) => P[id] && P[id].cad > 0).slice(0, 6);
   const apoio = cen?.apoio ?? [];
   const dif = DIFS[cfg.dif];
@@ -226,9 +232,9 @@ export function novoJogo(cfg: ConfigPosse, seed = Math.floor(Math.random() * 1e9
   PASTAS.forEach((pa) => (s.min[pa.id] = proprias.includes(pa.id) || !aliados.length ? s.partido : aliados[k++ % aliados.length]));
   PARTIDOS.forEach((p) => { s.magoa[p.id] = 0; s.fatura[p.id] = 0; });
   // até fevereiro, seguem as Mesas eleitas em 2025: Republicanos na Câmara, União Brasil no Senado
-  const dpc = parlamento(s).dep.filter((d) => d.p === 'Republicanos')[0];
-  s.presCamara = { nome: dpc.nome, p: 'Republicanos', uf: dpc.uf };
-  s.presSenado = presidenteSenado(s, null);
+  // até fevereiro de 2027 seguem os presidentes eleitos em 2025: Hugo Motta na Câmara e Davi Alcolumbre no Senado
+  s.presCamara = { nome: 'Hugo Motta', p: 'Republicanos', uf: 'PB' };
+  s.presSenado = { nome: 'Davi Alcolumbre', p: 'União-PP', uf: 'AP' };
   registra(s);
   const tit = s.avatar.fem ? 'Presidenta' : 'Presidente';
   s.feed.unshift({ mes: 0, k: 'm', txt: `${tit} ${s.nome} (${s.partido}) toma posse em 5 de janeiro${s.vice.nome ? `, ao lado de ${s.vice.nome} (${s.vice.partido})` : `, com vice do ${s.vice.partido}`}` });
@@ -241,6 +247,8 @@ function registra(s: EstadoJogo) {
   const e = s.econ;
   s.hist.aprov.push(s.op.aprov); s.hist.pib.push(e.crescimento); s.hist.ipca.push(e.ipca); s.hist.desemprego.push(e.desemprego);
   s.hist.dbgg.push(e.dbgg); s.hist.selic.push(e.selic); s.hist.cambio.push(e.cambio); s.hist.primario.push(e.primario); s.hist.risco.push(e.risco);
+  const extra: Record<HistExtra, number> = { renda: e.rendaMedia, informalidade: e.informalidade, reservas: e.reservas, balanca: e.balanca, confianca: e.confianca, juros: e.juros };
+  for (const [k, v] of Object.entries(extra)) (s.hist[k as HistExtra] ??= []).push(v);
   GRUPOS.forEach((g) => s.agHist[g.id].push(s.op.ag[g.id]));
 }
 const humorTotal = (s: EstadoJogo) => Object.fromEntries(GRUPOS.map((g) => [g.id, s.mood[g.id] + s.moodNeg[g.id]])) as Record<GrupoId, number>;
@@ -506,7 +514,7 @@ export function tramitar(s: EstadoJogo, ideo: number, tipo: Instrumento | 'MPV',
       if (r.next() < pAcr) acrescimos.push(pool[0]);
       if (r.next() < pAcr * 0.35) acrescimos.push(pool[1]);
       if (tipo === 'MPV') acrescimos.forEach((d, i) => (acrescimos[i] = { ...d, inconst: d.inconst ?? 'Emenda sem pertinência temática com a MP: o STF proíbe esse "contrabando legislativo" (ADI 5.127).' }));
-      if (acrescimos.length) texto('Emendas de plenário', `Deputados incluíram no texto: ${acrescimos.map((d) => d.t.toLowerCase()).join('; ')}.`, true, 'camara');
+      if (acrescimos.length) texto('Emendas de plenário', `Deputados incluíram no texto: ${acrescimos.map((d) => inicialMinuscula(d.t)).join('; ')}.`, true, 'camara');
     }
 
     // Senado
@@ -531,7 +539,7 @@ export function tramitar(s: EstadoJogo, ideo: number, tipo: Instrumento | 'MPV',
     if (r.next() < 0.22) {
       const extra = ACRESCIMOS.filter((d) => !acrescimos.some((a) => a.id === d.id))[Math.floor(r.next() * (ACRESCIMOS.length - acrescimos.length))];
       if (extra) {
-        texto('Emenda do Senado', `O Senado incluiu: ${extra.t.toLowerCase()}. O texto volta à Câmara, que dá a palavra final (art. 65, parágrafo único).`, true, 'senado');
+        texto('Emenda do Senado', `O Senado incluiu: ${inicialMinuscula(extra.t)}. O texto volta à Câmara, que dá a palavra final (art. 65, parágrafo único).`, true, 'senado');
         const ret = vota('camara', 'Câmara · emendas do Senado', 'RET', -0.2);
         if (ret.ok) acrescimos.push(tipo === 'MPV' ? { ...extra, inconst: extra.inconst ?? 'Emenda sem pertinência temática com a MP (ADI 5.127).' } : extra);
       }
@@ -911,7 +919,10 @@ export function resolverEvento(s0: EstadoJogo, i: number): EstadoJogo {
   }
   if (s.ev.id === 'escandalo' || s.ev.t.startsWith('Escândalo')) { if (i === 1) s.escandalos++; if (i === 0) s.escandalos = Math.max(0, s.escandalos - 1); }
   s.evRes = i;
-  s.feed.unshift({ mes: s.mes, k: 'm', txt: `${s.ev.t}: governo decide "${o.t.toLowerCase()}"` });
+  // manchete: tira a pergunta do título e só baixa a primeira letra da opção (preserva siglas como PIB e PRF)
+  const tituloEv = s.ev.t.replace(/[?!.:\s]+$/, '');
+  const escolha = inicialMinuscula(o.t);
+  s.feed.unshift({ mes: s.mes, k: 'm', txt: `${tituloEv}: governo decide ${escolha}` });
   registraDecisao(s, 'crise', `${s.ev.t} → ${o.t}`);
   return s;
 }
@@ -947,7 +958,8 @@ function presidenteSenado(s: EstadoJogo, excluir: string | null) {
 function eleicaoMesa(s: EstadoJogo, opcao: 'centrao' | 'proprio' | 'neutro') {
   const anterior = s.presCamara.nome;
   const centrao = PARTIDOS.filter((p) => p.fis >= 0.85 && p.id !== s.partido).sort((a, b) => b.cad - a.cad)[0];
-  const dep = (pid: string) => parlamento(s).dep.filter((d) => d.p === pid && d.nome !== anterior)[0];
+  // o partido vencedor indica o seu deputado real, quando há um no jogo; senão, um parlamentar da bancada
+  const dep = (pid: string) => { const r = deputadoReal(pid, anterior); return r ? { nome: r.nome, uf: r.uf } : parlamento(s).dep.filter((d) => d.p === pid && d.nome !== anterior)[0]; };
   let vencedor = centrao.id;
   if (opcao === 'proprio') {
     const base = PARTIDOS.filter((p) => s.rel[p.id] >= 60 || p.id === s.partido).reduce((a, p) => a + p.cad, 0);
@@ -1128,7 +1140,7 @@ function processaControle(s: EstadoJogo, r: Rng, avisos: string[], fechado: numb
       s.crimes.push(`Contas de ${2027 + ya} com parecer pela rejeição no TCU`);
       avisos.push(`TCU recomenda ao Congresso rejeitar as contas de ${2027 + ya}`);
     } else if (av.resultado === 'ressalvas') aplicarEfeito(s, { risco: 3 });
-    s.feed.unshift({ mes: fechado, k: 'm', txt: av.resultado === 'regular' ? `TCU aprova sem ressalvas as contas de ${2027 + ya} do presidente` : av.resultado === 'ressalvas' ? `TCU aprova com ressalvas as contas de ${2027 + ya}: ${av.motivos[0].toLowerCase()}` : `TCU recomenda rejeitar as contas de ${2027 + ya}; oposição fala em crime de responsabilidade` });
+    s.feed.unshift({ mes: fechado, k: 'm', txt: av.resultado === 'regular' ? `TCU aprova sem ressalvas as contas de ${2027 + ya} do presidente` : av.resultado === 'ressalvas' ? `TCU aprova com ressalvas as contas de ${2027 + ya}: ${inicialMinuscula(av.motivos[0])}` : `TCU recomenda rejeitar as contas de ${2027 + ya}; oposição fala em crime de responsabilidade` });
   }
   // PGR: mandato de dois anos
   if (s.mes === s.pgr.ate) abreIndicacao(s, 'PGR', `Mandato de ${s.pgr.nome} termina em ${dataMes(s.mes)}`);
@@ -1382,7 +1394,7 @@ export function dicas(s: EstadoJogo): [('alerta' | 'bom' | ''), string][] {
   const falta = ELEICAO_MES - s.mes;
   if (falta <= 8 && falta > 0) D.push(['', `Eleição em ${falta} ${falta === 1 ? 'mês' : 'meses'}. O que pesa na urna é a economia dos últimos meses.${s.podeReeleger ? '' : ' Você não pode concorrer: o voto é no candidato do seu campo.'}`]);
   if (s.urna) D.push([s.urna.venceu ? 'bom' : 'alerta', s.urna.venceu ? 'Transição: seu campo venceu. Até dezembro, ainda dá para aprovar medidas com a força das urnas.' : 'Transição: a eleição foi perdida e a base começa a olhar para o próximo governo.']);
-  s.comp.forEach((id) => { if (!compromissoOk(s, id) && falta <= 12 && falta > 0) { const c = COMPROMISSOS.find((x) => x.id === id)!; D.push(['alerta', `Compromisso em risco: ${c.n.toLowerCase()} (${c.d.toLowerCase()}).`]); } });
+  s.comp.forEach((id) => { if (!compromissoOk(s, id) && falta <= 12 && falta > 0) { const c = COMPROMISSOS.find((x) => x.id === id)!; D.push(['alerta', `Compromisso em risco: ${inicialMinuscula(c.n)} (${inicialMinuscula(c.d)}).`]); } });
   return D.slice(0, 6);
 }
 

@@ -465,7 +465,7 @@ function ListaMandatos({ lista, onAbrir, onNovo, onAbandonar }: { lista: ResumoM
 
 function Posse({ nomePadrao, onPosse, onVoltar }: { nomePadrao: string; onPosse: (c: ConfigPosse) => void; onVoltar?: () => void }) {
   const [modo, setModo] = useState<ModoInicio>('eleito');
-  const [nome, setNome] = useState(nomePadrao);
+  const [nome, setNome] = useState(CENARIOS.eleito.presidente);
   const [partido, setPartido] = useState('PSD');
   const [vice, setVice] = useState({ nome: '', partido: 'MDB' });
   const [colig, setColig] = useState<string[]>([]);
@@ -501,7 +501,7 @@ function Posse({ nomePadrao, onPosse, onVoltar }: { nomePadrao: string; onPosse:
       <section className="card">
         <div className="head" style={{ marginBottom: 8 }}><h3>1. Como você chega ao Planalto</h3></div>
         <div className="esc-grid c3">{MODOS.map((m) => (
-          <button key={m.id} className="esc modo" aria-pressed={modo === m.id} onClick={() => setModo(m.id)}>
+          <button key={m.id} className="esc modo" aria-pressed={modo === m.id} onClick={() => { setModo(m.id); setNome(m.id === 'livre' ? nomePadrao : CENARIOS[m.id].presidente); }}>
             <span className="lbl">{m.sub}</span><b style={{ fontSize: 15 }}>{m.t}</b><small>{m.d}</small>{m.extra && <small className="num">{m.extra}</small>}
           </button>
         ))}</div>
@@ -509,7 +509,7 @@ function Posse({ nomePadrao, onPosse, onVoltar }: { nomePadrao: string; onPosse:
           <div className="cenario">
             <p style={{ fontSize: 14 }}>{cen.d}</p>
             <div className="chips-row" style={{ marginTop: 8 }}>{cen.coligacao.map((id) => <span key={id} className="chipg" style={{ borderColor: P[id].cor }}>{id}</span>)}{cen.apoio.map((id) => <span key={id} className="chipg" style={{ opacity: 0.7 }}>{id} (apoio)</span>)}</div>
-            <p className="dim" style={{ fontSize: 12.5, marginTop: 8 }}>Resultado oficial: 1º turno em {ELEICAO_2026.turno1} ({cen.turno1.toLocaleString('pt-BR')}%), 2º turno em {ELEICAO_2026.turno2} ({cen.turno2.toLocaleString('pt-BR')}%). Os nomes reais ficam só neste registro: no jogo, os acontecimentos são fictícios e o presidente leva o nome que você escolher.</p>
+            <p className="dim" style={{ fontSize: 12.5, marginTop: 8 }}>Resultado oficial: 1º turno em {ELEICAO_2026.turno1} ({cen.turno1.toLocaleString('pt-BR')}%), 2º turno em {ELEICAO_2026.turno2} ({cen.turno2.toLocaleString('pt-BR')}%). O jogo começa com a chapa real; você pode trocar o nome abaixo. O que acontece durante o mandato é simulação.</p>
           </div>
         )}
       </section>

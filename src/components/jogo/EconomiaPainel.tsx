@@ -18,7 +18,7 @@ type Acoes = {
   reservas: (v: number) => void;
 };
 
-type ChaveSerie = 'pib' | 'ipca' | 'selic' | 'desemprego' | 'cambio' | 'dbgg' | 'primario' | 'risco';
+type ChaveSerie = 'pib' | 'ipca' | 'selic' | 'desemprego' | 'cambio' | 'dbgg' | 'primario' | 'risco' | 'renda' | 'informalidade' | 'reservas' | 'balanca' | 'confianca' | 'juros';
 const SERIES: Record<ChaveSerie, { titulo: string; explica: string }> = {
   pib: { titulo: 'Crescimento da economia', explica: 'Quanto o PIB cresceu nos últimos 12 meses. Acima de 2,5% a economia gera emprego e arrecadação; abaixo de zero é recessão.' },
   ipca: { titulo: 'Inflação', explica: 'Alta de preços em 12 meses. Fora da faixa da meta o Banco Central sobe os juros, e os mais pobres sentem primeiro.' },
@@ -28,6 +28,12 @@ const SERIES: Record<ChaveSerie, { titulo: string; explica: string }> = {
   dbgg: { titulo: 'Dívida pública', explica: 'Dívida bruta do governo em % do PIB. Sobe com déficit e juro alto; cai quando o país cresce e faz superávit.' },
   primario: { titulo: 'Resultado primário', explica: 'Receitas menos despesas, sem contar os juros. Abaixo da meta do arcabouço, o mercado cobra mais caro para financiar o governo.' },
   risco: { titulo: 'Risco-país', explica: 'Prêmio que o mercado pede para emprestar ao Brasil. Sobe com descontrole fiscal, crises e ataques ao Banco Central.' },
+  renda: { titulo: 'Renda média real', explica: 'Rendimento médio do trabalho, em reais de 2026. Sobe com emprego e salário mínimo; inflação alta corrói.' },
+  informalidade: { titulo: 'Informalidade', explica: 'Parte dos ocupados sem carteira ou CNPJ. Informalidade alta reduz arrecadação e o crescimento de longo prazo.' },
+  reservas: { titulo: 'Reservas internacionais', explica: 'Dólares guardados pelo Banco Central, o colchão contra crises cambiais. Vender reservas segura o dólar por um tempo.' },
+  balanca: { titulo: 'Balança comercial', explica: 'Exportações menos importações em 12 meses, em US$ bilhões. Commodities em alta e dólar caro ajudam.' },
+  confianca: { titulo: 'Confiança', explica: 'Humor de empresários e consumidores, de 0 a 100. Confiança alta puxa investimento e consumo.' },
+  juros: { titulo: 'Juros da dívida', explica: 'Quanto o governo gasta com juros em 12 meses, em % do PIB. Sobe com a Selic e com o tamanho da dívida.' },
 };
 const CORES_REC = ['#F2C14E', '#2FD483', '#6E96FF', '#E98AFF', '#4FD1C5', '#FF9F5A', '#A3B18A'];
 const CORES_DESP = ['#FF5E54', '#F2C14E', '#6E96FF', '#2FD483', '#E98AFF', '#4FD1C5', '#FF9F5A', '#A3B18A'];
@@ -35,10 +41,10 @@ const CORES_DESP = ['#FF5E54', '#F2C14E', '#6E96FF', '#2FD483', '#E98AFF', '#4FD
 const sinal = (n: number, d = 1) => `${n > 0 ? '+' : n < 0 ? '−' : '±'}${f(Math.abs(n), d)}`;
 const corDelta = (n: number, bom: 1 | -1) => (Math.abs(n) < 0.005 ? 'muted' : n * bom > 0 ? 'up' : 'down');
 
-function Kpi({ rot, val, fmt, d, bom, hist, ativo, onClick, tag = 'simulado' }: { rot: string; val: number; fmt: (n: number) => string; d: number; bom: 1 | -1 | 0; hist: number[]; ativo?: boolean; onClick?: () => void; tag?: string }) {
+function Kpi({ rot, val, fmt, d, bom, hist, ativo, onClick }: { rot: string; val: number; fmt: (n: number) => string; d: number; bom: 1 | -1 | 0; hist: number[]; ativo?: boolean; onClick?: () => void }) {
   return (
     <button type="button" className={`kpi kpi-b ${ativo ? 'on' : ''}`} onClick={onClick} aria-pressed={ativo}>
-      <div className="between"><span className="lbl">{rot}</span><span className="pill sim">{tag}</span></div>
+      <span className="lbl">{rot}</span>
       <span className="v"><Num v={val} fmt={fmt} bom={bom} /></span>
       <span className={`d ${bom === 0 ? 'muted' : corDelta(d, bom)}`}>{d > 0.005 ? '▲' : d < -0.005 ? '▼' : '•'} {sinal(d, 2)} no mês</span>
       <Spark dados={hist} />
@@ -146,6 +152,12 @@ export default function EconomiaPainel({ s, acoes }: { s: EstadoJogo; acoes: Aco
     dbgg: { hist: h.dbgg, proj: proj.map((x) => x.dbgg), rotulo: 'Dívida bruta do governo geral, % do PIB', cor: 'var(--red)' },
     primario: { hist: h.primario, proj: proj.map((x) => x.primario), casas: 2, faixa: [e.metaPrimario - 0.25, e.metaPrimario + 0.25], rotulo: `Resultado primário em 12 meses, % do PIB · faixa verde: meta de ${f(e.metaPrimario, 2)}%`, cor: 'var(--verde)' },
     risco: { hist: h.risco, proj: proj.map((x) => x.risco), unidade: 'pts', casas: 0, rotulo: 'Risco-país, em pontos-base', cor: 'var(--red)' },
+    renda: { hist: h.renda ?? [], proj: proj.map((x) => x.rendaMedia), unidade: '', prefixo: 'R$ ', casas: 0, rotulo: 'Renda média real do trabalho, em reais de 2026', cor: 'var(--verde)', inicio: s.mes + 1 - (h.renda?.length ?? 0) },
+    informalidade: { hist: h.informalidade ?? [], proj: proj.map((x) => x.informalidade), rotulo: 'Informalidade, % dos ocupados', cor: 'var(--azul)', inicio: s.mes + 1 - (h.informalidade?.length ?? 0) },
+    reservas: { hist: h.reservas ?? [], proj: proj.map((x) => x.reservas), unidade: 'bi', prefixo: 'US$ ', casas: 0, rotulo: 'Reservas internacionais, US$ bilhões', inicio: s.mes + 1 - (h.reservas?.length ?? 0) },
+    balanca: { hist: h.balanca ?? [], proj: proj.map((x) => x.balanca), unidade: 'bi', prefixo: 'US$ ', casas: 0, rotulo: 'Balança comercial em 12 meses, US$ bilhões', cor: 'var(--verde)', inicio: s.mes + 1 - (h.balanca?.length ?? 0) },
+    confianca: { hist: h.confianca ?? [], proj: proj.map((x) => x.confianca), unidade: '', casas: 0, rotulo: 'Confiança de empresários e consumidores, 0 a 100', cor: 'var(--verde)', inicio: s.mes + 1 - (h.confianca?.length ?? 0) },
+    juros: { hist: h.juros ?? [], proj: proj.map((x) => x.juros), casas: 2, rotulo: 'Juros da dívida em 12 meses, % do PIB', cor: 'var(--red)', inicio: s.mes + 1 - (h.juros?.length ?? 0) },
   };
   const proxCopom = (() => { for (let i = s.mes + 1; i < s.mes + 13; i++) if (MESES_COPOM.includes(i % 12)) return i; return s.mes + 1; })();
   const taylor = e.neutroReal + e.expectativa + 1.5 * (e.expectativa - s.pol.meta) + 0.5 * e.hiato;
@@ -184,6 +196,12 @@ export default function EconomiaPainel({ s, acoes }: { s: EstadoJogo; acoes: Aco
           <Kpi rot="Dívida bruta" val={e.dbgg} fmt={(n) => `${f(n)}%`} d={ult(h.dbgg)} bom={-1} hist={h.dbgg} ativo={serie === 'dbgg'} onClick={() => setSerie('dbgg')} />
           <Kpi rot="Primário" val={e.primario} fmt={(n) => `${f(n, 2)}%`} d={ult(h.primario)} bom={1} hist={h.primario} ativo={serie === 'primario'} onClick={() => setSerie('primario')} />
           <Kpi rot="Risco-país" val={e.risco} fmt={(n) => `${Math.round(n)} pts`} d={ult(h.risco)} bom={-1} hist={h.risco} ativo={serie === 'risco'} onClick={() => setSerie('risco')} />
+          <Kpi rot="Renda média" val={e.rendaMedia} fmt={(n) => `R$ ${f(n, 0)}`} d={ult(h.renda ?? [])} bom={1} hist={h.renda ?? []} ativo={serie === 'renda'} onClick={() => setSerie('renda')} />
+          <Kpi rot="Informalidade" val={e.informalidade} fmt={(n) => `${f(n)}%`} d={ult(h.informalidade ?? [])} bom={-1} hist={h.informalidade ?? []} ativo={serie === 'informalidade'} onClick={() => setSerie('informalidade')} />
+          <Kpi rot="Juros da dívida" val={e.juros} fmt={(n) => `${f(n, 2)}%`} d={ult(h.juros ?? [])} bom={-1} hist={h.juros ?? []} ativo={serie === 'juros'} onClick={() => setSerie('juros')} />
+          <Kpi rot="Reservas" val={e.reservas} fmt={(n) => `US$ ${f(n, 0)} bi`} d={ult(h.reservas ?? [])} bom={1} hist={h.reservas ?? []} ativo={serie === 'reservas'} onClick={() => setSerie('reservas')} />
+          <Kpi rot="Balança comercial" val={e.balanca} fmt={(n) => `US$ ${f(n, 0)} bi`} d={ult(h.balanca ?? [])} bom={1} hist={h.balanca ?? []} ativo={serie === 'balanca'} onClick={() => setSerie('balanca')} />
+          <Kpi rot="Confiança" val={e.confianca} fmt={(n) => `${Math.round(n)}/100`} d={ult(h.confianca ?? [])} bom={1} hist={h.confianca ?? []} ativo={serie === 'confianca'} onClick={() => setSerie('confianca')} />
         </div>
       </section>
 
@@ -305,6 +323,7 @@ export default function EconomiaPainel({ s, acoes }: { s: EstadoJogo; acoes: Aco
             <div><span>Renda média real</span><b className="num">R$ {f(e.rendaMedia, 0)}</b></div>
             <div><span>Salário mínimo</span><b className="num">R$ {f(e.salarioMinimo, 0)}</b></div>
           </div>
+          <div style={{ marginTop: 12 }}><GraficoPro serie={series.desemprego} altura={170} /></div>
           <p className="muted" style={{ fontSize: 13.5, marginTop: 12 }}>Regra do mínimo: {s.pol.regraMinimo === 'atual' ? 'inflação mais o crescimento de dois anos antes, limitado a 2,5% reais' : s.pol.regraMinimo === 'ganhoReal3' ? 'inflação mais 3% reais' : 'só inflação'}. O reajuste sai em janeiro e puxa Previdência e BPC.</p>
         </section>
         <section className="card">
@@ -317,6 +336,7 @@ export default function EconomiaPainel({ s, acoes }: { s: EstadoJogo; acoes: Aco
             <div><span>Commodities</span><b className="num">{f(e.commodities, 0)}</b></div>
             <div><span>Confiança</span><b className="num">{Math.round(e.confianca)}/100</b></div>
           </div>
+          <div style={{ marginTop: 12 }}><GraficoPro serie={series.cambio} altura={170} /></div>
           <p className="dim" style={{ fontSize: 12.5, marginTop: 10 }}>Balança em 12 meses; transações e investimento em % do PIB; commodities em índice (100 = nível de 2026).</p>
         </section>
       </div>

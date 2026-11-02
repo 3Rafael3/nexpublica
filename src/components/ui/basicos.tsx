@@ -61,7 +61,7 @@ export function Grafico({ hist, proj = [], faixa, unidade = '%', casas = 1, rotu
   const x = (i: number) => pl + (i / Math.max(1, n - 1)) * (W - pl - pr);
   const y = (v: number) => pt + (1 - (v - mn) / (mx - mn)) * (H - pt - pb);
   const linha = (arr: number[], off: number) => arr.map((v, i) => `${i ? 'L' : 'M'}${x(i + off).toFixed(1)} ${y(v).toFixed(1)}`).join(' ');
-  const ticks = [mn + pad, (mn + mx) / 2, mx - pad];
+  const ticks = mx - mn - 2 * pad < 1e-9 ? [mn, (mn + mx) / 2, mx] : [mn + pad, (mn + mx) / 2, mx - pad];
   const fmt = (v: number) => v.toLocaleString('pt-BR', { maximumFractionDigits: casas, minimumFractionDigits: casas });
   return (
     <figure className="grafico" style={{ margin: 0 }}>
