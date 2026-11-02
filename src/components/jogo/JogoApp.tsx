@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Anel, Logo, Modal, Simbolo, TemaToggle, iniciais } from '@/components/ui/basicos';
 import { Caricatura } from '@/components/ui/Caricatura';
 import { Num } from '@/components/ui/anima';
+import FundoVideo from '@/components/ui/FundoVideo';
 import EconomiaPainel from './EconomiaPainel';
 import { Congresso, Gabinete, Imprensa, Pais } from './Telas';
 import { Poderes } from './Poderes';
@@ -41,10 +42,10 @@ const ICO: Record<string, JSX.Element> = {
   imprensa: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M7 9h10M7 13h10M7 16h6" /></svg>,
 };
 /** Ilustração e frase de abertura de cada aba (imagens geradas no OpenArt, em public/arte). */
-const CENAS: Record<string, { img: string; t: string; sub: string }> = {
-  gabinete: { img: '/arte/gabinete.webp', t: 'Gabinete', sub: 'Uma assinatura por mês. O resto é articulação.' },
+const CENAS: Record<string, { img: string; t: string; sub: string; video?: string }> = {
+  gabinete: { img: '/arte/gabinete.webp', video: '/arte/video/gabinete.mp4', t: 'Gabinete', sub: 'Uma assinatura por mês. O resto é articulação.' },
   economia: { img: '/arte/economia.webp', t: 'Economia', sub: 'Cada decisão aparece nos números, mais cedo ou mais tarde.' },
-  congresso: { img: '/arte/congresso.webp', t: 'Congresso', sub: '513 deputados e 81 senadores. Nenhum voto é de graça.' },
+  congresso: { img: '/arte/congresso.webp', video: '/arte/video/congresso.mp4', t: 'Congresso', sub: '513 deputados e 81 senadores. Nenhum voto é de graça.' },
   poderes: { img: '/arte/poderes.webp', t: 'Poderes', sub: 'Supremo, TCU e PGR também governam.' },
   pais: { img: '/arte/pais.webp', t: 'País', sub: 'O humor de cada grupo, explicado fator por fator.' },
   imprensa: { img: '/arte/imprensa.webp', t: 'Imprensa', sub: 'O que dizem de você hoje vira voto em 2030.' },
@@ -55,6 +56,7 @@ function Cena({ id, mes }: { id: string; mes: number }) {
   return (
     <header className="cena" style={{ ['--img' as string]: `url(${c.img})` }}>
       <div className="cena-fundo" aria-hidden="true" />
+      {c.video && <FundoVideo src={c.video} poster={c.img} />}
       <div className="cena-txt">
         <span className="lbl">{dataMes(mes)}</span>
         <h1>{c.t}</h1>
@@ -489,6 +491,7 @@ function Posse({ nomePadrao, onPosse, onVoltar }: { nomePadrao: string; onPosse:
     <div className="posse">
       <div className="cena cena-posse" style={{ ['--img' as string]: 'url(/arte/posse.webp)' }}>
         <div className="cena-fundo" aria-hidden="true" />
+        <FundoVideo src="/arte/video/posse.mp4" poster="/arte/posse.webp" />
         <div className="cena-txt">
         <Simbolo style={{ width: 44, height: 55 }} titulo="Símbolo da República" />
         <div style={{ height: 10 }} />

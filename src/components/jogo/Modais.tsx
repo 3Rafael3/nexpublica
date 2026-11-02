@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Hemiciclo, Modal } from '@/components/ui/basicos';
 import { Caricatura } from '@/components/ui/Caricatura';
+import FundoVideo from '@/components/ui/FundoVideo';
 import { ChipsEfeito } from './Telas';
 import {
   bancadasDivididas, chanceGaveta, chanceGavetaSenado, custoTeto, dataMes, f, impedimento, notaFinal, parlamento, previaMedida, previsao, primeiraVotacao,
@@ -280,7 +281,9 @@ export function Final({ s, onNovo, onLista }: { s: EstadoJogo; onNovo: () => voi
     : s.fim!.tipo === 'eleito' ? `Reeleito${turno} com ${f(s.fim!.pct!)}% dos votos válidos` : `Derrotado${turno}: ${f(s.fim!.pct!)}% dos votos válidos`;
   return (
     <Modal>
-      <div className="final-img" style={{ ['--img' as string]: `url(/arte/${s.fim!.tipo === 'impeachment' ? 'congresso' : 'eleicao'}.webp)` }} aria-hidden="true" />
+      <div className="final-img" style={{ ['--img' as string]: `url(/arte/${s.fim!.tipo === 'impeachment' ? 'congresso' : 'eleicao'}.webp)` }} aria-hidden="true">
+        <FundoVideo src={`/arte/video/${s.fim!.tipo === 'impeachment' ? 'congresso' : 'eleicao'}.mp4`} poster={`/arte/${s.fim!.tipo === 'impeachment' ? 'congresso' : 'eleicao'}.webp`} />
+      </div>
       <div className="lbl">Fim de mandato · {s.nome} ({s.partido}) · 5 de janeiro de 2031</div>
       <h2>{t}</h2>
       {s.fim!.motivo && <p className="muted" style={{ fontSize: 14 }}>{s.fim!.motivo}</p>}

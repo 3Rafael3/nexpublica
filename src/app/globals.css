@@ -1070,3 +1070,12 @@ main.app > :nth-child(n+6), main.app .col > :nth-child(n+5) { animation-delay: .
 .quem-papel { color: var(--dim) !important; min-height: 2.5em }
 .quem-i .pill { margin-top: 4px; font-size: 9.5px }
 @media (max-width: 400px) { .quem { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+/* vídeo de fundo das cenas: fica entre a imagem e o véu escuro */
+.fundo-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; animation: aparece 1.2s ease both }
+.final-img { position: relative; overflow: hidden; isolation: isolate }
+.final-img .fundo-video { z-index: -1 }
+.final-img::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, var(--bg2) 3%, transparent 75%) }
+.cena-fundo { z-index: -3 }
+.cena .fundo-video { z-index: -2 }
+.cena::before { z-index: -1 }
+.cena::after { z-index: -1 }
