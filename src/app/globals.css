@@ -1495,3 +1495,47 @@ button:disabled { cursor: not-allowed }
 @media (max-width: 400px) { .md .placar > div { padding: 9px 4px } .md .placar .lbl { font-size: 9px; letter-spacing: .03em } }
 
 .resultado-etapa { font-family: var(--body); font-size: 18px; line-height: 1.45; padding: 14px; margin-block: 0 }
+
+/* CENAS DA PRESIDÊNCIA — reprodução voluntária, sem alterar a partida. */
+.acesso-cinema { display:flex; align-items:center; gap:16px; border:1px solid var(--line2); border-radius:18px; padding:18px 22px; margin:0 0 22px; background:linear-gradient(110deg,var(--panel2),var(--panel)); }
+.acesso-cinema > div { flex:1; min-width:0; }
+.acesso-cinema h2 { font-size:17px; margin:2px 0; overflow-wrap:anywhere; }
+.acesso-cinema p { color:var(--muted); font-size:13px; margin:0; }
+.acesso-cinema > .btn { flex-shrink:0; white-space:normal; }
+.cinema-cabecalho { padding-top:4px; }
+.cinema-cabecalho h2 { margin:8px 0; font-size:clamp(20px,4vw,30px); }
+.cinema-escolhas { display:flex; gap:8px; flex-wrap:wrap; margin:20px 0 14px; }
+.cinema-escolhas .btn { min-height:44px; flex:1; }
+.cinema-figura { margin:0 0 20px; }
+.cinema-tela { position:relative; width:100%; max-width:100%; aspect-ratio:16/9; min-height:250px; border:1px solid var(--line2); overflow:hidden; border-radius:16px; background-size:cover; background-position:center; isolation:isolate; color:#fff; }
+.cinema-tela::before { content:''; position:absolute; inset:0; background:linear-gradient(0deg,rgba(3,16,13,.95),rgba(3,16,13,.5)); z-index:0; }
+.cinema-tela video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:1; }
+.cinema-identidade { position:absolute; inset:18px 16px 72px; z-index:2; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; pointer-events:none; text-align:center; text-shadow:0 2px 12px #000; }
+.cinema-identidade strong { font-size:20px; overflow-wrap:anywhere; max-width:100%; }
+.cinema-identidade > span:last-child { font-size:12px; }
+.cinema-com-retrato:has(video) .cinema-identidade { background:radial-gradient(ellipse,rgba(3,16,13,.78),transparent 75%); }
+.cinema-com-ator .cinema-identidade { display:none; }
+.cinema-tela > .cinema-reproduzir { position:absolute; top:auto; z-index:3; bottom:36px; left:50%; transform:translateX(-50%); white-space:normal; width:max-content; max-width:90%; }
+.cinema-retrato { position:absolute; bottom:8px; left:8px; right:8px; z-index:2; text-align:center; font-size:10px; pointer-events:none; text-shadow:0 1px 4px #000; }
+.cinema-tela:has(video) .cinema-retrato { top:8px; bottom:auto; }
+.cinema-carregando { position:absolute; bottom:44px; left:12px; z-index:3; background:#061310; padding:4px 10px; border-radius:6px; font-size:12px; }
+.cinema-erro { position:absolute; inset:0; background:rgba(3,16,13,.94); z-index:4; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:22px; }
+.cinema-figura figcaption { padding:14px 2px 0; }
+.cinema-figura figcaption p { margin:5px 0; }
+.cinema-figura figcaption small,.cinema-nota { color:var(--muted); font-size:12px; }
+.ritos-mandato { border:1px solid var(--line2); border-radius:12px; padding:16px; margin:20px 0; background:var(--panel2); }
+.ritos-mandato summary { cursor:pointer; font-weight:700; min-height:32px; }
+.ritos-mandato p { margin:12px 0; font-size:13px; }
+.rito-item { border-top:1px solid var(--line); padding:12px 0; }
+.rito-item:first-of-type { margin-top:16px; }
+.rito-item ol { padding-left:24px; font-size:13px; }
+.ritos-fontes { display:flex; gap:16px; flex-wrap:wrap; font-size:12px; }
+.ritos-fontes a { text-decoration:underline; text-underline-offset:4px; }
+@media(max-width:600px) {
+ .acesso-cinema { padding:16px; gap:12px; flex-wrap:wrap; }
+ .acesso-cinema > .btn { flex-basis:100%; }
+ .cinema-escolhas .btn { flex-basis:40%; font-size:12px; padding:10px; }
+ .cinema-tela { min-height:270px; }
+ .cinema-identidade { inset:16px 12px 80px; }
+ .ritos-mandato { padding:12px; }
+}

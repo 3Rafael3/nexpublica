@@ -4,6 +4,8 @@ import { Anel, Logo, Modal, Simbolo, TemaToggle, iniciais } from '@/components/u
 import { Caricatura } from '@/components/ui/Caricatura';
 import { Num } from '@/components/ui/anima';
 import FundoVideo from '@/components/ui/FundoVideo';
+import { AcessoCinema, CinemaPresidencial } from './CinemaPresidencial';
+import type { MomentoPresidencial } from '@/lib/cenas-presidenciais';
 import EconomiaPainel from './EconomiaPainel';
 import { Congresso, Gabinete, Imprensa, Pais } from './Telas';
 import { Poderes } from './Poderes';
@@ -24,6 +26,7 @@ export interface Usuario { id: string; nome: string; email: string }
 export interface ResumoMandato { id: string; nome_presidente: string; campo: string; dificuldade: string; mes: number; status: string; resultado: string | null; nota: number | null; letra: string | null; atualizado_em: string }
 
 type ModalJogo =
+  | { k: 'cinema'; momento: MomentoPresidencial }
   | { k: 'catalogo'; area?: string }
   | { k: 'articula'; id: string }
   | { k: 'votacao'; titulo: string; sub?: string; t: Tramitacao; base: EstadoJogo; resolve: () => void }
@@ -309,6 +312,7 @@ export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario
       const id = await db.criar(novo);
       logPend.current = [...novo.log];
       setMid(id); setS({ ...novo, log: [] }); setTab('gabinete'); setTela('jogo');
+      setModal({ k: 'cinema', momento: 'posse' });
     } catch (e) { setErro((e as Error).message); }
   };
   const voltarLista = async () => {
@@ -386,7 +390,11 @@ export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario
           ? 'Este mandato foi salvo em outra aba ou aparelho. Para abrir a versão mais recente, recarregue a página. As alterações desta aba ainda não foram salvas.'
           : 'Não foi possível salvar. Estamos tentando novamente; mantenha esta página aberta até aparecer “Salvo”.'}</p>}
         <Cena id={tab} mes={s.mes} acao={<button className="btn ghost encerrar-desktop" onClick={pedirFechamento} disabled={encerrando}>{pode ? `Encerrar ${MESES[s.mes % 12]}` : 'Responder acontecimento'} <span aria-hidden="true">→</span></button>} />
-        {tab === 'gabinete' && <Gabinete s={s} onCatalogo={() => setModal({ k: 'catalogo' })} onEvento={(i) => atualiza(resolverEvento(s, i))} onPronun={() => atualiza(pronunciamento(s))} onEncerrar={pedirFechamento} irPara={irTab}
+        {tab === 'gabinete' && <AcessoCinema s={s} onAbrir={() => setModal({ k: 'cinema', momento: 'gabinete' })} />}
+        {tab === 'gabinete' && <Gabinete s={s} onCatalogo={() => setModal({ k: 'catalogo' })} onEvento={(i) => atualiza(resolverEvento(s, i))} onPronun={() => {
+          const n = pronunciamento(s); atualiza(n);
+          if (n.pronun !== s.pronun) setModal({ k: 'cinema', momento: 'pronunciamento' });
+        }} onEncerrar={pedirFechamento} irPara={irTab}
           onNegociar={() => { const id = s.medida!.id; const n = negociarPauta(s); atualiza(n); if (n.pautaLiberada) assinarMedida(id, n); }}
           onUrgencia={() => { const id = s.medida!.id; const n = pedirUrgencia(s); atualiza(n); if (n.pautaLiberada) assinarMedida(id, n); }}
           onDesistir={() => atualiza(desistirDaGaveta(s))} onConvocar={() => atualiza(convocarCongresso(s))}
@@ -401,6 +409,7 @@ export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario
       <Dock tab={tab} irTab={irTab} pode={pode} encerrando={encerrando} mes={s.mes} novas={novas} crise={!!(s.ev && s.evRes == null)}
         onEncerrar={pedirFechamento} onConta={() => setModal({ k: 'conta' })} />
       {virada && <Virada txt={virada} />}
+      {modal?.k === 'cinema' && <CinemaPresidencial s={s} inicial={modal.momento} onFechar={() => setModal(null)} />}
 
       {modal?.k === 'fechamento' && <Modal onFechar={() => setModal(null)} rotulo="Revisar encerramento do mês" estreito>
         <span className="lbl">Antes de avançar</span><h2>Encerrar {MESES[s.mes % 12]}?</h2>

@@ -168,7 +168,7 @@ export function Modal({ children, onFechar, estreito, rotulo = 'Detalhes do jogo
     const anterior = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const overflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    const focaveis = () => Array.from(ref.current?.querySelectorAll<HTMLElement>('button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex="0"]') ?? []).filter((el) => el.getClientRects().length > 0);
+    const focaveis = () => Array.from(ref.current?.querySelectorAll<HTMLElement>('button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),textarea:not(:disabled),summary,video[controls],[tabindex="0"]') ?? []).filter((el) => el.getClientRects().length > 0);
     if (!ref.current?.contains(document.activeElement)) (focaveis()[0] ?? ref.current)?.focus();
     const k = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && fechar.current) { e.preventDefault(); fechar.current(); }

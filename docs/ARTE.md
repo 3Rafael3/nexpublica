@@ -36,3 +36,11 @@ As 20 gerações foram concluídas, importadas, conferidas e aplicadas em `publi
 IDs, recursos, prompts, hashes dos originais e parâmetros de exportação estão em `docs/arte/caricaturas-2026.json`. O download foi concluído pelo recurso de mídia do navegador. A exportação WebP em 384×384 usa `scripts/prepara-caricaturas-2026.py`, com enquadramento para avatar circular; não altera a fisionomia ou o tom de pele. Haddad e Marina têm enquadramentos próprios para evitar rostos pequenos na interface.
 
 A série anterior foi preservada. `DESTAQUES_20` usa as novas caricaturas; os demais nomes reais continuam com avatares genéricos.
+
+## Cenas com o presidente jogável
+
+O plano rastreável está em `arte/videos-presidenciais-2026.json`: três momentos (posse, gabinete, pronunciamento) para Lula e Flávio Bolsonaro. Modelo Kling 3 Omni, referência de identidade das caricaturas OpenArt existentes, Pro, 16:9, cinco segundos, sem áudio. Estimativa consultada em 02/11/2026: 175 créditos/cena, 1.050 no lote. Outras configurações podem custar diferente.
+
+A geração não equivale à publicação. Para cada recurso: registrar historyId/resourceId/URL/custo; baixar; conferir identidade, tom de pele, anatomia, cenário, ausência de texto e áudio; exportar H.264/yuv420p com faststart e sem loop reverso; registrar duração, dimensões, hash e tamanho. Somente depois inserir o caminho local em `CLIPES_PUBLICADOS` (`src/lib/cenas-presidenciais.ts`). Nunca colocar URL do fornecedor na sessão de jogo.
+
+Enquanto não houver clipe revisado, o reprodutor mostra o retrato correto sobre o ambiente existente, com identificação explícita. Personagens próprios não recebem o rosto de outro político. O vídeo só é criado no DOM após clique e não executa ações do motor. Cenas não contêm declarações reais ou dublagem atribuída aos retratados.

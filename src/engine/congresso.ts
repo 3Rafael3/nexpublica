@@ -73,7 +73,7 @@ export function quorum(casa: 'camara' | 'senado', tipo: TipoVotacao): Quorum {
       ? { minPresentes: dois3, minSim: dois3, maioriaSimples: false, turnos: 1, rotulo: `${dois3} votos sim para autorizar (art. 51, I, e art. 86)` }
       : { minPresentes: dois3, minSim: dois3, maioriaSimples: false, turnos: 1, rotulo: `${dois3} votos sim para condenar (art. 52, parágrafo único)` };
     case 'SAB': return { minPresentes: abs, minSim: abs, maioriaSimples: false, turnos: 1, rotulo: `${abs} votos sim, em votação secreta (art. 52, III)`, secreto: true };
-    default: return { minPresentes: abs, minSim: null, maioriaSimples: true, turnos: 1, rotulo: `maioria dos presentes, com quórum de ${abs} (art. 47)` };
+    default: return { minPresentes: abs, minSim: null, maioriaSimples: true, turnos: 1, rotulo: `maioria dos votos, presente a maioria absoluta (${abs}; art. 47)` };
   }
 }
 

@@ -1,0 +1,109 @@
+{
+  "projeto": "República",
+  "data": "2026-11-02",
+  "projectId": "LwIltvmPAk5kVeW49kss",
+  "modelo": "kling-3-omni",
+  "modo": "element2video",
+  "configuracao": {
+    "resolution": "pro",
+    "duration": 5,
+    "aspectRatio": "16:9",
+    "generateSound": false,
+    "videoCount": 1
+  },
+  "creditosEstimadosPorCena": 175,
+  "creditosEstimadosTotais": 1050,
+  "nota": "Não inserir no registro CLIPES_PUBLICADOS antes de baixar, revisar identidade/anatomia e exportar. Não confundir conteúdo simulado com registro real. Personagens personalizados usam o próprio retrato sobre o ambiente.",
+  "cenas": [
+    {
+      "id": "lula-posse",
+      "personagem": "lula",
+      "momento": "posse",
+      "estado": "planejada",
+      "publicado": false,
+      "arquivoPrevisto": "public/arte/video/presidentes/lula-posse.mp4",
+      "referencia": {
+        "type": "image",
+        "id": "3G9JBr1kbsT4GVVtQ8E6",
+        "url": "https://cdn.openart.ai/openart-ai/production/2026-11/create-image/user_3LWG8ryZXkni4Nzs0jJDYHZqCUz/021793641343438d45041e92366fce25871fcc31e231b4d563629_0_1793641351512_4c66af68.jpeg",
+        "label": "image 1"
+      },
+      "prompt": "Professional cinematic scene for República, a Brazilian presidency simulation game. Fictional gameplay illustration set in 2027, NOT real footage. Use the character in image 1 as the exact identity and visual style reference: Lula. Keep the same respectful stylized 3D animated feature-film caricature, recognizable face, skin tone, hair, age, facial proportions and polished materials. At the top of the ramp of the Palacio do Planalto in Brasilia, the president wears a navy suit and the Brazilian green and yellow presidential sash, greets the public with one calm open hand and then faces forward. No predecessor, no handover, no podium, no other identifiable person. Wide medium shot, modernist white columns and glass facade, warm morning daylight. Respect the actual sash colors and do not invent writing on it. Single uninterrupted five-second shot. Subtle natural body motion, consistent anatomy and hands, stable face, slow gentle camera push-in, polished lighting, clear composition for 16:9. No text, captions, logos, watermark, extra fingers, face morphing, rapid cuts, real-world archival appearance or invented statements. No audio."
+    },
+    {
+      "id": "lula-gabinete",
+      "personagem": "lula",
+      "momento": "gabinete",
+      "estado": "planejada",
+      "publicado": false,
+      "arquivoPrevisto": "public/arte/video/presidentes/lula-gabinete.mp4",
+      "referencia": {
+        "type": "image",
+        "id": "3G9JBr1kbsT4GVVtQ8E6",
+        "url": "https://cdn.openart.ai/openart-ai/production/2026-11/create-image/user_3LWG8ryZXkni4Nzs0jJDYHZqCUz/021793641343438d45041e92366fce25871fcc31e231b4d563629_0_1793641351512_4c66af68.jpeg",
+        "label": "image 1"
+      },
+      "prompt": "Professional cinematic scene for República, a Brazilian presidency simulation game. Fictional gameplay illustration set in 2027, NOT real footage. Use the character in image 1 as the exact identity and visual style reference: Lula. Keep the same respectful stylized 3D animated feature-film caricature, recognizable face, skin tone, hair, age, facial proportions and polished materials. Inside an elegant presidential working office inspired by the Palacio do Planalto, the president is seated at a wooden desk, calmly opens an unmarked briefing folder, reads it and looks thoughtfully toward the window. Navy suit, formal tie, no sash. Medium shot, Brasilia modernist glass architecture, green and gold accents, soft daylight. No signing a law, no celebratory gestures, no suggestion of a specific policy outcome. Single uninterrupted five-second shot. Subtle natural body motion, consistent anatomy and hands, stable face, slow gentle camera push-in, polished lighting, clear composition for 16:9. No text, captions, logos, watermark, extra fingers, face morphing, rapid cuts, real-world archival appearance or invented statements. No audio."
+    },
+    {
+      "id": "lula-pronunciamento",
+      "personagem": "lula",
+      "momento": "pronunciamento",
+      "estado": "planejada",
+      "publicado": false,
+      "arquivoPrevisto": "public/arte/video/presidentes/lula-pronunciamento.mp4",
+      "referencia": {
+        "type": "image",
+        "id": "3G9JBr1kbsT4GVVtQ8E6",
+        "url": "https://cdn.openart.ai/openart-ai/production/2026-11/create-image/user_3LWG8ryZXkni4Nzs0jJDYHZqCUz/021793641343438d45041e92366fce25871fcc31e231b4d563629_0_1793641351512_4c66af68.jpeg",
+        "label": "image 1"
+      },
+      "prompt": "Professional cinematic scene for República, a Brazilian presidency simulation game. Fictional gameplay illustration set in 2027, NOT real footage. Use the character in image 1 as the exact identity and visual style reference: Lula. Keep the same respectful stylized 3D animated feature-film caricature, recognizable face, skin tone, hair, age, facial proportions and polished materials. In a formal institutional television setting inside the Palacio do Planalto, the president stands behind a plain wooden lectern, facing camera, makes one subtle explanatory hand gesture, then holds a composed neutral expression. Navy suit, formal tie, no sash. Brazil flag softly out of focus, understated warm lighting, eye-level medium shot. Silent illustrative performance, mouth remains neutral, no voiced speech, no quote, no campaign message. Single uninterrupted five-second shot. Subtle natural body motion, consistent anatomy and hands, stable face, slow gentle camera push-in, polished lighting, clear composition for 16:9. No text, captions, logos, watermark, extra fingers, face morphing, rapid cuts, real-world archival appearance or invented statements. No audio."
+    },
+    {
+      "id": "flavio-bolsonaro-posse",
+      "personagem": "flavio-bolsonaro",
+      "momento": "posse",
+      "estado": "planejada",
+      "publicado": false,
+      "arquivoPrevisto": "public/arte/video/presidentes/flavio-bolsonaro-posse.mp4",
+      "referencia": {
+        "type": "image",
+        "id": "7Y2Unkh7fHqzO5axeryV",
+        "url": "https://cdn.openart.ai/openart-ai/production/2026-11/create-image/user_3LWG8ryZXkni4Nzs0jJDYHZqCUz/0217936413586574e5823ec317b6ea9d3f5e181cf6332a5613c65_0_1793641367585_caa86060.jpeg",
+        "label": "image 1"
+      },
+      "prompt": "Professional cinematic scene for República, a Brazilian presidency simulation game. Fictional gameplay illustration set in 2027, NOT real footage. Use the character in image 1 as the exact identity and visual style reference: Flávio Bolsonaro. Keep the same respectful stylized 3D animated feature-film caricature, recognizable face, skin tone, hair, age, facial proportions and polished materials. At the top of the ramp of the Palacio do Planalto in Brasilia, the president wears a navy suit and the Brazilian green and yellow presidential sash, greets the public with one calm open hand and then faces forward. No predecessor, no handover, no podium, no other identifiable person. Wide medium shot, modernist white columns and glass facade, warm morning daylight. Respect the actual sash colors and do not invent writing on it. Single uninterrupted five-second shot. Subtle natural body motion, consistent anatomy and hands, stable face, slow gentle camera push-in, polished lighting, clear composition for 16:9. No text, captions, logos, watermark, extra fingers, face morphing, rapid cuts, real-world archival appearance or invented statements. No audio."
+    },
+    {
+      "id": "flavio-bolsonaro-gabinete",
+      "personagem": "flavio-bolsonaro",
+      "momento": "gabinete",
+      "estado": "planejada",
+      "publicado": false,
+      "arquivoPrevisto": "public/arte/video/presidentes/flavio-bolsonaro-gabinete.mp4",
+      "referencia": {
+        "type": "image",
+        "id": "7Y2Unkh7fHqzO5axeryV",
+        "url": "https://cdn.openart.ai/openart-ai/production/2026-11/create-image/user_3LWG8ryZXkni4Nzs0jJDYHZqCUz/0217936413586574e5823ec317b6ea9d3f5e181cf6332a5613c65_0_1793641367585_caa86060.jpeg",
+        "label": "image 1"
+      },
+      "prompt": "Professional cinematic scene for República, a Brazilian presidency simulation game. Fictional gameplay illustration set in 2027, NOT real footage. Use the character in image 1 as the exact identity and visual style reference: Flávio Bolsonaro. Keep the same respectful stylized 3D animated feature-film caricature, recognizable face, skin tone, hair, age, facial proportions and polished materials. Inside an elegant presidential working office inspired by the Palacio do Planalto, the president is seated at a wooden desk, calmly opens an unmarked briefing folder, reads it and looks thoughtfully toward the window. Navy suit, formal tie, no sash. Medium shot, Brasilia modernist glass architecture, green and gold accents, soft daylight. No signing a law, no celebratory gestures, no suggestion of a specific policy outcome. Single uninterrupted five-second shot. Subtle natural body motion, consistent anatomy and hands, stable face, slow gentle camera push-in, polished lighting, clear composition for 16:9. No text, captions, logos, watermark, extra fingers, face morphing, rapid cuts, real-world archival appearance or invented statements. No audio."
+    },
+    {
+      "id": "flavio-bolsonaro-pronunciamento",
+      "personagem": "flavio-bolsonaro",
+      "momento": "pronunciamento",
+      "estado": "planejada",
+      "publicado": false,
+      "arquivoPrevisto": "public/arte/video/presidentes/flavio-bolsonaro-pronunciamento.mp4",
+      "referencia": {
+        "type": "image",
+        "id": "7Y2Unkh7fHqzO5axeryV",
+        "url": "https://cdn.openart.ai/openart-ai/production/2026-11/create-image/user_3LWG8ryZXkni4Nzs0jJDYHZqCUz/0217936413586574e5823ec317b6ea9d3f5e181cf6332a5613c65_0_1793641367585_caa86060.jpeg",
+        "label": "image 1"
+      },
+      "prompt": "Professional cinematic scene for República, a Brazilian presidency simulation game. Fictional gameplay illustration set in 2027, NOT real footage. Use the character in image 1 as the exact identity and visual style reference: Flávio Bolsonaro. Keep the same respectful stylized 3D animated feature-film caricature, recognizable face, skin tone, hair, age, facial proportions and polished materials. In a formal institutional television setting inside the Palacio do Planalto, the president stands behind a plain wooden lectern, facing camera, makes one subtle explanatory hand gesture, then holds a composed neutral expression. Navy suit, formal tie, no sash. Brazil flag softly out of focus, understated warm lighting, eye-level medium shot. Silent illustrative performance, mouth remains neutral, no voiced speech, no quote, no campaign message. Single uninterrupted five-second shot. Subtle natural body motion, consistent anatomy and hands, stable face, slow gentle camera push-in, polished lighting, clear composition for 16:9. No text, captions, logos, watermark, extra fingers, face morphing, rapid cuts, real-world archival appearance or invented statements. No audio."
+    }
+  ]
+}

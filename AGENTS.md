@@ -64,7 +64,7 @@ src/engine/            motor do jogo: TypeScript puro, sem React, testável
   economia.ts          modelo macroeconômico mensal (PIB, inflação, Copom, câmbio, contas públicas)
   arcabouco.ts         limite de despesas da LC 200/2023
   reforma.ts           reforma tributária do consumo (EC 132/2023, LC 214/2025)
-  eleicao.ts           eleição de 2030 por UF (base: 2º turno de 2022, TSE)
+  eleicao.ts           eleição de 2030 por UF (base: 2º turno de 2026, TSE)
   justica.ts           STF real, 8 de janeiro, anistia
   propria.ts           propostas criadas pelo jogador
   reais.ts             políticos e ministros reais (nome, partido, cargo, foto)

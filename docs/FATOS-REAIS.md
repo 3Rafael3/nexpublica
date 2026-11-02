@@ -62,3 +62,9 @@ Legenda: **ok** = conferido em fonte pública · **conferir** = provável, mas c
 - Fontes, data de corte e hashes dos arquivos ficam em `BASE_CONGRESSO_2026`; o script `scripts/importa-base-2026.py` reproduz as exportações. Somente identidade pública, partido, UF e sexo para o avatar são exportados.
 - Apoio, votos, nomeações, falas, ideologia e acontecimentos após a posse são simulados. A interface de votação diz explicitamente que não são votos ou declarações reais.
 - `DESTAQUES_20` é seleção editorial para as caricaturas, sem pretensão de ranking de fama ou popularidade. Arthur Lira é eleito senador por AL e Michelle Bolsonaro por DF para a legislatura iniciada em fevereiro de 2027.
+
+## Ritos e cenas presidenciais
+- O painel de cenas reaproveita os ritos de `engine/processo.ts`: Constituição, arts. 47, 60–66, 69 e 84. Fonte conferida em 02/11/2026: https://www4.planalto.gov.br/legislacao/legis-federal/constituicao .
+- Pronunciamentos no período eleitoral: Lei 9.504/1997, art. 73, VI, c, admite exceção para matéria urgente/relevante reconhecida pela Justiça Eleitoral. A partida não simula esse reconhecimento excepcional e informa essa limitação. Fonte: https://www.planalto.gov.br/ccivil_03/leis/l9504.htm .
+- Custo de oito pontos, intervalo de quatro meses, assinatura mensal e efeitos de popularidade são regras do jogo, não exigências legais. Prazos em dias e comissões são condensados em rodadas mensais.
+- Todos os vídeos do mandato são ilustrações de acontecimentos ficcionais a partir de 2027, nunca prova de ato ou declaração real.
