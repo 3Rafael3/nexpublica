@@ -8,7 +8,8 @@ Acrescente uma entrada no topo a cada entrega.
 - A posse abre depois de salvar o mandato; pronunciamento abre somente após a ação aceita pelo motor. Rever cenas não repete efeitos.
 - Ritos institucionais consultáveis e limites da simulação mensal explícitos, com fontes oficiais.
 - Vídeos de fundo pausam fora da tela e na aba oculta; acompanham as preferências de movimento e economia de dados.
-- Seis cenas com presidentes planejadas no OpenArt; aguardam geração e revisão antes de substituir os ambientes existentes.
+- Duas cenas OpenArt de Lula aplicadas (posse e gabinete), com pôster próprio e exportação H.264/720p. Quatro cenas do plano ainda aguardam envio individual.
+- No celular, o vídeo preserva o quadro inteiro em 16:9. Os ambientes com avatar próprio continuam disponíveis para personagens sem clipe.
 
 ## 2026-11-02 · Vinte caricaturas do OpenArt aplicadas
 - Importados e revisados os 20 originais concluídos, em 2048×2048, sem gerar imagens adicionais.

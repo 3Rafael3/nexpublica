@@ -42,11 +42,11 @@ function ReprodutorPresidencial({ s, momento }: { s: EstadoJogo; momento: Moment
     return () => document.removeEventListener('visibilitychange', pausar);
   }, []);
   return <figure className="cinema-figura">
-    <div className={`cinema-tela ${cena.video && pronto ? 'cinema-com-ator' : 'cinema-com-retrato'}`} style={{ backgroundImage: `url(${cena.poster})` }}>
-      <div className="cinema-identidade">
+    <div className={`cinema-tela ${cena.video ? 'cinema-com-ator' : 'cinema-com-retrato'}`} style={{ backgroundImage: `url(${cena.poster})` }}>
+      {!cena.video && <div className="cinema-identidade">
         <Caricatura semente={`pres:${s.nome}`} fem={s.avatar.fem} variacao={s.avatar.variacao} tamanho={104} />
         <strong>{s.nome}</strong><span>Presidência da República · simulação</span>
-      </div>
+      </div>}
       {solicitado && !erro && <video ref={ref} src={cena.video ?? cena.ambiente} poster={cena.poster} controls autoPlay muted playsInline preload="none" aria-label={`${dados.titulo}: animação ilustrativa de ${s.nome}`} onCanPlay={() => setPronto(true)} onError={() => setErro(true)} />}
       {solicitado && !pronto && !erro && <span className="cinema-carregando" role="status">Carregando cena…</span>}
       {!solicitado && <button className="btn gold cinema-reproduzir" onClick={() => setSolicitado(true)}><span aria-hidden="true">▶</span> {cena.video ? 'Reproduzir cena' : 'Reproduzir ambiente'}</button>}
@@ -54,7 +54,7 @@ function ReprodutorPresidencial({ s, momento }: { s: EstadoJogo; momento: Moment
       {!cena.video && <span className="cinema-retrato">Personagem representado pelo retrato</span>}
     </div>
     <figcaption><b>{dados.titulo}</b><p>{dados.descricao}</p>
-      {momento === 'posse' && <p>Reconstituição do início da partida em janeiro de 2027.</p>}
+      {momento === 'posse' && <p>Cena ilustrativa do início da partida em janeiro de 2027.</p>}
       {momento === 'pronunciamento' && <p>Última ação registrada em {dataMes(s.pronun)}. Rever a cena não gasta capital político nem repete seus efeitos.</p>}
       <small>Vídeo opcional e sem narração. Só carrega ao reproduzir. Você pode pausar ou voltar ao jogo a qualquer momento.</small>
     </figcaption>

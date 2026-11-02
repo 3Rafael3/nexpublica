@@ -44,3 +44,9 @@ O plano rastreável está em `arte/videos-presidenciais-2026.json`: três moment
 A geração não equivale à publicação. Para cada recurso: registrar historyId/resourceId/URL/custo; baixar; conferir identidade, tom de pele, anatomia, cenário, ausência de texto e áudio; exportar H.264/yuv420p com faststart e sem loop reverso; registrar duração, dimensões, hash e tamanho. Somente depois inserir o caminho local em `CLIPES_PUBLICADOS` (`src/lib/cenas-presidenciais.ts`). Nunca colocar URL do fornecedor na sessão de jogo.
 
 Enquanto não houver clipe revisado, o reprodutor mostra o retrato correto sobre o ambiente existente, com identificação explícita. Personagens próprios não recebem o rosto de outro político. O vídeo só é criado no DOM após clique e não executa ações do motor. Cenas não contêm declarações reais ou dublagem atribuída aos retratados.
+
+### Primeiro lote aplicado
+
+Posse e gabinete de Lula concluídos no OpenArt e revisados em cinco quadros por cena. Exportação reproduzível: `sh scripts/otimiza-cena-presidencial.sh entrada.mp4 public/arte/video/presidentes/id`. O script preserva a duração e a ordem dos gestos, sem reversão, remove áudio e gera pôster WebP. Registro de fontes, hashes e tamanhos no manifesto. Cenas estilizadas inspiradas em Brasília; não são reconstruções arquitetônicas nem registros de atos reais.
+
+Os próximos envios serão individuais para respeitar o limite de gerações simultâneas. Cada novo envio deve ser anotado no manifesto; um pedido recusado com `PARALLEL_LIMIT_EXCEEDED` e `submit-failed` não é um vídeo em geração.

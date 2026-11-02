@@ -9,14 +9,20 @@ export const MOMENTOS: { id: MomentoPresidencial; titulo: string; descricao: str
 
 // Somente arquivos baixados, revisados e exportados entram neste registro.
 // As gerações pendentes ficam em docs/arte/videos-presidenciais-2026.json.
-const CLIPES_PUBLICADOS: Partial<Record<string, Partial<Record<MomentoPresidencial, string>>>> = {};
+const CLIPES_PUBLICADOS: Partial<Record<string, Partial<Record<MomentoPresidencial, string>>>> = {
+  lula: {
+    posse: '/arte/video/presidentes/lula-posse.mp4',
+    gabinete: '/arte/video/presidentes/lula-gabinete.mp4',
+  },
+};
 
 export function cenaPresidencial(nome: string, momento: MomentoPresidencial) {
   const pessoa = realPorNome(nome);
+  const video = pessoa ? CLIPES_PUBLICADOS[pessoa.id]?.[momento] : undefined;
   return {
     personagem: pessoa?.id ?? null,
-    video: pessoa ? CLIPES_PUBLICADOS[pessoa.id]?.[momento] : undefined,
+    video,
     ambiente: `/arte/video/${momento === 'pronunciamento' ? 'gabinete' : momento}.mp4`,
-    poster: `/arte/${momento === 'pronunciamento' ? 'imprensa' : momento}.webp`,
+    poster: video ? video.replace(/\.mp4$/, '.webp') : `/arte/${momento === 'pronunciamento' ? 'imprensa' : momento}.webp`,
   };
 }

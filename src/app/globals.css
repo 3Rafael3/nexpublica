@@ -1515,6 +1515,9 @@ button:disabled { cursor: not-allowed }
 .cinema-identidade > span:last-child { font-size:12px; }
 .cinema-com-retrato:has(video) .cinema-identidade { background:radial-gradient(ellipse,rgba(3,16,13,.78),transparent 75%); }
 .cinema-com-ator .cinema-identidade { display:none; }
+.cinema-com-ator { min-height:0; background-size:contain; background-repeat:no-repeat; background-color:#061310; }
+.cinema-com-ator::before { background:linear-gradient(0deg,rgba(3,16,13,.3),transparent 45%); }
+.cinema-com-ator video { object-fit:contain; background:#061310; }
 .cinema-tela > .cinema-reproduzir { position:absolute; top:auto; z-index:3; bottom:36px; left:50%; transform:translateX(-50%); white-space:normal; width:max-content; max-width:90%; }
 .cinema-retrato { position:absolute; bottom:8px; left:8px; right:8px; z-index:2; text-align:center; font-size:10px; pointer-events:none; text-shadow:0 1px 4px #000; }
 .cinema-tela:has(video) .cinema-retrato { top:8px; bottom:auto; }
@@ -1536,6 +1539,7 @@ button:disabled { cursor: not-allowed }
  .acesso-cinema > .btn { flex-basis:100%; }
  .cinema-escolhas .btn { flex-basis:40%; font-size:12px; padding:10px; }
  .cinema-tela { min-height:270px; }
+ .cinema-tela.cinema-com-ator { min-height:0; }
  .cinema-identidade { inset:16px 12px 80px; }
  .ritos-mandato { padding:12px; }
 }

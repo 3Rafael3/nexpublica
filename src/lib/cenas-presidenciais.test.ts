@@ -8,6 +8,10 @@ describe('identidade e ações das cenas presidenciais', () => {
     expect(cenaPresidencial('Flávio Bolsonaro', 'gabinete').personagem).toBe('flavio-bolsonaro');
     expect(cenaPresidencial('Ana da Silva', 'posse').personagem).toBeNull();
     expect(cenaPresidencial('Ana da Silva', 'posse').video).toBeUndefined();
+    expect(cenaPresidencial('Lula', 'posse').video).toBe('/arte/video/presidentes/lula-posse.mp4');
+    expect(cenaPresidencial('Lula', 'gabinete').poster).toBe('/arte/video/presidentes/lula-gabinete.webp');
+    expect(cenaPresidencial('Flávio Bolsonaro', 'posse').video).toBeUndefined();
+    expect(cenaPresidencial('Lula', 'pronunciamento').video).toBeUndefined();
   });
   it('não altera nem repete o pronunciamento ao selecionar ou rever uma cena', () => {
     const s = novoJogo({ nome: 'Lula', esp: 'esq', dif: 'normal', comp: ['inflacao', 'pib', 'divida'] }, 42);
