@@ -1,6 +1,8 @@
 'use client';
 import { useMemo, useState } from 'react';
-import { Grafico, Spark } from '@/components/ui/basicos';
+import { Spark } from '@/components/ui/basicos';
+import GraficoPro, { type Serie } from '@/components/ui/GraficoPro';
+import { Num } from '@/components/ui/anima';
 import {
   ALIQ_DECRETO, DOTACAO_DECRETO, LIMITE_DOTACAO, TETO_DESPESA_NOVA, comparar, dataMes, f, projetarEstado, type EstadoJogo, type Previa,
 } from '@/engine/jogo';
@@ -16,16 +18,57 @@ type Acoes = {
   reservas: (v: number) => void;
 };
 
+type ChaveSerie = 'pib' | 'ipca' | 'selic' | 'desemprego' | 'cambio' | 'dbgg' | 'primario' | 'risco';
+const SERIES: Record<ChaveSerie, { titulo: string; explica: string }> = {
+  pib: { titulo: 'Crescimento da economia', explica: 'Quanto o PIB cresceu nos últimos 12 meses. Acima de 2,5% a economia gera emprego e arrecadação; abaixo de zero é recessão.' },
+  ipca: { titulo: 'Inflação', explica: 'Alta de preços em 12 meses. Fora da faixa da meta o Banco Central sobe os juros, e os mais pobres sentem primeiro.' },
+  selic: { titulo: 'Juros básicos', explica: 'A Selic é decidida pelo Copom a cada 45 dias. Juro alto segura a inflação, mas esfria a economia e encarece a dívida.' },
+  desemprego: { titulo: 'Desemprego', explica: 'Parte da força de trabalho sem ocupação. Reage à atividade com alguns meses de atraso.' },
+  cambio: { titulo: 'Dólar', explica: 'Sobe com o risco-país e com juros baixos; dólar alto encarece combustível, comida e tudo o que é importado.' },
+  dbgg: { titulo: 'Dívida pública', explica: 'Dívida bruta do governo em % do PIB. Sobe com déficit e juro alto; cai quando o país cresce e faz superávit.' },
+  primario: { titulo: 'Resultado primário', explica: 'Receitas menos despesas, sem contar os juros. Abaixo da meta do arcabouço, o mercado cobra mais caro para financiar o governo.' },
+  risco: { titulo: 'Risco-país', explica: 'Prêmio que o mercado pede para emprestar ao Brasil. Sobe com descontrole fiscal, crises e ataques ao Banco Central.' },
+};
+const CORES_REC = ['#F2C14E', '#2FD483', '#6E96FF', '#E98AFF', '#4FD1C5', '#FF9F5A', '#A3B18A'];
+const CORES_DESP = ['#FF5E54', '#F2C14E', '#6E96FF', '#2FD483', '#E98AFF', '#4FD1C5', '#FF9F5A', '#A3B18A'];
+
 const sinal = (n: number, d = 1) => `${n > 0 ? '+' : n < 0 ? '−' : '±'}${f(Math.abs(n), d)}`;
 const corDelta = (n: number, bom: 1 | -1) => (Math.abs(n) < 0.005 ? 'muted' : n * bom > 0 ? 'up' : 'down');
 
-function Kpi({ rot, v, d, bom, hist, tag = 'simulado' }: { rot: string; v: string; d: number; bom: 1 | -1 | 0; hist: number[]; tag?: string }) {
+function Kpi({ rot, val, fmt, d, bom, hist, ativo, onClick, tag = 'simulado' }: { rot: string; val: number; fmt: (n: number) => string; d: number; bom: 1 | -1 | 0; hist: number[]; ativo?: boolean; onClick?: () => void; tag?: string }) {
   return (
-    <div className="kpi">
+    <button type="button" className={`kpi kpi-b ${ativo ? 'on' : ''}`} onClick={onClick} aria-pressed={ativo}>
       <div className="between"><span className="lbl">{rot}</span><span className="pill sim">{tag}</span></div>
-      <span className="v">{v}</span>
-      <span className={`d ${bom === 0 ? 'muted' : corDelta(d, bom)}`}>{sinal(d, 2)} no mês</span>
+      <span className="v"><Num v={val} fmt={fmt} bom={bom} /></span>
+      <span className={`d ${bom === 0 ? 'muted' : corDelta(d, bom)}`}>{d > 0.005 ? '▲' : d < -0.005 ? '▼' : '•'} {sinal(d, 2)} no mês</span>
       <Spark dados={hist} />
+    </button>
+  );
+}
+
+/** Barras de composição: cada fatia é uma rubrica do orçamento, com largura proporcional ao valor. */
+function Composicao({ titulo, itens, total, cores }: { titulo: string; itens: { nome: string; v: number; rs: number }[]; total: number; cores: string[] }) {
+  const [foco, setFoco] = useState<number | null>(null);
+  const ord = [...itens].sort((a, b) => b.v - a.v);
+  return (
+    <div className="compo">
+      <div className="between"><b style={{ fontSize: 14 }}>{titulo}</b><span className="num" style={{ fontSize: 13 }}>{f(total, 2)}% do PIB</span></div>
+      <div className="compo-barra" role="img" aria-label={`${titulo}: ${ord.map((x) => `${x.nome} ${f(x.v, 1)}%`).join(', ')}`}>
+        {ord.map((x, i) => (
+          <i key={x.nome} style={{ flexGrow: Math.max(0.01, x.v), background: cores[i % cores.length], animationDelay: `${i * 60}ms`, opacity: foco == null || foco === i ? 1 : 0.35 }}
+            onPointerEnter={() => setFoco(i)} onPointerLeave={() => setFoco(null)} />
+        ))}
+      </div>
+      <ul className="compo-leg">
+        {ord.map((x, i) => (
+          <li key={x.nome} className={foco === i ? 'on' : ''} onPointerEnter={() => setFoco(i)} onPointerLeave={() => setFoco(null)}>
+            <span className="dot" style={{ background: cores[i % cores.length] }} />
+            <span className="nm">{x.nome}</span>
+            <span className="num">{f(x.v, 1)}%</span>
+            <span className="num dim">R$ {f(x.rs, 0)} bi</span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -36,9 +79,9 @@ function Decomposicao({ itens, escala, unidade }: { itens: { nome: string; v: nu
       {itens.map((x) => {
         const w = Math.min(50, (Math.abs(x.v) / escala) * 50);
         return (
-          <div className="decomp-l" key={x.nome}>
+          <div className="decomp-l" key={x.nome} style={{ ['--i' as string]: itens.indexOf(x) }}>
             <span>{x.nome}</span>
-            <div className="decomp-b" aria-hidden="true"><i style={{ left: x.v >= 0 ? '50%' : `${50 - w}%`, width: `${w}%`, background: x.v >= 0 ? 'var(--ouro)' : 'var(--azul)' }} /></div>
+            <div className="decomp-b" aria-hidden="true"><i className={x.v >= 0 ? 'pos' : 'neg'} style={{ left: x.v >= 0 ? '50%' : `${50 - w}%`, width: `${w}%`, background: x.v >= 0 ? 'var(--ouro)' : 'var(--azul)' }} /></div>
             <span className="num" style={{ textAlign: 'right' }}>{sinal(x.v, 2)}{unidade}</span>
           </div>
         );
@@ -93,6 +136,17 @@ export default function EconomiaPainel({ s, acoes }: { s: EstadoJogo; acoes: Aco
   const h = s.hist;
   const ult = (a: number[]) => (a.length > 1 ? a[a.length - 1] - a[a.length - 2] : 0);
   const proj = useMemo(() => projetarEstado(s, 12), [s]);
+  const [serie, setSerie] = useState<ChaveSerie>('ipca');
+  const series: Record<ChaveSerie, Serie> = {
+    pib: { hist: h.pib, proj: proj.map((x) => x.crescimento), rotulo: 'PIB, crescimento em 12 meses' },
+    ipca: { hist: h.ipca, proj: proj.map((x) => x.ipca), faixa: [s.pol.meta - 1.5, s.pol.meta + 1.5], rotulo: `IPCA em 12 meses · faixa verde: meta de ${f(s.pol.meta)}% ± 1,5`, cor: 'var(--red)' },
+    selic: { hist: h.selic, proj: proj.map((x) => x.selic), casas: 2, rotulo: 'Selic, taxa básica de juros', cor: 'var(--azul)' },
+    desemprego: { hist: h.desemprego, proj: proj.map((x) => x.desemprego), rotulo: 'Taxa de desemprego', cor: 'var(--azul)' },
+    cambio: { hist: h.cambio, proj: proj.map((x) => x.cambio), unidade: '', prefixo: 'R$ ', casas: 2, rotulo: 'Dólar comercial, em reais' },
+    dbgg: { hist: h.dbgg, proj: proj.map((x) => x.dbgg), rotulo: 'Dívida bruta do governo geral, % do PIB', cor: 'var(--red)' },
+    primario: { hist: h.primario, proj: proj.map((x) => x.primario), casas: 2, faixa: [e.metaPrimario - 0.25, e.metaPrimario + 0.25], rotulo: `Resultado primário em 12 meses, % do PIB · faixa verde: meta de ${f(e.metaPrimario, 2)}%`, cor: 'var(--verde)' },
+    risco: { hist: h.risco, proj: proj.map((x) => x.risco), unidade: 'pts', casas: 0, rotulo: 'Risco-país, em pontos-base', cor: 'var(--red)' },
+  };
   const proxCopom = (() => { for (let i = s.mes + 1; i < s.mes + 13; i++) if (MESES_COPOM.includes(i % 12)) return i; return s.mes + 1; })();
   const taylor = e.neutroReal + e.expectativa + 1.5 * (e.expectativa - s.pol.meta) + 0.5 * e.hiato;
   const [pedido, setPedido] = useState(Math.round(e.selic * 4) / 4);
@@ -114,21 +168,29 @@ export default function EconomiaPainel({ s, acoes }: { s: EstadoJogo; acoes: Aco
 
   return (
     <>
-      <div className="kpis">
-        <Kpi rot="PIB, 12 meses" v={`${f(e.crescimento)}%`} d={ult(h.pib)} bom={1} hist={h.pib} />
-        <Kpi rot="Inflação (IPCA)" v={`${f(e.ipca)}%`} d={ult(h.ipca)} bom={-1} hist={h.ipca} />
-        <Kpi rot="Selic" v={`${f(e.selic, 2)}%`} d={ult(h.selic)} bom={0} hist={h.selic} />
-        <Kpi rot="Desemprego" v={`${f(e.desemprego)}%`} d={ult(h.desemprego)} bom={-1} hist={h.desemprego} />
-        <Kpi rot="Dólar" v={`R$ ${f(e.cambio, 2)}`} d={ult(h.cambio)} bom={-1} hist={h.cambio} />
-        <Kpi rot="Dívida bruta" v={`${f(e.dbgg)}%`} d={ult(h.dbgg)} bom={-1} hist={h.dbgg} />
-        <Kpi rot="Primário" v={`${f(e.primario, 2)}%`} d={ult(h.primario)} bom={1} hist={h.primario} />
-        <Kpi rot="Risco-país" v={`${Math.round(e.risco)} pts`} d={ult(h.risco)} bom={-1} hist={h.risco} />
-      </div>
+      <section className="card painel-ind">
+        <div className="head">
+          <div><span className="lbl">Painel de indicadores</span><h2 style={{ marginTop: 4 }}>{SERIES[serie].titulo}</h2></div>
+          <span className="pill sim">simulado</span>
+        </div>
+        <p className="muted painel-txt">{SERIES[serie].explica}</p>
+        <GraficoPro serie={series[serie]} />
+        <div className="kpis kpis-sel">
+          <Kpi rot="PIB, 12 meses" val={e.crescimento} fmt={(n) => `${f(n)}%`} d={ult(h.pib)} bom={1} hist={h.pib} ativo={serie === 'pib'} onClick={() => setSerie('pib')} />
+          <Kpi rot="Inflação (IPCA)" val={e.ipca} fmt={(n) => `${f(n)}%`} d={ult(h.ipca)} bom={-1} hist={h.ipca} ativo={serie === 'ipca'} onClick={() => setSerie('ipca')} />
+          <Kpi rot="Selic" val={e.selic} fmt={(n) => `${f(n, 2)}%`} d={ult(h.selic)} bom={0} hist={h.selic} ativo={serie === 'selic'} onClick={() => setSerie('selic')} />
+          <Kpi rot="Desemprego" val={e.desemprego} fmt={(n) => `${f(n)}%`} d={ult(h.desemprego)} bom={-1} hist={h.desemprego} ativo={serie === 'desemprego'} onClick={() => setSerie('desemprego')} />
+          <Kpi rot="Dólar" val={e.cambio} fmt={(n) => `R$ ${f(n, 2)}`} d={ult(h.cambio)} bom={-1} hist={h.cambio} ativo={serie === 'cambio'} onClick={() => setSerie('cambio')} />
+          <Kpi rot="Dívida bruta" val={e.dbgg} fmt={(n) => `${f(n)}%`} d={ult(h.dbgg)} bom={-1} hist={h.dbgg} ativo={serie === 'dbgg'} onClick={() => setSerie('dbgg')} />
+          <Kpi rot="Primário" val={e.primario} fmt={(n) => `${f(n, 2)}%`} d={ult(h.primario)} bom={1} hist={h.primario} ativo={serie === 'primario'} onClick={() => setSerie('primario')} />
+          <Kpi rot="Risco-país" val={e.risco} fmt={(n) => `${Math.round(n)} pts`} d={ult(h.risco)} bom={-1} hist={h.risco} ativo={serie === 'risco'} onClick={() => setSerie('risco')} />
+        </div>
+      </section>
 
       <div className="g2e">
         <section className="card">
           <div className="head"><h2>Por que a inflação está em {f(e.ipca)}%</h2></div>
-          <Grafico hist={h.ipca} proj={proj.map((x) => x.ipca)} faixa={[s.pol.meta - 1.5, s.pol.meta + 1.5]} rotulo="IPCA em 12 meses, com a faixa de tolerância da meta" />
+          <GraficoPro serie={series.ipca} altura={190} />
           <p className="muted" style={{ fontSize: 13.5, margin: '12px 0 10px' }}>Para onde a inflação está sendo puxada neste mês, em pontos percentuais:</p>
           <Decomposicao escala={Math.max(1, ci.expectativas)} unidade="" itens={[
             { nome: 'Expectativas', v: ci.expectativas }, { nome: 'Atividade aquecida', v: ci.atividade }, { nome: 'Câmbio', v: ci.cambio },
@@ -139,7 +201,7 @@ export default function EconomiaPainel({ s, acoes }: { s: EstadoJogo; acoes: Aco
 
         <section className="card">
           <div className="head"><h2>O que move a atividade</h2></div>
-          <Grafico hist={h.pib} proj={proj.map((x) => x.crescimento)} rotulo="PIB, crescimento em 12 meses" />
+          <GraficoPro serie={series.pib} altura={190} />
           <p className="muted" style={{ fontSize: 13.5, margin: '12px 0 10px' }}>Hiato do produto em {sinal(e.hiato, 2)}% · PIB potencial de {f(e.potencial, 2)}% ao ano · investimento em {f(e.fbcf)}% do PIB.</p>
           <Decomposicao escala={2} unidade="" itens={[
             { nome: 'Juros reais', v: ca.juros }, { nome: 'Política fiscal', v: ca.fiscal }, { nome: 'Confiança', v: ca.confianca },
@@ -182,6 +244,10 @@ export default function EconomiaPainel({ s, acoes }: { s: EstadoJogo; acoes: Aco
 
         <section className="card">
           <div className="head"><h2>Contas públicas</h2><span className="pill sim">% do PIB, 12 meses</span></div>
+          <Composicao titulo="Receitas da União" total={R} cores={CORES_REC} itens={RECEITAS.map((k) => ({ nome: NOME_RECEITA[k], v: e.receita[k], rs: emReais(e, e.receita[k]) }))} />
+          <Composicao titulo="Despesas da União" total={D} cores={CORES_DESP} itens={DESPESAS.map((k) => ({ nome: NOME_DESPESA[k], v: e.despesa[k], rs: emReais(e, e.despesa[k]) }))} />
+          <div className={`saldo ${R - D >= 0 ? 'up' : 'down'}`}><span>Receita menos despesa da União</span><b className="num"><Num v={R - D} fmt={(n) => `${sinal(n, 2)}% do PIB`} bom={1} /></b></div>
+          <details className="help"><summary>Ver a tabela completa</summary>
           <div className="tblwrap"><table>
             <thead><tr><th>Receita da União</th><th className="r">% PIB</th><th className="r">R$ bi</th></tr></thead>
             <tbody>
@@ -196,6 +262,7 @@ export default function EconomiaPainel({ s, acoes }: { s: EstadoJogo; acoes: Aco
               <tr className="total"><td>Total</td><td className="r num">{f(D, 2)}</td><td className="r num">{f(emReais(e, D), 0)}</td></tr>
             </tbody>
           </table></div>
+          </details>
           <div className="deltas" style={{ marginTop: 14 }}>
             <div><span>Primário (setor público)</span><b className={`num ${e.primario >= e.metaPrimario - 0.25 ? 'up' : 'down'}`}>{f(e.primario, 2)}%</b></div>
             <div><span>Meta do ano</span><b className="num">{f(e.metaPrimario, 2)}%</b></div>

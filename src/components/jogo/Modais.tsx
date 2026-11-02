@@ -280,6 +280,7 @@ export function Final({ s, onNovo, onLista }: { s: EstadoJogo; onNovo: () => voi
     : s.fim!.tipo === 'eleito' ? `Reeleito${turno} com ${f(s.fim!.pct!)}% dos votos válidos` : `Derrotado${turno}: ${f(s.fim!.pct!)}% dos votos válidos`;
   return (
     <Modal>
+      <div className="final-img" style={{ ['--img' as string]: `url(/arte/${s.fim!.tipo === 'impeachment' ? 'congresso' : 'eleicao'}.webp)` }} aria-hidden="true" />
       <div className="lbl">Fim de mandato · {s.nome} ({s.partido}) · 5 de janeiro de 2031</div>
       <h2>{t}</h2>
       {s.fim!.motivo && <p className="muted" style={{ fontSize: 14 }}>{s.fim!.motivo}</p>}

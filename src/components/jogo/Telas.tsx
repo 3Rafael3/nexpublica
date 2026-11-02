@@ -27,6 +27,17 @@ export function ChipsEfeito({ ef }: { ef: Efeito }) {
 }
 
 /* ===================== GABINETE ===================== */
+/** Ilustração de cada evento (public/arte). Eventos parecidos dividem a mesma imagem. */
+const ARTE_EVENTO: Record<string, string> = {
+  caminhoneiros: 'ev-caminhoneiros', seca: 'ev-seca', enchente: 'ev-enchente', apagao: 'ev-apagao', servidores: 'ev-servidores',
+  dengue: 'ev-dengue', china: 'ev-china', queimadas: 'ev-queimadas', g20: 'ev-g20', violencia: 'ev-violencia', stf: 'ev-stf',
+  escandalo: 'ev-politica', cpi: 'ev-politica', centrao: 'ev-politica', fatura: 'ev-politica',
+  dolar: 'ev-mercado', rebaixamento: 'ev-mercado', arrecadacao: 'ev-mercado', commodities: 'ev-mercado',
+  deepfake: 'ev-digital', hacker: 'ev-digital', petrobras: 'ev-petroleo', petroleo: 'ev-petroleo',
+  mesa: 'congresso', ldo: 'congresso', tcu: 'poderes',
+};
+const imagemEvento = (id: string) => ARTE_EVENTO[id] ?? 'gabinete';
+
 export function Gabinete({ s, onCatalogo, onEvento, onPronun, onEncerrar, irPara, onNegociar, onDesistir, onUrgencia, onConvocar, onSancao, onIndicacao, onVotarMP }: {
   s: EstadoJogo; onCatalogo: () => void; onEvento: (i: number) => void; onPronun: () => void; onEncerrar: () => void; irPara: (t: string) => void; onNegociar: () => void; onDesistir: () => void;
   onUrgencia: () => void; onConvocar: () => void; onSancao: (n: number) => void; onIndicacao: (cargo: 'STF' | 'PGR') => void; onVotarMP: (id: string) => void;
@@ -96,6 +107,7 @@ export function Gabinete({ s, onCatalogo, onEvento, onPronun, onEncerrar, irPara
 
         {ev && (
           <section className="card crise">
+            <div className="crise-img" style={{ ['--img' as string]: `url(/arte/${imagemEvento(ev.id)}.webp)` }} aria-hidden="true" />
             <div className="lbl tag">{['mesa', 'ldo'].includes(ev.id) ? 'Agenda institucional · exige decisão' : ev.id === 'tcu' ? 'Tribunal de Contas · exige resposta' : 'Crise · exige resposta'}</div>
             <h2 className="crise-t">{ev.t}</h2>
             <p className="muted" style={{ marginTop: 8 }}>{ev.x}</p>

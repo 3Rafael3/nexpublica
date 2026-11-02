@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Anel, Logo, Modal, Simbolo, TemaToggle, iniciais } from '@/components/ui/basicos';
 import { Caricatura } from '@/components/ui/Caricatura';
+import { Num } from '@/components/ui/anima';
 import EconomiaPainel from './EconomiaPainel';
 import { Congresso, Gabinete, Imprensa, Pais } from './Telas';
 import { Poderes } from './Poderes';
@@ -13,7 +14,7 @@ import {
   tramitar, tramitarEspecial, trocaMin, PARTIDOS_ESCOLHA, VERSAO_ESTADO, type ConfigPosse, type Decisao, type EstadoJogo, type FechamentoMes, type Tramitacao,
 } from '@/engine/jogo';
 import { RITOS } from '@/engine/processo';
-import { COMPROMISSOS, DIFS, ELEICAO_MES, ESPECTROS, M, P, TOTAL_MESES, type CompromissoId, type DifId } from '@/engine/dados';
+import { COMPROMISSOS, DIFS, ELEICAO_MES, ESPECTROS, M, MESES, P, TOTAL_MESES, type CompromissoId, type DifId } from '@/engine/dados';
 import { CENARIOS, ELEICAO_2026, type ModoInicio } from '@/engine/cenarios';
 import { criaClienteNavegador } from '@/lib/supabase/client';
 
@@ -39,6 +40,30 @@ const ICO: Record<string, JSX.Element> = {
   poderes: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M3 9l9-5 9 5M5 9v9M9.5 9v9M14.5 9v9M19 9v9M3 20h18" /></svg>,
   imprensa: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M7 9h10M7 13h10M7 16h6" /></svg>,
 };
+/** Ilustração e frase de abertura de cada aba (imagens geradas no OpenArt, em public/arte). */
+const CENAS: Record<string, { img: string; t: string; sub: string }> = {
+  gabinete: { img: '/arte/gabinete.webp', t: 'Gabinete', sub: 'Uma assinatura por mês. O resto é articulação.' },
+  economia: { img: '/arte/economia.webp', t: 'Economia', sub: 'Cada decisão aparece nos números, mais cedo ou mais tarde.' },
+  congresso: { img: '/arte/congresso.webp', t: 'Congresso', sub: '513 deputados e 81 senadores. Nenhum voto é de graça.' },
+  poderes: { img: '/arte/poderes.webp', t: 'Poderes', sub: 'Supremo, TCU e PGR também governam.' },
+  pais: { img: '/arte/pais.webp', t: 'País', sub: 'O humor de cada grupo, explicado fator por fator.' },
+  imprensa: { img: '/arte/imprensa.webp', t: 'Imprensa', sub: 'O que dizem de você hoje vira voto em 2030.' },
+};
+
+function Cena({ id, mes }: { id: string; mes: number }) {
+  const c = CENAS[id];
+  return (
+    <header className="cena" style={{ ['--img' as string]: `url(${c.img})` }}>
+      <div className="cena-fundo" aria-hidden="true" />
+      <div className="cena-txt">
+        <span className="lbl">{dataMes(mes)}</span>
+        <h1>{c.t}</h1>
+        <p>{c.sub}</p>
+      </div>
+    </header>
+  );
+}
+
 const TABS: [string, string][] = [['gabinete', 'Gabinete'], ['economia', 'Economia'], ['congresso', 'Congresso'], ['poderes', 'Poderes'], ['pais', 'País'], ['imprensa', 'Imprensa']];
 
 /* ---------- persistência ---------- */
@@ -115,6 +140,8 @@ export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario
   const [erro, setErro] = useState('');
   const [explic, setExplic] = useState<FechamentoMes['explicacao'] | null>(null);
   const [lido, setLido] = useState(0);
+  const [virada, setVirada] = useState<string | null>(null);
+  const [encerrando, setEncerrando] = useState(false);
   const logPend = useRef<Decisao[]>([]);
   const timer = useRef<ReturnType<typeof setTimeout>>();
   const sRef = useRef<EstadoJogo | null>(null);
@@ -188,7 +215,11 @@ export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario
   };
 
   const encerrarMes = async () => {
-    if (!s || (s.ev && s.evRes == null)) return;
+    if (!s || (s.ev && s.evRes == null) || encerrando) return;
+    setEncerrando(true);
+    try { await encerrarMesInterno(s); } finally { setEncerrando(false); }
+  };
+  const encerrarMesInterno = async (s: EstadoJogo) => {
     let st = s;
     // sessão do Congresso: MPs no prazo, vetos e decretos legislativos
     const ag = agendaCongresso(st); st = ag.s;
@@ -225,8 +256,11 @@ export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario
     st = prepararMes(st);
     atualiza(st);
     setExplic(r.fech.explicacao);
-    setModal({ k: 'resumo', fech: r.fech });
     window.scrollTo(0, 0);
+    setVirada(`${MESES[st.mes % 12]}|${2027 + Math.floor(st.mes / 12)}`);
+    await new Promise((ok) => setTimeout(ok, 1250));
+    setVirada(null);
+    setModal({ k: 'resumo', fech: r.fech });
   };
 
   /* ---------- lista e posse ---------- */
@@ -268,6 +302,7 @@ export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario
 
   const base = Math.round(previsao(s, s.ideo, 'PL').camara.mean);
   const novas = s.feed.some((i) => i.mes >= lido) && tab !== 'imprensa';
+  const pode = !s.ev || s.evRes != null;
   const irTab = (t: string) => { setTab(t); if (t === 'imprensa') setLido(s.mes + 1); window.scrollTo(0, 0); };
 
   return (
@@ -277,22 +312,26 @@ export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario
           <Logo href={local ? '#' : '/'} curto />
           <div className="quando"><b>{dataMes(s.mes).replace(/^./, (c) => c.toUpperCase())}</b><span>Mês {s.mes + 1} de {TOTAL_MESES} · {s.urna ? 'transição até 5 de janeiro de 2031' : s.mes === ELEICAO_MES ? 'eleição neste mês' : `eleição em ${ELEICAO_MES - s.mes} meses`}</span></div>
           <div className="medidores">
-            <div className="med-i" title="Aprovação"><Anel v={s.op.aprov} cor={s.op.aprov >= 45 ? 'var(--verde)' : s.op.aprov >= 30 ? 'var(--ouro)' : 'var(--red)'} /><div><b>{Math.round(s.op.aprov)}%</b><span>Aprovação</span></div></div>
-            <div className="med-i mcp" title="Capital político"><Anel v={s.cp} cor="var(--ouro)" /><div><b>{Math.round(s.cp)}</b><span>Capital</span></div></div>
-            <div className="med-i" title="Votos com o governo na Câmara"><Anel v={base / 5.13} cor={base >= 308 ? 'var(--verde)' : base >= 257 ? 'var(--ouro)' : 'var(--red)'} /><div><b>{base}</b><span>Base</span></div></div>
+            <div className="med-i" title="Aprovação"><Anel v={s.op.aprov} cor={s.op.aprov >= 45 ? 'var(--verde)' : s.op.aprov >= 30 ? 'var(--ouro)' : 'var(--red)'} /><div><b><Num v={s.op.aprov} fmt={(n) => `${Math.round(n)}%`} bom={1} /></b><span>Aprovação</span></div></div>
+            <div className="med-i mcp" title="Capital político"><Anel v={s.cp} cor="var(--ouro)" /><div><b><Num v={s.cp} fmt={(n) => `${Math.round(n)}`} bom={1} /></b><span>Capital</span></div></div>
+            <div className="med-i" title="Votos com o governo na Câmara"><Anel v={base / 5.13} cor={base >= 308 ? 'var(--verde)' : base >= 257 ? 'var(--ouro)' : 'var(--red)'} /><div><b><Num v={base} fmt={(n) => `${Math.round(n)}`} bom={1} /></b><span>Base</span></div></div>
           </div>
           <span className="salvo" aria-live="polite">{salvo === 'salvando' ? 'Salvando…' : salvo === 'erro' ? 'Sem conexão: tentando de novo' : 'Salvo'}</span>
           <button onClick={() => setModal({ k: 'conta' })} aria-label="Sua conta" style={{ borderRadius: '50%', overflow: 'hidden' }}><Caricatura semente={`pres:${s.nome}`} fem={s.avatar.fem} variacao={s.avatar.variacao} cor="#F2C14E" humor={(s.op.aprov - 40) / 20} tamanho={36} /></button>
         </div>
-        <div className="tabsbar"><div className="wrap"><nav className="tabs" role="tablist">
+        <div className="mandato-prog" aria-hidden="true"><i style={{ width: `${((s.mes + 1) / TOTAL_MESES) * 100}%` }} /></div>
+        <div className="tabsbar"><div className="wrap"><nav className="tabs" role="tablist" style={{ ['--ativa' as string]: TABS.findIndex(([id]) => id === tab) }}>
           {TABS.map(([id, n]) => (
             <button key={id} className="tab" role="tab" aria-selected={tab === id} onClick={() => irTab(id)}>
               {ICO[id]}{n}{((id === 'imprensa' && novas) || (id === 'gabinete' && s.ev && s.evRes == null && tab !== 'gabinete')) && <span className="badge" />}
             </button>
           ))}
+          <i className="tabs-lente" aria-hidden="true" />
         </nav></div></div>
       </header>
-      <main className="wrap app">
+      <div className="aurora" aria-hidden="true" />
+      <main className="wrap app" key={tab}>
+        <Cena id={tab} mes={s.mes} />
         {tab === 'gabinete' && <Gabinete s={s} onCatalogo={() => setModal({ k: 'catalogo' })} onEvento={(i) => atualiza(resolverEvento(s, i))} onPronun={() => atualiza(pronunciamento(s))} onEncerrar={encerrarMes} irPara={irTab}
           onNegociar={() => { const id = s.medida!.id; const n = negociarPauta(s); atualiza(n); if (n.pautaLiberada) assinarMedida(id, n); }}
           onUrgencia={() => { const id = s.medida!.id; const n = pedirUrgencia(s); atualiza(n); if (n.pautaLiberada) assinarMedida(id, n); }}
@@ -304,6 +343,10 @@ export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario
         {tab === 'pais' && <Pais s={s} ultimaExplicacao={explic} />}
         {tab === 'imprensa' && <Imprensa s={s} />}
       </main>
+
+      <Dock tab={tab} irTab={irTab} pode={pode} encerrando={encerrando} mes={s.mes} novas={novas} crise={!!(s.ev && s.evRes == null)}
+        onCupula={() => { if (pode) encerrarMes(); else { irTab('gabinete'); setTimeout(() => document.querySelector('.crise')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80); } }} />
+      {virada && <Virada txt={virada} />}
 
       {modal?.k === 'catalogo' && <Catalogo s={s} onFechar={() => setModal(null)} onAssinar={assinarMedida} />}
       {modal?.k === 'articula' && <Articulacao s={s} id={modal.id} onEmenda={(p) => atualiza(emendas(s, p))} onVotar={() => levarAoPlenario(modal.id)} onRetirar={() => setModal(null)} />}
@@ -318,6 +361,59 @@ export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario
 }
 
 /* ===================== peças ===================== */
+
+/**
+ * Menu do celular: doca flutuante de vidro com seis abas e, no centro, a cúpula que encerra o mês.
+ * O anel em volta da cúpula mostra quanto do mandato já passou.
+ */
+function Dock({ tab, irTab, pode, encerrando, mes, novas, crise, onCupula }: {
+  tab: string; irTab: (t: string) => void; pode: boolean; encerrando: boolean; mes: number; novas: boolean; crise: boolean; onCupula: () => void;
+}) {
+  const r = 29, c = 2 * Math.PI * r, prog = (mes + 1) / TOTAL_MESES;
+  const idx = TABS.findIndex(([id]) => id === tab);
+  const col = idx < 3 ? idx : idx + 1;
+  const botao = ([id, n]: [string, string]) => (
+    <button key={id} className="dock-b" aria-current={tab === id ? 'page' : undefined} onClick={() => irTab(id)}>
+      <span className="dock-ico">{ICO[id]}</span>
+      <span className="dock-n">{n}</span>
+      {((id === 'imprensa' && novas) || (id === 'gabinete' && crise && tab !== 'gabinete')) && <span className="badge" />}
+    </button>
+  );
+  return (
+    <nav className="dock" aria-label="Seções do jogo">
+      <div className="dock-in" style={{ ['--col' as string]: col }}>
+        <i className="dock-lente" aria-hidden="true" />
+        {TABS.slice(0, 3).map(botao)}
+        <button className={`cupula ${pode ? '' : 'trava'} ${encerrando ? 'gira' : ''}`} onClick={onCupula} disabled={encerrando}
+          aria-label={pode ? `Encerrar ${MESES[mes % 12]}` : 'Há uma crise esperando resposta'}>
+          <svg viewBox="0 0 66 66" aria-hidden="true" className="cupula-anel">
+            <circle cx="33" cy="33" r={r} className="trilho" />
+            <circle cx="33" cy="33" r={r} className="feito" strokeDasharray={c.toFixed(1)} strokeDashoffset={(c * (1 - prog)).toFixed(1)} transform="rotate(-90 33 33)" />
+          </svg>
+          <span className="cupula-c">
+            {pode
+              ? <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15a9 9 0 0 1 18 0" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M12 15V5M8.5 8.5 12 5l3.5 3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /><path d="M2 19h20" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+              : <b>!</b>}
+          </span>
+          <span className="cupula-n">{pode ? MESES[mes % 12].slice(0, 3) : 'Crise'}</span>
+        </button>
+        {TABS.slice(3).map(botao)}
+      </div>
+    </nav>
+  );
+}
+
+/** Transição de um mês para o outro: o nome do novo mês atravessa a tela. */
+function Virada({ txt }: { txt: string }) {
+  const [mes, ano] = txt.split('|');
+  return (
+    <div className="virada" aria-live="polite">
+      <div className="virada-arco" aria-hidden="true" />
+      <span className="virada-ano">{ano}</span>
+      <span className="virada-mes">{mes}</span>
+    </div>
+  );
+}
 function TopoSimples({ usuario, onConta, local }: { usuario: Usuario; onConta: () => void; local?: boolean }) {
   return (
     <header className="apptop"><div className="wrap">
@@ -391,12 +487,15 @@ function Posse({ nomePadrao, onPosse, onVoltar }: { nomePadrao: string; onPosse:
   ];
   return (
     <div className="posse">
-      <div>
-        <Simbolo style={{ width: 70, height: 87 }} titulo="Símbolo da República" />
-        <div style={{ height: 14 }} />
+      <div className="cena cena-posse" style={{ ['--img' as string]: 'url(/arte/posse.webp)' }}>
+        <div className="cena-fundo" aria-hidden="true" />
+        <div className="cena-txt">
+        <Simbolo style={{ width: 44, height: 55 }} titulo="Símbolo da República" />
+        <div style={{ height: 10 }} />
         <span className="eyebrow">Posse · {ELEICAO_2026.posse}</span>
         <h1 style={{ marginTop: 12 }}>Monte o seu governo.</h1>
         <p className="muted" style={{ marginTop: 10, fontSize: 16 }}>Quarenta e oito meses, com o Congresso eleito em 2026 e a economia real. {onVoltar && <button className="btn ghost sm" onClick={onVoltar} style={{ marginLeft: 8 }}>Voltar aos mandatos</button>}</p>
+      </div>
       </div>
 
       <section className="card">
