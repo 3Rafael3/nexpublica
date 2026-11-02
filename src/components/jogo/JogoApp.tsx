@@ -10,7 +10,7 @@ import { Poderes } from './Poderes';
 import { Articulacao, Catalogo, Final, IndicacaoModal, Resumo, Sancao, Votacao } from './Modais';
 import {
   agendaCongresso, ajuizar, ajustarAliquota, ajustarDotacao, aplicarDenuncia, aplicarImpeachment, aplicarMP, aplicarPDL, aplicarSabatina, aplicarTramitacao, aplicarVeto,
-  assinar, avancarMes, convocarCongresso, dataMes, deveTerminar, desistirDaGaveta, eleicao, emendas, migrar, negociarPauta, notaFinal, novoJogo, pedirUrgencia,
+  assinar, avancarMes, criarPropria, convocarCongresso, dataMes, deveTerminar, desistirDaGaveta, eleicao, emendas, migrar, negociarPauta, notaFinal, novoJogo, pedirUrgencia,
   prepararMes, previsao, pronunciamento, pedirSelic, reforcarAGU, resolverEvento, sancionar, sugerirReservas,
   tramitar, tramitarEspecial, trocaMin, PARTIDOS_ESCOLHA, VERSAO_ESTADO, type ConfigPosse, type Decisao, type EstadoJogo, type FechamentoMes, type Tramitacao,
 } from '@/engine/jogo';
@@ -23,7 +23,7 @@ export interface Usuario { id: string; nome: string; email: string }
 export interface ResumoMandato { id: string; nome_presidente: string; campo: string; dificuldade: string; mes: number; status: string; resultado: string | null; nota: number | null; letra: string | null; atualizado_em: string }
 
 type ModalJogo =
-  | { k: 'catalogo' }
+  | { k: 'catalogo'; area?: string }
   | { k: 'articula'; id: string }
   | { k: 'votacao'; titulo: string; sub?: string; t: Tramitacao; base: EstadoJogo; resolve: () => void }
   | { k: 'sancao'; n: number }
@@ -339,7 +339,7 @@ export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario
           onUrgencia={() => { const id = s.medida!.id; const n = pedirUrgencia(s); atualiza(n); if (n.pautaLiberada) assinarMedida(id, n); }}
           onDesistir={() => atualiza(desistirDaGaveta(s))} onConvocar={() => atualiza(convocarCongresso(s))}
           onSancao={(n) => setModal({ k: 'sancao', n })} onIndicacao={(cargo) => setModal({ k: 'indicacao', cargo })} onVotarMP={votarMPAgora} />}
-        {tab === 'poderes' && <Poderes s={s} onAGU={(n) => atualiza(reforcarAGU(s, n))} onAjuizar={(i) => atualiza(ajuizar(s, i))} onSancao={(n) => setModal({ k: 'sancao', n })} onIndicacao={(cargo) => setModal({ k: 'indicacao', cargo })} onVotarMP={votarMPAgora} />}
+        {tab === 'poderes' && <Poderes s={s} onCatalogo={(area) => setModal({ k: 'catalogo', area })} onAGU={(n) => atualiza(reforcarAGU(s, n))} onAjuizar={(i) => atualiza(ajuizar(s, i))} onSancao={(n) => setModal({ k: 'sancao', n })} onIndicacao={(cargo) => setModal({ k: 'indicacao', cargo })} onVotarMP={votarMPAgora} />}
         {tab === 'economia' && <EconomiaPainel s={s} acoes={{ aliquota: (k, v) => atualiza(ajustarAliquota(s, k, v)), dotacao: (k, v) => atualiza(ajustarDotacao(s, k, v)), selic: (v) => atualiza(pedirSelic(s, v)), reservas: (v) => atualiza(sugerirReservas(s, v)) }} />}
         {tab === 'congresso' && <Congresso s={s} onEmenda={(p) => atualiza(emendas(s, p))} onMin={(pa, p) => atualiza(trocaMin(s, pa, p))} />}
         {tab === 'pais' && <Pais s={s} ultimaExplicacao={explic} />}
@@ -350,7 +350,7 @@ export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario
         onCupula={() => { if (pode) encerrarMes(); else { irTab('gabinete'); setTimeout(() => document.querySelector('.crise')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80); } }} />
       {virada && <Virada txt={virada} />}
 
-      {modal?.k === 'catalogo' && <Catalogo s={s} onFechar={() => setModal(null)} onAssinar={assinarMedida} />}
+      {modal?.k === 'catalogo' && <Catalogo s={s} onFechar={() => setModal(null)} onAssinar={assinarMedida} areaInicial={modal.area} onCriar={(cfg) => { const r = criarPropria(s, cfg); atualiza(r.s); assinarMedida(r.id, r.s); }} />}
       {modal?.k === 'articula' && <Articulacao s={s} id={modal.id} onEmenda={(p) => atualiza(emendas(s, p))} onVotar={() => levarAoPlenario(modal.id)} onRetirar={() => setModal(null)} />}
       {modal?.k === 'votacao' && <Votacao s={modal.base} titulo={modal.titulo} sub={modal.sub} t={modal.t} onFim={() => { const r = modal.resolve; setModal(null); r(); }} />}
       {modal?.k === 'sancao' && (() => { const a = s.autografos.find((x) => x.n === modal.n); return a ? <Sancao s={s} a={a} onDepois={() => setModal(null)} onDecidir={(v, total, motivo) => { atualiza(sancionar(s, a.n, v, total, motivo)); setModal(null); }} /> : null; })()}

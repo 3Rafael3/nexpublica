@@ -130,7 +130,7 @@ export const PROJETOS_CONGRESSO: ProjetoCongresso[] = [
 
 /* ===================== PARECER JURÍDICO (AGU) ===================== */
 /** Risco de a norma ser contestada e suspensa no STF e, para decretos, de ser sustada pelo Congresso. */
-export interface Juridico { risco: number; motivo: string; pdl?: boolean; tcu?: boolean }
+export interface Juridico { risco: number; motivo: string; pdl?: boolean; tcu?: boolean; /** contestada no STF logo que entra em vigor */ imediata?: boolean }
 export const JURIDICO: Record<string, Juridico> = {
   iof: { risco: 0.35, pdl: true, motivo: 'O IOF é imposto regulatório. Usá-lo para arrecadar abre caminho para o Congresso sustar o decreto, como ocorreu em 2025.' },
   congela: { risco: 0.3, pdl: true, motivo: 'Interferência na política de preços de estatal com ações em bolsa (Lei 13.303/2016).' },
@@ -157,6 +157,13 @@ export const JURIDICO: Record<string, Juridico> = {
   rendaDiv: { risco: 0.1, motivo: 'Contribuintes devem questionar a regra de transição.' },
   bolsa: { risco: 0.05, motivo: 'Relevância e urgência bem justificadas.' },
   safra: { risco: 0.1, motivo: 'MP com crédito e subvenção: o TCU acompanha a equalização de juros.' },
+  anistiaAmpla: { risco: 0.8, imediata: true, motivo: 'Ministros do STF já sinalizaram que crimes contra o Estado Democrático de Direito não admitem anistia. OAB e partidos acionam o Supremo assim que a lei sai.' },
+  anistia8jan: { risco: 0.55, imediata: true, motivo: 'Mesmo sem os líderes, partidos vão alegar que anistiar ataque à democracia é inconstitucional.' },
+  dosimetria: { risco: 0.12, motivo: 'Fixar penas é competência do Congresso, e a lei mais benéfica retroage (art. 5º, XL).' },
+  indulto8jan: { risco: 0.6, imediata: true, motivo: 'Em 2023 o STF anulou a graça a Daniel Silveira por desvio de finalidade; um indulto aos condenados do 8 de janeiro iria pelo mesmo caminho.' },
+  pecMonocratica: { risco: 0.25, motivo: 'Ministros devem alegar ofensa à separação de Poderes, que é cláusula pétrea.' },
+  mandatoSTF: { risco: 0.15, motivo: 'Válida para futuros ministros; aplicada aos atuais, violaria a vitaliciedade.' },
+  defesaDemocracia: { risco: 0.1, motivo: 'Partidos de oposição devem alegar ofensa à liberdade de expressão.' },
 };
 export const juridico = (id: string): Juridico => JURIDICO[id] ?? { risco: 0.08, motivo: 'Sem controvérsia constitucional relevante.' };
 export const rotuloRisco = (r: number) => (r >= 0.25 ? 'alto' : r >= 0.12 ? 'médio' : 'baixo');

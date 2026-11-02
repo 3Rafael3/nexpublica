@@ -1,10 +1,11 @@
 /**
  * Órgãos de controle e Poder Judiciário: STF, PGR, TCU e AGU.
- * As regras são as reais; as pessoas são fictícias.
+ * As regras são as reais. O STF tem os ministros reais; PGR e candidatos a vagas têm nomes gerados.
  */
 import { Rng, clamp } from './rng';
 import { pessoa, hashTexto } from './pessoas';
 import type { Efeito } from './dados';
+import { STF_REAL } from './justica';
 
 /* ===================== STF ===================== */
 export interface MinistroSTF { nome: string; fem: boolean; ideo: number; voce: boolean; aposenta: number | null; vaga?: boolean }
@@ -13,7 +14,13 @@ export interface MinistroSTF { nome: string; fem: boolean; ideo: number; voce: b
  * Aposentadoria compulsória aos 75 anos (art. 40, §1º, II, e EC 88/2015). No mandato do jogo, duas vagas abrem
  * por idade, em abril de 2028 e em abril de 2029, como prevê o calendário da composição atual.
  */
-export function geraSTF(seed: number): MinistroSTF[] {
+export function geraSTF(_seed: number): MinistroSTF[] {
+  // composição real no início de 2027 (justica.ts); as vagas por idade abrem com Fux (abril de 2028),
+  // Cármen Lúcia (abril de 2029) e Gilmar Mendes (dezembro de 2030)
+  return STF_REAL.map(({ nome, fem, ideo, aposenta }) => ({ nome, fem, ideo, voce: false, aposenta }));
+}
+/** Composição sorteada, mantida para comparações e testes antigos. */
+export function geraSTFSorteado(seed: number): MinistroSTF[] {
   const r = new Rng(seed ^ 0x57f);
   const usados = new Set<string>();
   return Array.from({ length: 11 }, (_, i) => {

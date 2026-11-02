@@ -141,7 +141,7 @@ export function Hemiciclo({ cores, rotulo, sub, onToque, versao, corTexto, n = 5
       c.textAlign = 'center'; c.fillStyle = corTexto ?? cssv('--ink');
       const lb = rotulo ?? String(n);
       c.font = `700 ${Math.max(13, w * (lb.length > 5 ? 0.03 : 0.05))}px ${cssv('--mono') || 'monospace'}`; c.fillText(lb, cx, cy - R * 0.12);
-      if (sub) { c.fillStyle = corTexto ? 'rgba(255,255,255,.75)' : cssv('--muted'); c.font = `500 ${Math.max(10, w * 0.02)}px ${cssv('--body') || 'sans-serif'}`; c.fillText(sub, cx, cy - R * 0.02); }
+      // a legenda fica fora do desenho: dentro do arco ela invadia as cadeiras em telas estreitas
     };
     desenha();
     const ro = new ResizeObserver(desenha); ro.observe(cv);
@@ -155,7 +155,9 @@ export function Hemiciclo({ cores, rotulo, sub, onToque, versao, corTexto, n = 5
     SEATS.forEach((s, i) => { const dx = g.cx + s.x * g.R - x, dy = g.cy - s.y * g.R - y, dd = dx * dx + dy * dy; if (dd < bd) { bd = dd; best = i; } });
     if (best >= 0 && bd < (g.dot * 3) ** 2) onToque(best);
   };
-  return <canvas ref={ref} className="hc" onClick={clique} aria-label={n > 200 ? 'Plenário da Câmara com 513 deputados' : 'Plenário do Senado com 81 senadores'} />;
+  const canvas = <canvas ref={ref} className="hc" onClick={clique} aria-label={n > 200 ? 'Plenário da Câmara com 513 deputados' : 'Plenário do Senado com 81 senadores'} />;
+  if (!sub) return canvas;
+  return <div className="hc-box">{canvas}<div className="hc-sub" style={corTexto ? { color: 'rgba(255,255,255,.75)' } : undefined}>{sub}</div></div>;
 }
 
 export function Modal({ children, onFechar, estreito }: { children: React.ReactNode; onFechar?: () => void; estreito?: boolean }) {

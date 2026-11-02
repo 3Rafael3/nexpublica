@@ -19,6 +19,8 @@ export interface PoliticoReal {
   ministeriavel: boolean;
   /** deputado federal: pode presidir a Câmara */
   deputado?: boolean;
+  /** ministro do STF: fica fora do cartão de políticos */
+  stf?: boolean;
 }
 
 export const REAIS: PoliticoReal[] = [
@@ -42,6 +44,19 @@ export const REAIS: PoliticoReal[] = [
   { id: 'marina', nome: 'Marina Silva', apelidos: ['Marina'], partido: 'PSOL-Rede', uf: 'AC', fem: true, papel: 'Ex-ministra do Meio Ambiente', ministeriavel: true },
   { id: 'kassab', nome: 'Gilberto Kassab', apelidos: ['Kassab'], partido: 'PSD', uf: 'SP', fem: false, papel: 'Presidente do PSD', ministeriavel: true },
   { id: 'paes', nome: 'Eduardo Paes', apelidos: ['Paes'], partido: 'PSD', uf: 'RJ', fem: false, papel: 'Prefeito do Rio de Janeiro', ministeriavel: true },
+  { id: 'eduardo-bolsonaro', nome: 'Eduardo Bolsonaro', partido: 'PL', uf: 'SP', fem: false, papel: 'Mudou-se para os EUA em 2025; denunciado pela PGR por coação', ministeriavel: false },
+  // Supremo Tribunal Federal: composição no início de 2027 (justica.ts)
+  { id: 'fachin', nome: 'Edson Fachin', apelidos: ['Fachin'], partido: 'Sem partido', uf: 'DF', fem: false, papel: 'Presidente do STF; indicado por Dilma Rousseff em 2015', ministeriavel: false, stf: true },
+  { id: 'moraes', nome: 'Alexandre de Moraes', apelidos: ['Moraes'], partido: 'Sem partido', uf: 'DF', fem: false, papel: 'Ministro do STF; indicado por Michel Temer em 2017; relator dos processos do 8 de janeiro', ministeriavel: false, stf: true },
+  { id: 'gilmar', nome: 'Gilmar Mendes', apelidos: ['Gilmar'], partido: 'Sem partido', uf: 'DF', fem: false, papel: 'Ministro do STF; indicado por Fernando Henrique Cardoso em 2002', ministeriavel: false, stf: true },
+  { id: 'fux', nome: 'Luiz Fux', apelidos: ['Fux'], partido: 'Sem partido', uf: 'DF', fem: false, papel: 'Ministro do STF; indicado por Dilma Rousseff em 2011', ministeriavel: false, stf: true },
+  { id: 'toffoli', nome: 'Dias Toffoli', apelidos: ['Toffoli'], partido: 'Sem partido', uf: 'DF', fem: false, papel: 'Ministro do STF; indicado por Lula em 2009', ministeriavel: false, stf: true },
+  { id: 'carmen', nome: 'Cármen Lúcia', apelidos: ['Carmen Lucia'], partido: 'Sem partido', uf: 'DF', fem: true, papel: 'Ministra do STF; indicada por Lula em 2006', ministeriavel: false, stf: true },
+  { id: 'nunes-marques', nome: 'Nunes Marques', partido: 'Sem partido', uf: 'DF', fem: false, papel: 'Ministro do STF; indicado por Jair Bolsonaro em 2020', ministeriavel: false, stf: true },
+  { id: 'mendonca', nome: 'André Mendonça', apelidos: ['Mendonça', 'Andre Mendonca'], partido: 'Sem partido', uf: 'DF', fem: false, papel: 'Ministro do STF; indicado por Jair Bolsonaro em 2021', ministeriavel: false, stf: true },
+  { id: 'zanin', nome: 'Cristiano Zanin', apelidos: ['Zanin'], partido: 'Sem partido', uf: 'DF', fem: false, papel: 'Ministro do STF; indicado por Lula em 2023', ministeriavel: false, stf: true },
+  { id: 'dino', nome: 'Flávio Dino', apelidos: ['Dino', 'Flavio Dino'], partido: 'Sem partido', uf: 'DF', fem: false, papel: 'Ministro do STF; indicado por Lula em 2024', ministeriavel: false, stf: true },
+  { id: 'messias', nome: 'Jorge Messias', apelidos: ['Messias'], partido: 'Sem partido', uf: 'DF', fem: false, papel: 'Ministro do STF; indicado por Lula em 2025 para a vaga de Luís Roberto Barroso', ministeriavel: false, stf: true },
 ];
 
 const norm = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();

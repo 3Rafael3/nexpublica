@@ -104,7 +104,7 @@ export const INSTR: Record<Instrumento, { nome: string; d: string }> = {
 };
 
 export interface Medida { id: string; a: string; n: string; tipo: Instrumento; ideo: number; d: string; base?: string; ef: Efeito }
-export const AREAS = ['Todas', 'Economia', 'Social', 'Saúde e Educação', 'Infraestrutura', 'Segurança', 'Meio ambiente', 'Política', 'Exterior'] as const;
+export const AREAS = ['Todas', 'Economia', 'Social', 'Saúde e Educação', 'Infraestrutura', 'Segurança', 'Meio ambiente', 'Política', 'Justiça', 'Exterior'] as const;
 
 export const MEDIDAS: Medida[] = [
   // Economia: receita
@@ -150,6 +150,14 @@ export const MEDIDAS: Medida[] = [
   { id: 'cargos', a: 'Política', n: 'Corte de cargos comissionados', tipo: 'Decreto', ideo: 0.7, d: 'Extingue 10 mil cargos de confiança. O Centrão não gosta.', ef: { despesa: { pessoal: -0.01 }, g: { media: 5, serv: -4 }, rel: { '*fis': -5 } } },
   { id: 'redes', a: 'Política', n: 'Regulação das redes sociais', tipo: 'PL', ideo: -1, d: 'Plataformas respondem por conteúdo criminoso impulsionado.', ef: { mundo: 2, g: { jovens: -4, evang: -7, media: 2 } } },
   { id: 'reeleicao', a: 'Política', n: 'Fim da reeleição', tipo: 'PEC', ideo: 0, d: 'Mandato único de cinco anos a partir de 2034.', ef: { g: { media: 4 }, rel: { '*': -3 } } },
+  // Justiça: 8 de janeiro, anistia e Supremo
+  { id: 'anistiaAmpla', a: 'Justiça', n: 'Anistia ampla: 8 de janeiro e trama golpista', tipo: 'PL', ideo: 1.8, d: 'Perdoa os condenados pelos atos de 8 de janeiro de 2023 e pela tentativa de golpe, inclusive Jair Bolsonaro e os militares. A inelegibilidade decidida pelo TSE continua.', base: 'Conceder anistia é competência do Congresso (art. 48, VIII). Os crimes estão nos arts. 359-L e 359-M do Código Penal.', ef: { g: { evang: 8, agro: 4, media: -5, pobres: -4, jovens: -4, serv: -2 }, rel: { PL: 15, 'União-PP': 4, PT: -12, 'PSOL-Rede': -15 }, risco: 8 } },
+  { id: 'anistia8jan', a: 'Justiça', n: 'Anistia aos condenados do 8 de janeiro, sem líderes e financiadores', tipo: 'PL', ideo: 1.1, d: 'Perdoa quem participou dos atos, mas deixa de fora quem organizou, financiou ou planejou o golpe.', base: 'Art. 48, VIII. O STF ainda pode julgar se crimes contra a democracia admitem anistia.', ef: { g: { evang: 5, agro: 2, media: -3, pobres: -2, jovens: -2 }, rel: { PL: 8, PT: -6, 'PSOL-Rede': -8 } } },
+  { id: 'dosimetria', a: 'Justiça', n: 'Revisão das penas do 8 de janeiro (dosimetria)', tipo: 'PL', ideo: 0.5, d: 'Reduz as penas de quem não liderou nem financiou os atos e acelera a progressão de regime. Não perdoa os crimes.', base: 'Lei penal mais benéfica retroage em favor do réu (art. 5º, XL).', ef: { g: { evang: 2, media: 1, pobres: -1 }, rel: { PL: 4, MDB: 2, PSD: 2, 'PSOL-Rede': -3 } } },
+  { id: 'indulto8jan', a: 'Justiça', n: 'Indulto aos condenados do 8 de janeiro', tipo: 'Decreto', ideo: 1.3, d: 'O presidente perdoa as penas por decreto, sem passar pelo Congresso.', base: 'Indulto é ato privativo do presidente (art. 84, XII). Em 2023 o STF anulou a graça concedida a Daniel Silveira.', ef: { g: { evang: 6, media: -4, pobres: -3, jovens: -3 }, rel: { PL: 8, PT: -8, 'PSOL-Rede': -10 }, risco: 6 } },
+  { id: 'pecMonocratica', a: 'Justiça', n: 'Limitar decisões individuais de ministros do STF', tipo: 'PEC', ideo: 0.7, d: 'Proíbe liminar de um só ministro que suspenda lei ou ato do presidente e do Congresso. O Senado aprovou texto parecido em 2023.', base: 'Altera o art. 97 da Constituição. Na prática, liminares contra o governo ficam raras.', ef: { g: { evang: 3, agro: 2, media: 1 }, rel: { PL: 5, 'União-PP': 4, Republicanos: 3 } } },
+  { id: 'mandatoSTF', a: 'Justiça', n: 'Mandato fixo de 12 anos para ministros do STF', tipo: 'PEC', ideo: 0.4, d: 'Ministros nomeados daqui em diante deixam o tribunal depois de 12 anos.', base: 'Vale só para futuros ministros: os atuais têm vitaliciedade (art. 95, I).', ef: { g: { media: 2, evang: 1 }, rel: { PL: 3, MDB: 2 } } },
+  { id: 'defesaDemocracia', a: 'Justiça', n: 'Lei de defesa da democracia', tipo: 'PL', ideo: -1.0, d: 'Endurece as penas de quem financia ataques às instituições e proíbe anistia e indulto para esses crimes.', base: 'Uma lei não impede outra lei futura, mas reforça o argumento no STF contra anistias.', ef: { g: { media: 3, pobres: 2, jovens: 3, evang: -5, agro: -2 }, rel: { PL: -12, 'PSOL-Rede': 6, PT: 6 } } },
   // Exterior
   { id: 'brics', a: 'Exterior', n: 'Pagamentos sem dólar no BRICS', tipo: 'Decreto', ideo: -1.2, d: 'Adesão ao sistema de compensação em moedas locais.', ef: { risco: 8, mundo: -2, g: { jovens: 2 } } },
 ];
@@ -171,7 +179,7 @@ export type CompromissoId = (typeof COMPROMISSOS)[number]['id'];
 /* ===================== EVENTOS ===================== */
 export interface OpcaoEvento { t: string; d: string; ef: Efeito; pasta?: [string, string]; revoga?: string; cpMin?: number; quita?: string; mesa?: 'centrao' | 'proprio' | 'neutro'; meta?: number; tcu?: 'ajusta' | 'recorre'; reforma?: Partial<import('./reforma').EstadoReforma> }
 export interface Evento { id: string; t: string; x: string; o: OpcaoEvento[] }
-export interface EventoDef { id: string; t?: string; x?: string; o?: OpcaoEvento[]; dyn?: 'escandalo' | 'centrao' | 'stf' | 'fatura'; cond?: 'rebaixamento' | 'arrecadacao' | 'petroleo' | 'commodities' | 'fatura' }
+export interface EventoDef { id: string; t?: string; x?: string; o?: OpcaoEvento[]; dyn?: 'escandalo' | 'centrao' | 'stf' | 'fatura'; cond?: 'rebaixamento' | 'arrecadacao' | 'petroleo' | 'commodities' | 'fatura' | 'humanitaria' | 'sancoesEUA' | 'atoAnistia' | 'voltaEduardo' }
 
 const temp = (despesa: Partial<Record<DespesaId, number>>, rotulo: string): Efeito['depois'] => ({
   meses: 12, rotulo, despesa: Object.fromEntries(Object.entries(despesa).map(([k, v]) => [k, -(v as number)])),
@@ -242,6 +250,22 @@ export const EVENTOS: EventoDef[] = [
     { t: 'Enviar a Força Nacional', d: 'Apoio ao estado.', ef: { despesa: { outras: 0.01 }, g: { media: 4, evang: 3 } } },
     { t: 'Decretar GLO com o Exército', d: 'Resposta dura e controversa.', ef: { mundo: -2, g: { media: 6, evang: 4, jovens: -5 } } },
     { t: 'Deixar com o governo estadual', d: 'Segurança é atribuição do estado.', ef: { g: { todos: -3, media: -3 } } }] },
+  // 8 de janeiro, anistia e os Bolsonaro (simulação do jogo a partir da situação real do fim de 2026)
+  { id: 'humanitaria', cond: 'humanitaria', t: 'Defesa pede prisão domiciliar humanitária para Jair Bolsonaro', x: 'Os advogados alegam problemas de saúde do ex-presidente, preso desde novembro de 2025. Quem decide é o STF; o governo só escolhe o que dizer.', o: [
+    { t: 'Dizer que a decisão cabe ao Judiciário', d: 'Postura institucional. Ninguém fica satisfeito.', ef: { g: { media: 1 } } },
+    { t: 'Defender a domiciliar publicamente', d: 'Agrada a direita e irrita a esquerda. O STF não decide por pressão.', ef: { g: { evang: 4, agro: 2, pobres: -2, jovens: -2 }, rel: { PL: 6, PT: -5 } } },
+    { t: 'Criticar o pedido', d: 'Reforça o discurso de que a lei vale para todos.', ef: { g: { pobres: 2, jovens: 2, evang: -4 }, rel: { PL: -6 } } }] },
+  { id: 'sancoesEUA', cond: 'sancoesEUA', t: 'Eduardo Bolsonaro pede novas sanções dos EUA contra autoridades brasileiras', x: 'Em 2025, os EUA impuseram tarifas a produtos brasileiros e sanções a um ministro do STF, com Eduardo fazendo campanha em Washington. Agora ele pede mais.', o: [
+    { t: 'Negociar pelo Itamaraty', d: 'Evita a escalada. A direita diz que é pouco; parte da esquerda acha fraco.', ef: { risco: -2, g: { empres: 2, agro: 1 } } },
+    { t: 'Responder com a Lei da Reciprocidade', d: 'Retaliação comercial prevista em lei de 2025. Agrada quem vê ataque à soberania; exportadores temem.', ef: { commodities: -4, cambio: 0.01, g: { media: 3, pobres: 2, agro: -4, empres: -3 }, rel: { PL: -6 } } },
+    { t: 'Ignorar', d: 'Sem custo imediato. O assunto volta.', ef: { g: { media: -1 } } }] },
+  { id: 'atoAnistia', cond: 'atoAnistia', t: 'Ato pela anistia lota a Avenida Paulista', x: 'Dezenas de milhares pedem anistia aos condenados do 8 de janeiro e a Jair Bolsonaro. Lideranças cobram o Congresso.', o: [
+    { t: 'Receber os organizadores no Planalto', d: 'Aproxima o governo da direita; a esquerda reage.', ef: { g: { evang: 4, media: -3, jovens: -2 }, rel: { PL: 6, PT: -4 } } },
+    { t: 'Dizer que não haverá anistia para golpe', d: 'Firma posição. A direita vai às redes.', ef: { g: { media: 2, pobres: 2, evang: -5 }, rel: { PL: -8 } } },
+    { t: 'Propor a revisão das penas como meio-termo', d: 'Sinaliza a dosimetria sem perdoar os crimes.', ef: { g: { evang: 1, media: 1 }, rel: { PL: 2, MDB: 2, PSD: 2 } } }] },
+  { id: 'voltaEduardo', cond: 'voltaEduardo', t: 'Eduardo Bolsonaro anuncia a volta ao Brasil', x: 'Com a anistia em vigor, o filho do ex-presidente diz que volta dos Estados Unidos. A denúncia por coação continua no STF.', o: [
+    { t: 'Dizer que a lei vale para todos', d: 'Postura institucional.', ef: { g: { media: 1 } } },
+    { t: 'Criticar a volta', d: 'Agrada a esquerda; a direita reage.', ef: { g: { pobres: 1, evang: -3 }, rel: { PL: -4 } } }] },
   // Crises disparadas pelo estado da economia
   { id: 'rebaixamento', cond: 'rebaixamento', t: 'Agência rebaixa a nota de crédito do Brasil', x: 'A trajetória da dívida levou uma das três grandes agências a cortar a nota soberana. Fundos estrangeiros começam a vender títulos.', o: [
     { t: 'Anunciar um pacote de corte de gastos', d: 'R$ 20 bi por ano em custeio e emendas.', ef: { despesa: { outras: -0.15 }, risco: -25, g: { serv: -4, pobres: -2 }, rel: { '*fis': -4 } } },

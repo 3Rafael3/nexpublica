@@ -1121,3 +1121,19 @@ main.app > :nth-child(n+6), main.app .col > :nth-child(n+5) { animation-delay: .
 .gpro-pulso { transform-box: fill-box; transform-origin: center }
 /* no duelo, o líder em dourado (verde e vermelho ficam para o mapa: governo vence ou perde) */
 .duelo-v.up { color: var(--ouro-txt); text-shadow: 0 0 18px color-mix(in srgb, var(--ouro) 45%, transparent) }
+/* 8 de janeiro e anistia */
+.casos { display: flex; flex-direction: column; gap: 10px }
+.caso { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 10px; align-items: start; padding: 10px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line) }
+.apoio { display: flex; flex-direction: column; gap: 5px; margin-top: 6px }
+.apoio > div { display: grid; grid-template-columns: 104px 1fr 40px; gap: 8px; align-items: center; font-size: 12.5px }
+.apoio b { text-align: right }
+/* proposta própria */
+.criar-btn { border-style: dashed; color: var(--ouro-txt) }
+.criar { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--ouro) 40%, transparent); background: linear-gradient(160deg, color-mix(in srgb, var(--ouro) 8%, var(--bg2)), var(--bg2) 70%); animation: entra .4s var(--suave) both }
+.criar-g { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: end }
+.criar-res { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line) }
+@media (max-width: 420px) { .criar-g { grid-template-columns: 1fr } }
+.caso-ico { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--panel2); color: var(--muted) }
+.caso-ico svg { width: 24px; height: 24px }
+.hc-sub { text-align: center; font-size: 12.5px; color: var(--muted); margin-top: 4px }
+@media (max-width: 400px) { .pill { white-space: normal; text-align: center; line-height: 1.25 } }

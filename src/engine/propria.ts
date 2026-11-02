@@ -1,0 +1,120 @@
+/**
+ * Propostas do próprio jogador: qualquer medida, desde que passe pelo rito certo.
+ *
+ * O jogador escolhe o instrumento, uma mudança de gasto, uma mudança de tributo e o público que quer atingir. O motor
+ * traduz isso em efeitos (economia, grupos, risco fiscal), estima a posição ideológica e aplica as regras de cada
+ * instrumento para calcular o risco no STF:
+ * - Decreto não cria despesa nem tributo; só mexe em IPI, IOF e imposto de importação (art. 153, §1º) e organiza a
+ *   administração (art. 84, VI).
+ * - Imposto novo, fora dos previstos na Constituição, exige lei complementar (art. 154, I).
+ * - Medida provisória precisa de relevância e urgência (art. 62).
+ * - Em ano de eleição, a lei veda ampliar programas que distribuem benefícios (Lei 9.504/1997, art. 73, §10).
+ */
+import type { Efeito, GrupoId, Instrumento, Medida } from './dados';
+import type { DespesaId, ReceitaId } from './economia';
+import type { Juridico } from './processo';
+
+export interface ConfigPropria {
+  titulo: string;
+  tipo: Instrumento;
+  /** mudança de gasto em uma rubrica, em % do PIB por ano (negativa corta) */
+  gasto?: { k: DespesaId; delta: number } | null;
+  /** mudança de alíquota de um tributo, em % (negativa reduz) */
+  tributo?: { k: ReceitaId; delta: number } | null;
+  /** grupo social que a proposta quer beneficiar */
+  publico?: GrupoId | null;
+}
+
+const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
+
+/** Quem sente cada rubrica de gasto e de que lado do espectro ela costuma estar (negativo é esquerda). */
+const GASTO: Record<DespesaId, { g: Partial<Record<GrupoId, number>>; ideo: number }> = {
+  previdencia: { g: { pobres: 2, trab: 2, media: 1 }, ideo: -0.6 },
+  pessoal: { g: { serv: 6 }, ideo: -0.5 },
+  saude: { g: { pobres: 3, media: 2 }, ideo: -0.6 },
+  educacao: { g: { jovens: 4, media: 2 }, ideo: -0.6 },
+  bolsa: { g: { pobres: 6 }, ideo: -1.0 },
+  assistencia: { g: { pobres: 5 }, ideo: -0.8 },
+  investimento: { g: { trab: 3, empres: 3, agro: 1 }, ideo: -0.2 },
+  outras: { g: { serv: 3 }, ideo: -0.3 },
+};
+/** Quem paga cada tributo. */
+const TRIBUTO: Record<ReceitaId, { g: Partial<Record<GrupoId, number>>; indireto: boolean }> = {
+  ir: { g: { media: 4, empres: 3, serv: 2 }, indireto: false },
+  contrib: { g: { empres: 4, media: 2, pobres: 1 }, indireto: true },
+  previd: { g: { empres: 4, trab: 2 }, indireto: false },
+  ipi: { g: { empres: 4, media: 1 }, indireto: true },
+  iof: { g: { media: 3, empres: 3 }, indireto: false },
+  importacao: { g: { empres: 3, agro: 2, media: 1 }, indireto: true },
+  outras: { g: { empres: 4, agro: 2 }, indireto: false },
+};
+const DECRETO_PODE: ReceitaId[] = ['ipi', 'iof', 'importacao'];
+const DISTRIBUI: DespesaId[] = ['bolsa', 'assistencia'];
+
+export interface Proposta { medida: Medida & { distribui?: boolean }; juridico: Juridico; avisos: string[] }
+
+/** Traduz a proposta em medida do catálogo, com efeitos, ideologia e risco jurídico. */
+export function montarPropria(cfg: ConfigPropria, id: string): Proposta {
+  const ef: Efeito = { g: {} };
+  const g = ef.g as Partial<Record<GrupoId | 'todos', number>>;
+  const soma = (k: GrupoId, v: number) => { g[k] = Math.round(((g[k] ?? 0) + v) * 10) / 10; };
+  const avisos: string[] = [];
+  let ideo = 0;
+  let risco = 0.08;
+  let motivo = 'Sem controvérsia constitucional relevante.';
+  let pdl = false;
+
+  if (cfg.gasto && Math.abs(cfg.gasto.delta) > 1e-9) {
+    const { k, delta } = cfg.gasto;
+    const info = GASTO[k];
+    ef.despesa = { [k]: Math.round(delta * 100) / 100 };
+    for (const [gr, w] of Object.entries(info.g)) soma(gr as GrupoId, (w ?? 0) * (delta / 0.1) * 0.6);
+    ideo += info.ideo * Math.sign(delta) * Math.min(1.5, Math.abs(delta) / 0.15);
+    ef.demanda = Math.round(delta * 0.6 * 100) / 100;
+    if (delta > 0) ef.risco = Math.round(delta * 30);
+    if (delta < 0) { ef.risco = Math.round(delta * 20); avisos.push('Corte de gasto alivia o limite do arcabouço e o risco-país, mas quem perde reage.'); }
+  }
+  if (cfg.tributo && Math.abs(cfg.tributo.delta) > 1e-9) {
+    const { k, delta } = cfg.tributo;
+    const info = TRIBUTO[k];
+    ef.aliquota = { [k]: Math.round((1 + delta / 100) * 1000) / 1000 };
+    // quem paga perde quando o tributo sobe e ganha quando cai
+    for (const [gr, w] of Object.entries(info.g)) soma(gr as GrupoId, -(w ?? 0) * (delta / 10) * 0.8);
+    ideo += -Math.sign(delta) * Math.min(1.2, Math.abs(delta) / 12);
+    if (info.indireto) ef.oferta = Math.round((delta / 100) * 0.8 * 100) / 100;
+    ef.risco = Math.round((ef.risco ?? 0) - delta * 0.6);
+  }
+  if (cfg.publico) soma(cfg.publico, 3);
+
+  // regras de cada instrumento
+  const criaGasto = (cfg.gasto?.delta ?? 0) > 0;
+  const tributoFora = cfg.tributo && Math.abs(cfg.tributo.delta) > 1e-9 && !DECRETO_PODE.includes(cfg.tributo.k);
+  if (cfg.tipo === 'Decreto' && (criaGasto || tributoFora)) {
+    risco = 0.75; pdl = true;
+    motivo = 'Decreto não cria despesa nem mexe nesse tributo: é matéria de lei (arts. 84, VI, e 150, I). O STF suspende e o Congresso pode sustar.';
+    avisos.push('Por decreto, essa proposta quase certamente cai no STF ou no Congresso. Use projeto de lei.');
+  } else if (cfg.tributo?.k === 'outras' && cfg.tributo.delta > 0 && cfg.tipo !== 'PLP' && cfg.tipo !== 'PEC') {
+    risco = 0.45;
+    motivo = 'Imposto novo, fora dos previstos na Constituição, exige lei complementar (art. 154, I).';
+    avisos.push('Para criar imposto novo, o instrumento certo é o projeto de lei complementar.');
+  } else if (cfg.tipo === 'MP') {
+    risco = 0.15;
+    motivo = 'Medida provisória precisa de relevância e urgência (art. 62); a oposição costuma questionar.';
+  } else if (cfg.tipo === 'PEC') {
+    risco = 0.05;
+    motivo = 'Emenda constitucional só cai no STF se ferir cláusula pétrea (art. 60, §4º).';
+  }
+  const distribui = !!cfg.gasto && cfg.gasto.delta > 0 && DISTRIBUI.includes(cfg.gasto.k);
+  if (distribui) avisos.push('Em 2030, ano de eleição, ampliar programa que distribui benefício é vedado (Lei 9.504/1997, art. 73, §10).');
+
+  const titulo = cfg.titulo.trim().slice(0, 90) || 'Proposta do governo';
+  const partes: string[] = [];
+  if (ef.despesa) { const [k, v] = Object.entries(ef.despesa)[0]; partes.push(`${(v ?? 0) > 0 ? 'mais' : 'menos'} ${Math.abs(v ?? 0).toLocaleString('pt-BR')}% do PIB por ano em ${k}`); }
+  if (ef.aliquota) { const [k, v] = Object.entries(ef.aliquota)[0]; partes.push(`${(v ?? 1) > 1 ? 'alta' : 'corte'} de ${Math.round(Math.abs((v ?? 1) - 1) * 100)}% em ${k}`); }
+  const medida: Medida & { distribui?: boolean } = {
+    id, a: 'Propostas próprias', n: titulo, tipo: cfg.tipo, ideo: Math.round(clamp(ideo, -1.8, 1.8) * 10) / 10,
+    d: partes.length ? `Proposta do governo: ${partes.join(' e ')}.` : 'Proposta do governo, sem efeito fiscal direto.',
+    base: motivo, ef, distribui,
+  };
+  return { medida, juridico: { risco, motivo, pdl }, avisos };
+}

@@ -1,8 +1,9 @@
 'use client';
 import { Caricatura } from '@/components/ui/Caricatura';
-import { congressoVotando, dataMes, f, folgaFiscal, mpTrancando, type EstadoJogo } from '@/engine/jogo';
-import { M, P } from '@/engine/dados';
-import { RITOS, emRecesso } from '@/engine/processo';
+import { congressoVotando, dataMes, f, folgaFiscal, mpTrancando, situacaoJustica, type EstadoJogo } from '@/engine/jogo';
+import { GRUPOS, M, P } from '@/engine/dados';
+import { apoioAnistia } from '@/engine/justica';
+import { RITOS, emRecesso, juridico, rotuloRisco } from '@/engine/processo';
 import { deferenciaSTF, PERFIS_PGR } from '@/engine/instituicoes';
 import { primarioMeta } from '@/engine/economia';
 import { ehFeminino } from '@/engine/pessoas';
@@ -18,8 +19,49 @@ const ESPECIAIS: [string, string, string][] = [
   ['Controle de constitucionalidade', 'Arts. 102 e 103', 'Partidos com representação, OAB, PGR, confederações, governadores e o próprio presidente podem propor ADI, ADC ou ADPF. Liminar de um ministro precisa ser referendada pelo plenário.'],
 ];
 
-export function Poderes({ s, onAGU, onAjuizar, onSancao, onIndicacao, onVotarMP }: {
-  s: EstadoJogo; onAGU: (n: number) => void; onAjuizar: (i: number) => void; onSancao: (n: number) => void; onIndicacao: (cargo: 'STF' | 'PGR') => void; onVotarMP: (id: string) => void;
+/** Processos do 8 de janeiro, os Bolsonaro e a anistia. */
+function OitoDeJaneiro({ s, onCatalogo }: { s: EstadoJogo; onCatalogo: (area: string) => void }) {
+  const sit = situacaoJustica(s);
+  const direita = s.ideo > 0;
+  const apoio = GRUPOS.map((g) => ({ g, v: apoioAnistia(g.lean, s.op.ag[g.id], direita) }));
+  const nacional = apoio.reduce((a, x) => a + x.v * x.g.peso, 0) / GRUPOS.reduce((a, g) => a + g.peso, 0);
+  const estado = (id: string) => {
+    if (s.vig.some((v) => v.id === id)) return s.acoes.some((a) => a.medida === id) ? ['wait', 'em vigor, contestada no STF'] : ['ok', 'em vigor'];
+    if (s.acoes.some((a) => a.medida === id && a.suspensa) || s.bloq[id] === 999) return ['no', 'derrubada pelo STF'];
+    if (s.mps.some((x) => x.id === id) || s.autografos.some((a) => a.medida === id) || s.medida?.id === id) return ['wait', 'tramitando'];
+    return ['', 'disponível no catálogo'];
+  };
+  const casos: [string, string, string, string][] = [
+    ['Jair Bolsonaro', sit.bolsonaro === 'preso' ? 'Preso' : sit.bolsonaro === 'domiciliar' ? 'Prisão domiciliar' : 'Anistiado, solto', 'Condenado pelo STF em setembro de 2025 a 27 anos e 3 meses, inclusive por tentativa de golpe de Estado; preso desde novembro de 2025. Inelegível por decisão do TSE de 2023.', sit.bolsonaro === 'preso' ? 'no' : 'wait'],
+    ['Eduardo Bolsonaro', sit.eduardo === 'nos EUA' ? 'Nos Estados Unidos' : 'De volta ao Brasil', 'Mudou-se para os EUA em 2025 e foi denunciado pela PGR por coação no curso do processo.', sit.eduardo === 'nos EUA' ? 'wait' : 'ok'],
+    ['Condenados do 8 de janeiro', sit.oitoJan.replace(/^./, (c) => c.toUpperCase()), 'Centenas condenados pelo STF pelos atos de 8 de janeiro de 2023, com penas de até 17 anos; outras centenas fizeram acordo.', sit.oitoJan === 'cumprindo pena' ? 'no' : 'wait'],
+  ];
+  return (
+    <section className="card">
+      <div className="head"><h3>8 de janeiro e anistia</h3><span className="pill sim">fatos reais até 2026 · depois, simulação</span></div>
+      <div className="casos">{casos.map(([nome, st, txt, cls]) => (
+        <div className="caso" key={nome}>
+          {nome.startsWith('Condenados') ? <span className="caso-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M3 21h18M5 21V9M19 21V9M9 21V9M15 21V9M2 9l10-6 10 6" /></svg></span> : <Caricatura semente={`caso:${nome}`} fem={false} cor="#5a3d2b" humor={0} tamanho={48} />}
+          <div style={{ minWidth: 0 }}><div className="between"><b style={{ fontSize: 14 }}>{nome}</b><span className={`pill ${cls}`}>{st}</span></div><p className="muted" style={{ fontSize: 12.5, marginTop: 2 }}>{txt}</p></div>
+        </div>
+      ))}</div>
+      <div className="lbl" style={{ marginTop: 14 }}>Apoio à anistia ampla · estimativa do jogo</div>
+      <div className="between" style={{ marginTop: 4 }}><span className="muted" style={{ fontSize: 13 }}>Média nacional</span><b className="num">{Math.round(nacional)}% a favor</b></div>
+      <div className="apoio">{apoio.map(({ g, v }) => (
+        <div key={g.id}><span>{g.nome}</span><div className="bar"><i style={{ width: `${v}%`, background: v >= 50 ? 'var(--ouro)' : 'var(--azul)' }} /></div><b className="num">{Math.round(v)}%</b></div>
+      ))}</div>
+      <div className="lbl" style={{ marginTop: 14 }}>Medidas sobre o tema</div>
+      {['anistiaAmpla', 'anistia8jan', 'dosimetria', 'indulto8jan', 'pecMonocratica', 'mandatoSTF', 'defesaDemocracia'].map((id) => { const [c, t] = estado(id); return (
+        <div className="prom" key={id}><div><b style={{ fontSize: 13.5 }}>{M[id].n}</b><div className="muted" style={{ fontSize: 12 }}>{M[id].tipo} · risco no STF {rotuloRisco(juridico(id).risco)}</div></div><span className={`pill ${c}`}>{t}</span></div>
+      ); })}
+      <button className="btn gold wide" style={{ marginTop: 12 }} onClick={() => onCatalogo('Justiça')}>Propor medida sobre o tema</button>
+      <details className="help"><summary>Como funciona</summary><p>Anistia é lei aprovada pelo Congresso (art. 48, VIII); indulto é decreto do presidente (art. 84, XII). As duas podem ser derrubadas pelo STF, e a anistia a crimes contra a democracia tende a ser contestada no dia seguinte. Para ela ficar de pé, conta a composição do tribunal: três vagas abrem no mandato, com Luiz Fux (abril de 2028), Cármen Lúcia (abril de 2029) e Gilmar Mendes (dezembro de 2030), e cada indicação passa pelo Senado. A revisão das penas (dosimetria) corre menos risco porque não perdoa os crimes.</p></details>
+    </section>
+  );
+}
+
+export function Poderes({ s, onAGU, onAjuizar, onSancao, onIndicacao, onVotarMP, onCatalogo }: {
+  s: EstadoJogo; onCatalogo: (area: string) => void; onAGU: (n: number) => void; onAjuizar: (i: number) => void; onSancao: (n: number) => void; onIndicacao: (cargo: 'STF' | 'PGR') => void; onVotarMP: (id: string) => void;
 }) {
   const def = deferenciaSTF(s.stf, s.ideo);
   const y = Math.floor(s.mes / 12);
@@ -60,6 +102,8 @@ export function Poderes({ s, onAGU, onAjuizar, onSancao, onIndicacao, onVotarMP 
           </>}
           {s.leis.length > 0 && <p className="dim" style={{ fontSize: 12.5, marginTop: 10 }}>Leis de iniciativa do Congresso sancionadas ou promulgadas: {s.leis.map((l) => l.titulo).join('; ')}.</p>}
         </section>
+
+        <OitoDeJaneiro s={s} onCatalogo={onCatalogo} />
 
         <section className="card">
           <div className="head"><h3>Supremo Tribunal Federal</h3><span className="num muted" style={{ fontSize: 13 }}>Deferência ao governo: {pct(def)}</span></div>

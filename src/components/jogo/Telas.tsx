@@ -173,7 +173,7 @@ export function Gabinete({ s, onCatalogo, onEvento, onPronun, onEncerrar, irPara
 /* ===================== CONGRESSO ===================== */
 /** Os políticos reais do jogo, com a relação do partido de cada um com o governo. */
 function QuemEQuem({ s }: { s: EstadoJogo }) {
-  const lista = REAIS.filter((r) => realPorNome(s.nome)?.id !== r.id);
+  const lista = REAIS.filter((r) => !r.stf && realPorNome(s.nome)?.id !== r.id);
   return (
     <section className="card">
       <div className="head"><h2>Quem é quem</h2><span className="pill sim">ações e falas simuladas</span></div>

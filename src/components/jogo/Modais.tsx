@@ -6,12 +6,14 @@ import FundoVideo from '@/components/ui/FundoVideo';
 import { ResultadoEleicao } from './Eleicao';
 import { ChipsEfeito } from './Telas';
 import {
-  bancadasDivididas, chanceGaveta, chanceGavetaSenado, custoTeto, dataMes, f, impedimento, notaFinal, parlamento, previaMedida, previsao, primeiraVotacao,
+  bancadasDivididas, chanceGaveta, chanceGavetaSenado, congressoVotando, custoTeto, dataMes, f, impedimento, notaFinal, parlamento, previaMedida, previsao, primeiraVotacao,
   type Autografo, type EstadoJogo, type FechamentoMes, type Tramitacao,
 } from '@/engine/jogo';
 import { RITOS, juridico, rotuloRisco } from '@/engine/processo';
 import type { Indicacao } from '@/engine/instituicoes';
-import { AREAS, GRUPOS, INSTR, M, MEDIDAS, P, type Instrumento } from '@/engine/dados';
+import { AREAS, GRUPOS, INSTR, M, MEDIDAS, P, type GrupoId, type Instrumento } from '@/engine/dados';
+import { DESPESAS, NOME_DESPESA, NOME_RECEITA, RECEITAS, type DespesaId, type ReceitaId } from '@/engine/economia';
+import { montarPropria, type ConfigPropria } from '@/engine/propria';
 import { probSim } from '@/engine/congresso';
 
 const sinal = (n: number, d = 2) => `${n > 0 ? '+' : n < 0 ? '−' : '±'}${f(Math.abs(n), d)}`;
@@ -19,10 +21,64 @@ const cor = (n: number, bom: 1 | -1) => (Math.abs(n) < 0.01 ? 'muted' : n * bom 
 const corChance = (c: number) => (c >= 0.65 ? 'var(--verde)' : c >= 0.4 ? 'var(--ouro)' : 'var(--red)');
 
 /* ===================== CATÁLOGO ===================== */
-export function Catalogo({ s, onFechar, onAssinar }: { s: EstadoJogo; onFechar: () => void; onAssinar: (id: string) => void }) {
-  const [area, setArea] = useState<string>('Todas');
+/** Monta uma proposta do zero: o jogador escolhe o que quer e o motor diz o rito, os efeitos e o risco. */
+const QUORUM_CURTO: Record<Instrumento, string> = { PL: 'maioria simples', PLP: '257 deputados e 41 senadores', PEC: '3/5 em dois turnos', MP: 'vale já; 120 dias para votar', Decreto: 'sem votação' };
+
+function CriarProposta({ s, onCriar }: { s: EstadoJogo; onCriar: (cfg: ConfigPropria) => void }) {
+  const [aberto, setAberto] = useState(false);
+  const [titulo, setTitulo] = useState('');
+  const [tipo, setTipo] = useState<Instrumento>('PL');
+  const [gk, setGk] = useState<DespesaId | ''>('');
+  const [gd, setGd] = useState(0.1);
+  const [tk, setTk] = useState<ReceitaId | ''>('');
+  const [td, setTd] = useState(-5);
+  const [pub, setPub] = useState<GrupoId | ''>('');
+  const cfg: ConfigPropria = { titulo, tipo, gasto: gk ? { k: gk, delta: gd } : null, tributo: tk ? { k: tk, delta: td } : null, publico: pub || null };
+  const p = useMemo(() => montarPropria(cfg, 'previa'), [titulo, tipo, gk, gd, tk, td, pub]); // eslint-disable-line react-hooks/exhaustive-deps
+  const vazio = !gk && !tk && !pub;
+  const lado = p.medida.ideo <= -0.6 ? 'esquerda' : p.medida.ideo >= 0.6 ? 'direita' : 'centro';
+  const prev = tipo !== 'Decreto' ? previsao(s, p.medida.ideo, tipo === 'MP' ? 'MPV' : tipo) : null;
+  const recesso = !congressoVotando(s) && tipo !== 'Decreto' && tipo !== 'MP';
+  if (!aberto) return <button className="btn ghost wide criar-btn" onClick={() => setAberto(true)}>✚ Criar uma proposta própria</button>;
+  return (
+    <div className="criar">
+      <div className="between"><b>Proposta própria</b><button className="xbtn" onClick={() => setAberto(false)} aria-label="Fechar criação">✕</button></div>
+      <div className="campo-f"><label htmlFor="pp-t">Nome da proposta</label><input id="pp-t" type="text" maxLength={90} value={titulo} onChange={(e) => setTitulo(e.target.value)} placeholder="Ex.: Programa de creches em tempo integral" /></div>
+      <div className="campo-f"><label htmlFor="pp-i">Instrumento</label><select id="pp-i" value={tipo} onChange={(e) => setTipo(e.target.value as Instrumento)}>
+        {(['PL', 'PLP', 'PEC', 'MP', 'Decreto'] as Instrumento[]).map((t) => <option key={t} value={t}>{INSTR[t].nome} · {QUORUM_CURTO[t]}</option>)}
+      </select></div>
+      <div className="criar-g">
+        <div className="campo-f"><label htmlFor="pp-g">Gasto</label><select id="pp-g" value={gk} onChange={(e) => setGk(e.target.value as DespesaId | '')}><option value="">Sem mudança de gasto</option>{DESPESAS.map((k) => <option key={k} value={k}>{NOME_DESPESA[k]}</option>)}</select></div>
+        {gk && <div className="campo-f"><label>Quanto, em % do PIB por ano</label><div className="stepper"><button onClick={() => setGd((v) => Math.max(-0.5, Math.round((v - 0.05) * 100) / 100))} aria-label="Menos gasto">−</button><span>{gd > 0 ? '+' : ''}{gd.toLocaleString('pt-BR')}%</span><button onClick={() => setGd((v) => Math.min(0.5, Math.round((v + 0.05) * 100) / 100))} aria-label="Mais gasto">+</button></div></div>}
+      </div>
+      <div className="criar-g">
+        <div className="campo-f"><label htmlFor="pp-tr">Tributo</label><select id="pp-tr" value={tk} onChange={(e) => setTk(e.target.value as ReceitaId | '')}><option value="">Sem mudança de tributo</option>{RECEITAS.map((k) => <option key={k} value={k}>{NOME_RECEITA[k]}</option>)}</select></div>
+        {tk && <div className="campo-f"><label>Alíquota</label><div className="stepper"><button onClick={() => setTd((v) => Math.max(-30, v - 5))} aria-label="Reduzir alíquota">−</button><span>{td > 0 ? '+' : ''}{td}%</span><button onClick={() => setTd((v) => Math.min(30, v + 5))} aria-label="Aumentar alíquota">+</button></div></div>}
+      </div>
+      <div className="campo-f"><label htmlFor="pp-p">Quem a proposta quer beneficiar</label><select id="pp-p" value={pub} onChange={(e) => setPub(e.target.value as GrupoId | '')}><option value="">Ninguém em especial</option>{GRUPOS.map((g) => <option key={g.id} value={g.id}>{g.nome}</option>)}</select></div>
+      {!vazio && <div className="criar-res">
+        <div className="deltas">
+          <div><span>Posição</span><b>{lado}</b></div>
+          <div><span>Risco no STF</span><b className={p.juridico.risco >= 0.25 ? 'down' : 'up'}>{rotuloRisco(p.juridico.risco)}</b></div>
+          {prev && <div><span>Chance no Congresso</span><b className="num">{Math.round(prev.camara.chance * prev.senado.chance * 100)}%</b></div>}
+          <div><span>Aprovação</span><b style={{ fontSize: 12.5, textAlign: 'right' }}>{QUORUM_CURTO[tipo]}</b></div>
+        </div>
+        <ChipsEfeito ef={p.medida.ef} />
+        <p className="muted" style={{ fontSize: 12.5 }}>{p.juridico.motivo}</p>
+        {p.avisos.map((a) => <p key={a} className="down" style={{ fontSize: 12.5 }}>{a}</p>)}
+      </div>}
+      {recesso && <p className="down" style={{ fontSize: 12.5 }}>Congresso em recesso: projeto só é votado a partir de fevereiro. Neste mês, use medida provisória ou decreto, ou convoque o Congresso no Gabinete.</p>}
+      <button className="btn gold wide" disabled={vazio || titulo.trim().length < 4 || recesso} onClick={() => onCriar(cfg)}>{tipo === 'Decreto' || tipo === 'MP' ? 'Criar e assinar' : 'Criar e levar ao Congresso'}</button>
+      {titulo.trim().length < 4 && !vazio && <p className="dim" style={{ fontSize: 12 }}>Dê um nome à proposta.</p>}
+    </div>
+  );
+}
+
+export function Catalogo({ s, onFechar, onAssinar, onCriar, areaInicial = 'Todas' }: { s: EstadoJogo; onFechar: () => void; onAssinar: (id: string) => void; onCriar?: (cfg: ConfigPropria) => void; areaInicial?: string }) {
+  const [area, setArea] = useState<string>(areaInicial);
   const [sel, setSel] = useState<string | null>(null);
-  const lista = MEDIDAS.filter((m) => area === 'Todas' || m.a === area);
+  const proprias = (s.propostas ?? []).map((p) => p.medida);
+  const lista = [...MEDIDAS, ...proprias].filter((m) => area === 'Todas' || m.a === area);
   const previa = useMemo(() => (sel ? previaMedida(s, sel) : null), [s, sel]);
   return (
     <Modal onFechar={onFechar}>
@@ -30,7 +86,8 @@ export function Catalogo({ s, onFechar, onAssinar }: { s: EstadoJogo; onFechar: 
         <div><div className="lbl">Medida do mês · {dataMes(s.mes)}</div><h2 style={{ marginTop: 6 }}>O que o governo assina?</h2></div>
         <button className="xbtn" onClick={onFechar} aria-label="Fechar">✕</button>
       </div>
-      <div className="fchips">{AREAS.map((a) => <button key={a} className="fchip" aria-pressed={area === a} onClick={() => { setArea(a); setSel(null); }}>{a}</button>)}</div>
+      <div className="fchips">{[...AREAS, ...(proprias.length ? ['Propostas próprias'] : [])].map((a) => <button key={a} className="fchip" aria-pressed={area === a} onClick={() => { setArea(a); setSel(null); }}>{a}</button>)}</div>
+      {onCriar && <CriarProposta s={s} onCriar={onCriar} />}
       <div className="stack" style={{ gap: 8 }}>
         {lista.map((m) => {
           const imp = impedimento(s, m.id);

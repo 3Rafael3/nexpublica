@@ -5,6 +5,8 @@
 import { deputadoReal } from './reais';
 import { REFORMA_INICIAL, eventoReforma, type EstadoReforma } from './reforma';
 import { candidatos, desvioRegional, ladoDoGoverno, votoPorUF } from './eleicao';
+import { JUSTICA_INICIAL, situacao, type EstadoJustica, type Situacao } from './justica';
+import { montarPropria, type ConfigPropria, type Proposta } from './propria';
 import { CRESC_MAX, CRESC_MIN, FATOR_GATILHO, FATOR_NORMAL, crescimentoPermitido, despesaPrevista, limiteInicial, novoLimite, receitaRealEntre, receitaTotal, type LimiteFiscal } from './arcabouco';
 import { Rng, RngNeutro, clamp } from './rng';
 import {
@@ -13,11 +15,11 @@ import {
 } from './economia';
 import {
   COMPROMISSOS, DIFS, ELEICAO_MES, ESPECTROS, EVENTOS, FIM_MES, G, GRUPOS, M, MESES, MUNICIPAL, P, PARTIDOS, PASTAS, ULTIMO_MES, VOZES,
-  type CompromissoId, type DifId, type Efeito, type EspectroId, type Evento, type GrupoId, type Instrumento, type OpcaoEvento,
+  type CompromissoId, type DifId, type Efeito, type EspectroId, type Evento, type GrupoId, type Instrumento, type Medida, type OpcaoEvento,
 } from './dados';
 import { estimar, geraDeputados, geraSenadores, porPartido, votar, type ContextoVoto, type Parlamentar, type ResultadoVotacao, type TipoVotacao } from './congresso';
 import {
-  ACRESCIMOS, ELEICAO_MESA, MES_LDO, MES_LOA, MES_PARECER_TCU, MES_PLOA, PROJETOS_CONGRESSO, emRecesso, juridico, prazoMP, proximaSessao, trancaMP,
+  ACRESCIMOS, ELEICAO_MESA, JURIDICO, MES_LDO, MES_LOA, MES_PARECER_TCU, MES_PLOA, PROJETOS_CONGRESSO, emRecesso, juridico, prazoMP, proximaSessao, trancaMP,
   type Dispositivo,
 } from './processo';
 import {
@@ -37,6 +39,8 @@ export const limiteFiscal = (s: EstadoJogo): LimiteFiscal => s.orc.lim ?? limite
 /** Folga do limite: quanto ainda cabe de despesa nova no ano, em % do PIB. Negativa quando a despesa já passou do limite. */
 export const folgaFiscal = (s: EstadoJogo) => limiteFiscal(s).limite - despesaPrevista(s.econ, s.pol);
 export { CRESC_MAX, CRESC_MIN, despesaPrevista };
+/** Situação de Jair Bolsonaro, Eduardo Bolsonaro e dos condenados do 8 de janeiro. */
+export const situacaoJustica = (s: EstadoJogo) => situacao(s.vig.map((v) => v.id), s.justica ?? JUSTICA_INICIAL);
 /** Medidas que distribuem benefícios: vedadas no ano da eleição (Lei 9.504/1997, art. 73, §10). */
 const VEDADAS_ANO_ELEITORAL = ['bolsa', 'casa'];
 const ANO_ELEITORAL = 36; // janeiro de 2030
@@ -131,6 +135,10 @@ export interface EstadoJogo {
   pgr: PGR;
   indicacoes: Indicacao[];
   tcu: { pareceres: Parecer[]; alertas: Record<number, number>; ignorados: Record<number, number> };
+  /** propostas criadas pelo jogador (registradas no catálogo ao carregar) */
+  propostas?: Proposta[];
+  /** STF, 8 de janeiro e anistia; ausente em mandatos salvos antes desta regra */
+  justica?: EstadoJustica & { ultima?: Situacao };
   /** reforma tributária do consumo (EC 132/2023); ausente em mandatos salvos antes desta regra */
   reforma?: EstadoReforma;
   orc: {
@@ -255,6 +263,7 @@ export function novoJogo(cfg: ConfigPosse, seed = Math.floor(Math.random() * 1e9
   s.presSenado = { nome: 'Davi Alcolumbre', p: 'União-PP', uf: 'AP' };
   s.orc.lim = limiteInicial(s.econ, s.pol);
   s.reforma = { ...REFORMA_INICIAL };
+  s.justica = { ...JUSTICA_INICIAL, pedidos: [] };
   registra(s);
   const tit = s.avatar.fem ? 'Presidenta' : 'Presidente';
   s.feed.unshift({ mes: 0, k: 'm', txt: `${tit} ${s.nome} (${s.partido}) toma posse em 5 de janeiro${s.vice.nome ? `, ao lado de ${s.vice.nome} (${s.vice.partido})` : `, com vice do ${s.vice.partido}`}` });
@@ -359,7 +368,22 @@ export function medidaBloqueada(s: EstadoJogo, id: string) {
   const usada = s.usadas[id];
   return emVigor(s, id) || (usada != null && s.mes - usada < 6) || vedadaEleitoral(s, id) || (s.bloq[id] ?? -1) > s.mes || s.mps.some((x) => x.id === id) || s.autografos.some((a) => a.medida === id);
 }
-export const vedadaEleitoral = (s: EstadoJogo, id: string) => s.mes >= ANO_ELEITORAL && VEDADAS_ANO_ELEITORAL.includes(id);
+export const vedadaEleitoral = (s: EstadoJogo, id: string) => s.mes >= ANO_ELEITORAL && (VEDADAS_ANO_ELEITORAL.includes(id) || !!(M[id] as Medida & { distribui?: boolean } | undefined)?.distribui);
+
+/** Põe as propostas do jogador no catálogo e na tabela de risco jurídico (o resto do motor as trata como qualquer medida). */
+export function registrarPropostas(s: EstadoJogo) {
+  for (const p of s.propostas ?? []) { M[p.medida.id] = p.medida; JURIDICO[p.medida.id] = p.juridico; }
+}
+/** Cria uma proposta do jogador. Ela ainda precisa ser assinada e seguir o rito do instrumento escolhido. */
+export function criarPropria(s0: EstadoJogo, cfg: ConfigPropria): { s: EstadoJogo; id: string } {
+  const s = clone(s0);
+  const id = `propria-${(s.propostas?.length ?? 0) + 1}`;
+  const p = montarPropria(cfg, id);
+  (s.propostas ??= []).push(p);
+  registrarPropostas(s);
+  registraDecisao(s, 'proposta', `Proposta própria criada: ${p.medida.n} (${p.medida.tipo})`);
+  return { s, id };
+}
 export const defesoEleitoral = (s: EstadoJogo) => s.mes >= INICIO_DEFESO && s.mes <= ELEICAO_MES;
 /** O Congresso só vota fora do recesso, ou se o presidente o convocar (art. 57, §6º, II). */
 export const congressoVotando = (s: EstadoJogo) => !emRecesso(s.mes) || s.convocado === s.mes;
@@ -862,6 +886,16 @@ function eventoFixo(s: EstadoJogo): Evento | null {
   return null;
 }
 
+/** Condições dos eventos do 8 de janeiro e dos Bolsonaro. */
+function condJustica(s: EstadoJogo, cond: string | undefined, r: Rng) {
+  const j = s.justica ?? JUSTICA_INICIAL;
+  const sit = situacaoJustica(s);
+  if (cond === 'humanitaria') return sit.bolsonaro === 'preso' && !j.pedidos.some((m) => s.mes - m < 12) && r.next() < 0.06;
+  if (cond === 'sancoesEUA') return j.eduardo === 'eua' && r.next() < 0.05;
+  if (cond === 'atoAnistia') return sit.oitoJan !== 'anistiados' && r.next() < 0.06;
+  if (cond === 'voltaEduardo') return sit.bolsonaro === 'anistiado' && j.eduardo === 'eua';
+  return false;
+}
 export function sorteiaEvento(s: EstadoJogo) {
   s.ev = null; s.evRes = null;
   const fixo = eventoFixo(s);
@@ -872,7 +906,8 @@ export function sorteiaEvento(s: EstadoJogo) {
     const condicionais = EVENTOS.filter((x) => x.cond && !recente(x.id) && (
       (x.cond === 'rebaixamento' && e.risco > 250) || (x.cond === 'arrecadacao' && e.hiato < -1.5) ||
       (x.cond === 'commodities' && e.commodities > 115) || (x.cond === 'petroleo' && r.next() < 0.04) ||
-      (x.cond === 'fatura' && Object.entries(s.fatura).some(([k, v]) => v >= 1.5 && k !== s.partido))));
+      (x.cond === 'fatura' && Object.entries(s.fatura).some(([k, v]) => v >= 1.5 && k !== s.partido)) ||
+      condJustica(s, x.cond, r)));
     const concessao = s.vig.find((v) => juridico(v.id).tcu && s.mes - v.mes >= 1 && s.mes - v.mes <= 6 && s.evHist[`tcu:${v.id}`] == null);
     if (concessao && r.next() < 0.45) {
       s.evHist[`tcu:${concessao.id}`] = s.mes;
@@ -941,6 +976,15 @@ export function resolverEvento(s0: EstadoJogo, i: number): EstadoJogo {
   if (o.mesa) eleicaoMesa(s, o.mesa);
   if (o.meta != null) { const y = Math.floor(s.mes / 12) + 1; s.orc.metas[y] = o.meta; }
   if (o.reforma) s.reforma = { ...(s.reforma ?? REFORMA_INICIAL), ...o.reforma };
+  if (s.ev.id === 'humanitaria') {
+    const j = (s.justica ??= { ...JUSTICA_INICIAL, pedidos: [] });
+    j.pedidos.push(s.mes);
+    // quem decide é o relator no STF; a posição do governo não muda a chance
+    const concede = comRng(s, (r) => r.next() < 0.35);
+    j.domiciliar = j.domiciliar || concede;
+    s.feed.unshift({ mes: s.mes, k: 'm', txt: concede ? 'STF concede prisão domiciliar humanitária a Jair Bolsonaro, com tornozeleira e proibição de redes sociais' : 'STF nega a prisão domiciliar humanitária: laudos não apontam risco que a unidade não possa tratar' });
+  }
+  if (s.ev.id === 'voltaEduardo') { (s.justica ??= { ...JUSTICA_INICIAL, pedidos: [] }).eduardo = 'brasil'; }
   if (o.tcu) {
     const alvo = s.vig.find((v) => juridico(v.id).tcu && s.evHist[`tcu:${v.id}`] === s.mes);
     const atrasa = o.tcu === 'ajusta' || comRng(s, (r) => r.next() < 0.5);
@@ -1072,7 +1116,8 @@ function processaSTF(s: EstadoJogo, r: Rng, avisos: string[]) {
   const def = deferenciaSTF(s.stf, s.ideo);
   for (const a of [...s.acoes]) {
     if (a.liminar === 'pendente' && s.mes >= a.mes + 1) {
-      const p = clamp(a.risco * 1.3 * (1.15 - def) * (a.agu ? 0.6 : 1), 0.02, 0.8);
+      // com a PEC das decisões individuais, liminar contra o governo só pelo plenário: fica rara
+      const p = clamp(a.risco * 1.3 * (1.15 - def) * (a.agu ? 0.6 : 1) * (emVigor(s, 'pecMonocratica') ? 0.25 : 1), 0.02, 0.8);
       if (r.next() < p) {
         if (r.next() < clamp(0.35 + (1 - def) * 0.6, 0.3, 0.9)) {
           a.liminar = 'deferida'; suspende(s, a);
@@ -1115,7 +1160,7 @@ function processaSTF(s: EstadoJogo, r: Rng, avisos: string[]) {
     ...s.leis.filter((l) => s.mes - l.mes <= 8).map((l) => { const pj = PROJETOS_CONGRESSO.find((x) => x.id === l.id); return { chave: `lei:${l.id}`, titulo: l.titulo, medida: undefined, ef: pj?.ef, risco: pj?.inconst ? 0.4 : 0.06, decreto: false }; }),
   ].filter((x) => !s.contestados.includes(x.chave));
   for (const x of alvos) {
-    if (r.next() >= x.risco * 0.22) continue;
+    if (!(x.medida && juridico(x.medida).imediata) && r.next() >= x.risco * 0.22) continue;
     s.contestados.push(x.chave);
     const opos = [...PARTIDOS].filter((p) => p.id !== s.partido).sort((a, b) => s.rel[a.id] - s.rel[b.id])[0];
     const autor = s.pgr.perfil === 'lista' && r.next() < 0.3 ? 'Procuradoria-Geral da República' : r.next() < 0.5 ? `${opos.nome} (${opos.id})` : r.pick(LEGITIMADOS);
@@ -1273,6 +1318,16 @@ export function avancarMes(s0: EstadoJogo): { s: EstadoJogo; fech: FechamentoMes
   recalcula(s);
   PARTIDOS.forEach((p) => (s.rel[p.id] = clamp(s.rel[p.id] + (relAlvo(s, p.id) - s.rel[p.id]) * 0.1, 0, 100)));
   s.cp = clamp(s.cp + 2 + Math.max(0, (s.op.aprov - 30) / 8), 0, 99);
+  // 8 de janeiro: manchete quando a situação dos casos muda (anistia em vigor, derrubada pelo STF, indulto etc.)
+  {
+    const j = (s.justica ??= { ...JUSTICA_INICIAL, pedidos: [] });
+    const agora = situacaoJustica(s), antes = j.ultima;
+    if (antes) {
+      if (antes.bolsonaro !== agora.bolsonaro) s.feed.unshift({ mes: s.mes, k: 'm', txt: agora.bolsonaro === 'anistiado' ? 'Com a anistia em vigor, Jair Bolsonaro deixa a prisão; segue inelegível pela decisão do TSE' : antes.bolsonaro === 'anistiado' ? 'Com a anistia derrubada, Jair Bolsonaro volta a cumprir pena' : agora.bolsonaro === 'domiciliar' ? 'Jair Bolsonaro passa à prisão domiciliar' : 'Jair Bolsonaro volta à prisão' });
+      if (antes.oitoJan !== agora.oitoJan) s.feed.unshift({ mes: s.mes, k: 'm', txt: agora.oitoJan === 'cumprindo pena' ? 'Condenados do 8 de janeiro voltam a cumprir as penas originais' : `Condenados do 8 de janeiro: ${agora.oitoJan === 'anistiados' ? 'anistia em vigor, presos começam a ser soltos' : agora.oitoJan === 'indultados' ? 'indulto presidencial em vigor' : 'penas revistas pela nova lei, com progressão mais rápida'}` });
+    }
+    j.ultima = agora;
+  }
   // pesquisas de 2º turno a partir de julho de 2029; a oscilação vem do mês e da semente, sem mexer no sorteio do jogo
   if (s.mes >= 30 && s.mes < ELEICAO_MES && !s.urna) {
     const osc = ((((s.seedParlamento % 997) * 31 + s.mes * 17) % 100) / 100 - 0.5) * 3;
@@ -1516,6 +1571,7 @@ export function notaFinal(s: EstadoJogo) {
 
 /* ---------- migração de mandatos salvos ---------- */
 export function migrar(s: EstadoJogo): EstadoJogo | null {
+  registrarPropostas(s);
   if (s.v === VERSAO_ESTADO) return s;
   // a versão 6 trocou os partidos fictícios pelo Congresso eleito em 2026: mandatos antigos não são compatíveis
   if (s.v < 6) return null;
