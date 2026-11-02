@@ -20,7 +20,7 @@ export type ReceitaId = (typeof RECEITAS)[number];
 export type DespesaId = (typeof DESPESAS)[number];
 
 export const NOME_RECEITA: Record<ReceitaId, string> = {
-  ir: 'Imposto de Renda', contrib: 'PIS, Cofins e CSLL', previd: 'Contribuição previdenciária', ipi: 'IPI', iof: 'IOF',
+  ir: 'Imposto de Renda', contrib: 'CBS e CSLL', previd: 'Contribuição previdenciária', ipi: 'Imposto Seletivo e IPI da Zona Franca', iof: 'IOF',
   importacao: 'Imposto de Importação', outras: 'Royalties, dividendos e outras',
 };
 export const NOME_DESPESA: Record<DespesaId, string> = {

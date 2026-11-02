@@ -1,5 +1,6 @@
 'use client';
 import { REAIS, ministroReal, realPorNome } from '@/engine/reais';
+import { CorridaEleitoral } from './Eleicao';
 import { useCallback, useMemo, useState } from 'react';
 import { Hemiciclo, Spark } from '@/components/ui/basicos';
 import GraficoPro from '@/components/ui/GraficoPro';
@@ -278,6 +279,7 @@ export function Pais({ s, ultimaExplicacao }: { s: EstadoJogo; ultimaExplicacao:
   return (
     <div className="g2">
       <div className="col">
+        <CorridaEleitoral s={s} />
         <section className="card">
           <div className="head"><h2>Quem aprova o governo</h2><span className="num" style={{ fontSize: 24, fontWeight: 700 }}>{Math.round(s.op.aprov)}%</span></div>
           <p className="dim" style={{ fontSize: 12.5, marginTop: -8, marginBottom: 8 }}>Pesquisa simulada com 2.000 entrevistas · margem de erro de {f(s.op.margem)} pontos.</p>

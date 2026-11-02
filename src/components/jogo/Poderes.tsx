@@ -1,6 +1,6 @@
 'use client';
 import { Caricatura } from '@/components/ui/Caricatura';
-import { congressoVotando, dataMes, f, mpTrancando, tetoAno, type EstadoJogo } from '@/engine/jogo';
+import { congressoVotando, dataMes, f, folgaFiscal, mpTrancando, type EstadoJogo } from '@/engine/jogo';
 import { M, P } from '@/engine/dados';
 import { RITOS, emRecesso } from '@/engine/processo';
 import { deferenciaSTF, PERFIS_PGR } from '@/engine/instituicoes';
@@ -98,9 +98,9 @@ export function Poderes({ s, onAGU, onAjuizar, onSancao, onIndicacao, onVotarMP 
             <div><span>Meta de {2027 + y}</span><b className="num">{f(s.orc.metas[y] ?? 1, 2)}%</b></div>
             <div><span>Primário para a meta</span><b className={`num ${primarioMeta(s.econ) >= (s.orc.metas[y] ?? 1) - 0.25 ? 'up' : 'down'}`}>{f(primarioMeta(s.econ), 2)}%</b></div>
             <div><span>Alertas no ano</span><b className="num">{s.tcu.alertas[y] ?? 0}</b></div>
-            <div><span>Limite de despesa nova</span><b className="num">{f(tetoAno(s), 2)}%</b></div>
+            <div><span>Folga no limite de despesas</span><b className={`num ${folgaFiscal(s) >= 0 ? 'up' : 'down'}`}>{f(folgaFiscal(s), 2)}%</b></div>
           </div>
-          {s.orc.gatilho === 2027 + y && <p className="down" style={{ fontSize: 13 }}>Gatilho acionado: a meta do ano passado foi descumprida e o limite de despesa nova caiu à metade (LC 200/2023).</p>}
+          {s.orc.gatilho === 2027 + y && <p className="down" style={{ fontSize: 13 }}>Gatilho acionado: a meta do ano passado foi descumprida, e o limite deste ano cresceu só 50% da alta da receita, não 70% (LC 200/2023).</p>}
           {s.orc.duodecimo && <p className="down" style={{ fontSize: 13 }}>Orçamento ainda não votado: o governo gasta por duodécimos.</p>}
           <div className="lbl" style={{ marginTop: 10 }}>Pareceres sobre as suas contas</div>
           {s.tcu.pareceres.length ? s.tcu.pareceres.map((p) => (

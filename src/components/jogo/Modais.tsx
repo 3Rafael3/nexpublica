@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Hemiciclo, Modal } from '@/components/ui/basicos';
 import { Caricatura } from '@/components/ui/Caricatura';
 import FundoVideo from '@/components/ui/FundoVideo';
+import { ResultadoEleicao } from './Eleicao';
 import { ChipsEfeito } from './Telas';
 import {
   bancadasDivididas, chanceGaveta, chanceGavetaSenado, custoTeto, dataMes, f, impedimento, notaFinal, parlamento, previaMedida, previsao, primeiraVotacao,
@@ -69,7 +70,7 @@ export function Catalogo({ s, onFechar, onAssinar }: { s: EstadoJogo; onFechar: 
                   <p style={{ fontSize: 13 }}><b>Parecer da AGU:</b> risco jurídico <b className={jur.risco >= 0.25 ? 'down' : jur.risco >= 0.12 ? '' : 'up'}>{rotuloRisco(jur.risco)}</b>. <span className="muted">{jur.motivo}{jur.pdl ? ' O Congresso pode sustar o decreto (art. 49, V).' : ''}{jur.tcu ? ' Passa pelo crivo do TCU.' : ''}</span></p>
                   {m.base && <p className="dim" style={{ fontSize: 12.5 }}>{m.base}</p>}
                   {(() => { const t = custoTeto(s, m.id); return t.custo > 0 ? (
-                    <p style={{ fontSize: 13 }} className={t.estoura ? 'down' : 'muted'}>{t.estoura ? `Estoura o limite do arcabouço: cria ${f(t.custo, 2)}% do PIB em despesa e só restam ${f(t.folga, 2)}% neste ano. O risco-país vai subir.` : `Usa ${f(t.custo, 2)}% do PIB da folga do arcabouço (restam ${f(t.folga, 2)}% de ${f(t.teto, 2)}% neste ano).`}</p>
+                    <p style={{ fontSize: 13 }} className={t.estoura ? 'down' : 'muted'}>{t.estoura ? `Estoura o limite de despesas: cria ${f(t.custo, 2)}% do PIB em gasto e ${t.folga > 0 ? `só restam ${f(t.folga, 2)}%` : 'não há folga'} neste ano. O risco-país vai subir.` : `Cabe no limite de despesas: usa ${f(t.custo, 2)}% do PIB dos ${f(t.folga, 2)}% de folga deste ano.`}</p>
                   ) : null; })()}
                   {(m.tipo === 'PEC' || m.tipo === 'PLP') && s.mes < 12 && <p className="up" style={{ fontSize: 13 }}>Lua de mel: até dezembro de 2027 o Congresso dá apoio extra a reformas.</p>}
                   {(chanceGaveta(s, m.tipo) > 0.1 || chanceGavetaSenado(s, m.tipo) > 0.1) && <p className="muted" style={{ fontSize: 13 }}>Chance de ficar sem pauta: <b className="num">{Math.round(chanceGaveta(s, m.tipo) * 100)}%</b> na Câmara ({s.presCamara.p}) e <b className="num">{Math.round(chanceGavetaSenado(s, m.tipo) * 100)}%</b> no Senado ({s.presSenado.p}).</p>}
@@ -289,6 +290,7 @@ export function Final({ s, onNovo, onLista }: { s: EstadoJogo; onNovo: () => voi
       {s.fim!.motivo && <p className="muted" style={{ fontSize: 14 }}>{s.fim!.motivo}</p>}
       <div className="row" style={{ alignItems: 'flex-end', gap: 18 }}><div className="nota">{n.letra}</div><div><div className="num" style={{ fontSize: 24, fontWeight: 700 }}>{n.nota} pontos</div><div className="muted" style={{ fontSize: 13 }}>Aprovação final {Math.round(s.op.aprov)}% · PIB médio {f(n.pibM)}%</div></div></div>
       <div className="deltas d4"><div><span>Inflação</span><b className="num">{f(e.ipca)}%</b></div><div><span>Desemprego</span><b className="num">{f(e.desemprego)}%</b></div><div><span>Dívida</span><b className="num">{f(e.dbgg)}%</b></div><div><span>Promessas</span><b className="num">{n.cumpridos}/{s.comp.length}</b></div></div>
+      <ResultadoEleicao s={s} />
       <div className="carimbos">{n.carimbos.map(([c, k]) => <span key={c} className={`carimbo ${k}`}>{c}</span>)}</div>
       <div className="row"><button className="btn ghost" onClick={onLista}>Meus mandatos</button><button className="btn gold" style={{ flex: 1 }} onClick={onNovo}>Novo mandato</button></div>
     </Modal>

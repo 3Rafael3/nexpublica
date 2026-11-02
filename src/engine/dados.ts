@@ -169,7 +169,7 @@ export const COMPROMISSOS = [
 export type CompromissoId = (typeof COMPROMISSOS)[number]['id'];
 
 /* ===================== EVENTOS ===================== */
-export interface OpcaoEvento { t: string; d: string; ef: Efeito; pasta?: [string, string]; revoga?: string; cpMin?: number; quita?: string; mesa?: 'centrao' | 'proprio' | 'neutro'; meta?: number; tcu?: 'ajusta' | 'recorre' }
+export interface OpcaoEvento { t: string; d: string; ef: Efeito; pasta?: [string, string]; revoga?: string; cpMin?: number; quita?: string; mesa?: 'centrao' | 'proprio' | 'neutro'; meta?: number; tcu?: 'ajusta' | 'recorre'; reforma?: Partial<import('./reforma').EstadoReforma> }
 export interface Evento { id: string; t: string; x: string; o: OpcaoEvento[] }
 export interface EventoDef { id: string; t?: string; x?: string; o?: OpcaoEvento[]; dyn?: 'escandalo' | 'centrao' | 'stf' | 'fatura'; cond?: 'rebaixamento' | 'arrecadacao' | 'petroleo' | 'commodities' | 'fatura' }
 
@@ -254,7 +254,7 @@ export const EVENTOS: EventoDef[] = [
   { id: 'petroleo', cond: 'petroleo', t: 'O petróleo disparou no mercado internacional', x: 'Um conflito no Golfo Pérsico tirou 3 milhões de barris por dia do mercado. O barril subiu 30% em um mês.', o: [
     { t: 'Subsidiar o diesel por seis meses', d: 'Protege frete e alimentos, pesa nas contas.', ef: { despesa: { outras: 0.1 }, depois: { meses: 6, rotulo: 'Fim do subsídio ao diesel', despesa: { outras: -0.1 } }, oferta: 0.3, g: { agro: 3, trab: 2 } } },
     { t: 'Deixar a Petrobras repassar', d: 'Inflação sobe agora, contas preservadas.', ef: { oferta: 0.9, g: { todos: -3 } } },
-    { t: 'Zerar PIS e Cofins dos combustíveis', d: 'Abre mão de receita para segurar a bomba.', ef: { aliquota: { contrib: 0.98 }, oferta: 0.4, risco: 6 } }] },
+    { t: 'Reduzir a CBS dos combustíveis', d: 'Abre mão de receita para segurar a bomba.', ef: { aliquota: { contrib: 0.98 }, oferta: 0.4, risco: 6 } }] },
   { id: 'commodities', cond: 'commodities', t: 'Boom das commodities', x: 'Soja e minério no maior preço em dez anos. Arrecadação acima do previsto e dólar em queda.', o: [
     { t: 'Abater dívida', d: 'O mercado adora.', ef: { divida: -0.8, risco: -10 } },
     { t: 'Investir em obras', d: 'Crescimento agora e capacidade depois.', ef: { despesa: { investimento: 0.08 }, depois: temp({ investimento: 0.08 }, 'Fim do reforço de obras do boom'), potencial: 0.05, defasagem: 24, g: { trab: 2 } } },

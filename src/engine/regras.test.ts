@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   aplicarEfeito, aplicarMP, aplicarTramitacao, assinar, avancarMes, chanceGaveta, custoTeto, deveTerminar, eleicao, emendas,
-  medidaBloqueada, mpsVencendo, notaFinal, novoJogo, prepararMes, previsao, pronunciamento, resolverEvento, tramitar, trocaMin, TETO_DESPESA_NOVA,
+  medidaBloqueada, mpsVencendo, notaFinal, novoJogo, prepararMes, previsao, pronunciamento, resolverEvento, tramitar, trocaMin, folgaFiscal, limiteFiscal, ajustarDotacao,
   type EstadoJogo,
 } from './jogo';
 import { M, MEDIDAS } from './dados';
@@ -25,18 +25,46 @@ describe('equilíbrio', () => {
     for (let i = 0; i < 6; i++) s = avancarMes(s).s;
     expect(Math.abs(s.moodNeg.trab)).toBeGreaterThan(Math.abs(s.mood.media));
   });
-  it('estourar o teto de despesa nova sobe o risco-país', () => {
+  it('criar despesa sem folga no limite estoura o arcabouço e sobe o risco-país', () => {
     const s = novo();
     const r0 = s.econ.risco;
-    aplicarEfeito(s, { despesa: { bolsa: TETO_DESPESA_NOVA + 0.1 } }, 'bolsa');
+    aplicarEfeito(s, { despesa: { bolsa: folgaFiscal(s) + 0.1 } }, 'bolsa');
     expect(s.furouTeto).toBe(2027);
     expect(s.econ.risco).toBeGreaterThan(r0 + 20);
   });
-  it('o catálogo avisa quando a medida estoura o teto', () => {
+  it('gasto que cabe na folga não estoura', () => {
     const s = novo();
-    s.despesaNovaAno = 0.2;
-    expect(custoTeto(s, 'pac').estoura).toBe(true);
-    expect(custoTeto(s, 'medicos').estoura).toBe(false);
+    aplicarEfeito(s, { despesa: { saude: folgaFiscal(s) * 0.5 } }, 'medicos');
+    expect(s.furouTeto).toBeNull();
+  });
+  it('o catálogo avisa quando a medida não cabe na folga', () => {
+    const s = novo();
+    s.econ.despesaEstrutural.outras += folgaFiscal(s) - 0.1; // sobra 0,1% do PIB
+    expect(custoTeto(s, 'pac').estoura).toBe(true); // 0,3% do PIB
+    expect(custoTeto(s, 'medicos').estoura).toBe(false); // 0,05% do PIB
+  });
+  it('decreto não amplia verba além do limite', () => {
+    const s = novo();
+    s.econ.despesaEstrutural.outras += folgaFiscal(s); // folga zero
+    const n = ajustarDotacao(s, 'investimento', 1.3);
+    expect(n.pol.dotacao.investimento).toBe(1);
+    expect(folgaFiscal(n)).toBeGreaterThan(-1e-9);
+  });
+  it('o limite de 2027 cresce 2,5% reais e o dos anos seguintes fica entre 0,6% e 2,5%', () => {
+    let s = novo();
+    expect(limiteFiscal(s).cresc).toBe(2.5);
+    for (let i = 0; i < 36; i++) s = avancarMes(prepararMes(s)).s;
+    const l = limiteFiscal(s);
+    expect(l.ano).toBe(2030);
+    expect(l.cresc).toBeGreaterThanOrEqual(0.6);
+    expect(l.cresc).toBeLessThanOrEqual(2.5);
+    expect(l.fator === 0.7 || l.fator === 0.5).toBe(true);
+  });
+  it('com a despesa acima do limite, o relatório bimestral bloqueia custeio e investimento', () => {
+    let s = novo();
+    s.econ.despesaEstrutural.previdencia += folgaFiscal(s) + 0.2; // despesa obrigatória passa do limite
+    for (let i = 0; i < 2; i++) s = avancarMes(prepararMes(s)).s;
+    expect(s.pol.dotacao.outras).toBeLessThan(1);
   });
 });
 
@@ -74,6 +102,7 @@ describe('Congresso com memória', () => {
     s.cp = 60;
     s = emendas(emendas(s, 'União-PP'), 'União-PP');
     expect(s.fatura['União-PP']).toBeGreaterThanOrEqual(1.5);
+    s.reforma = { ...s.reforma!, seletivo: 'moderado' }; // a etapa fixa da reforma em janeiro de 2027 já foi decidida
     s = prepararMes(s);
     let achou = s.ev?.id === 'fatura';
     for (let i = 0; i < 8 && !achou; i++) { s = prepararMes(s); achou = s.ev?.id === 'fatura'; }

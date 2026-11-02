@@ -4,12 +4,13 @@ import { Spark } from '@/components/ui/basicos';
 import GraficoPro, { type Serie } from '@/components/ui/GraficoPro';
 import { Num } from '@/components/ui/anima';
 import {
-  ALIQ_DECRETO, DOTACAO_DECRETO, LIMITE_DOTACAO, TETO_DESPESA_NOVA, comparar, dataMes, f, projetarEstado, type EstadoJogo, type Previa,
+  ALIQ_DECRETO, DOTACAO_DECRETO, LIMITE_DOTACAO, comparar, despesaPrevista, folgaFiscal, limiteFiscal, dataMes, f, projetarEstado, type EstadoJogo, type Previa,
 } from '@/engine/jogo';
 import {
   DESPESAS, MESES_COPOM, NOME_DESPESA, NOME_RECEITA, RECEITAS, emReais, totalDespesa, totalReceita, type DespesaId, type ReceitaId,
 } from '@/engine/economia';
 import { DADOS_REAIS, MARCOS_LEGAIS } from '@/engine/fontes';
+import { LINHA_DO_TEMPO, MES_REFORMA, REFORMA_INICIAL, TRAVA, aliquotaReferencia } from '@/engine/reforma';
 
 type Acoes = {
   aliquota: (k: ReceitaId, v: number) => void;
@@ -93,6 +94,69 @@ function Decomposicao({ itens, escala, unidade }: { itens: { nome: string; v: nu
         );
       })}
     </div>
+  );
+}
+
+/** Limite de despesas da LC 200/2023: de onde vem o limite do ano e quanto ainda cabe. */
+function Arcabouco({ s }: { s: EstadoJogo }) {
+  const l = limiteFiscal(s), d = despesaPrevista(s.econ, s.pol), folga = folgaFiscal(s);
+  const uso = Math.min(100, (d / l.limite) * 100);
+  const cor = folga < 0 ? 'var(--red)' : folga < 0.1 ? 'var(--ouro)' : 'var(--verde)';
+  return (
+    <div className="arcab">
+      <div className="between"><b style={{ fontSize: 14 }}>Limite de despesas de {l.ano}</b><span className="pill sim">LC 200/2023</span></div>
+      <div className="arcab-barra" role="img" aria-label={`Despesa prevista de ${f(d, 2)}% do PIB para um limite de ${f(l.limite, 2)}%`}>
+        <i style={{ width: `${uso}%`, background: cor }} />
+        <span className="arcab-marca" style={{ left: '100%' }} />
+      </div>
+      <div className="deltas" style={{ marginTop: 10 }}>
+        <div><span>Limite do ano</span><b className="num">{f(l.limite, 2)}%</b></div>
+        <div><span>Despesa prevista</span><b className="num">{f(d, 2)}%</b></div>
+        <div><span>{folga >= 0 ? 'Folga para gasto novo' : 'Acima do limite'}</span><b className={`num ${folga >= 0.1 ? 'up' : 'down'}`}>{f(Math.abs(folga), 2)}%</b></div>
+        <div><span>Crescimento real do limite</span><b className="num">{f(l.cresc)}%</b></div>
+      </div>
+      <p className="muted" style={{ fontSize: 12.5, marginTop: 8 }}>
+        {l.receitaReal == null
+          ? `Em ${l.ano}, o limite veio do Orçamento aprovado antes do mandato: inflação mais ${f(l.cresc)}% reais (estimativa do jogo).`
+          : `O limite de ${l.ano} é o de ${l.ano - 1} corrigido pela inflação, mais ${Math.round(l.fator * 100)}% da alta real da receita até junho (${f(l.receitaReal)}%), dentro da faixa de 0,6% a 2,5%${l.fator < 0.7 ? '. A meta do ano anterior foi descumprida, por isso só 50%' : ''}.`}
+        {' '}Valores em % do PIB. Arrecadar mais amplia o limite do ano seguinte; a despesa obrigatória (Previdência e BPC, puxados pelo salário mínimo e pelo envelhecimento) cresce sozinha e espreme custeio e obras.
+      </p>
+      {s.furouTeto === l.ano && <p className="down" style={{ fontSize: 13, marginTop: 6 }}>Você já criou despesa acima do limite em {l.ano}.</p>}
+    </div>
+  );
+}
+
+/** Reforma tributária do consumo: cronograma real, decisões tomadas e alíquota de referência contra a trava. */
+function Reforma({ s }: { s: EstadoJogo }) {
+  const r = s.reforma ?? REFORMA_INICIAL;
+  const anoAtual = 2027 + Math.floor(s.mes / 12);
+  const aliq = aliquotaReferencia(r);
+  const escolhas: [string, string, number][] = [
+    ['Imposto Seletivo', r.seletivo ? { baixo: 'alíquotas baixas', moderado: 'alíquotas moderadas', alto: 'alíquotas altas' }[r.seletivo] : 'a decidir', MES_REFORMA.seletivo],
+    ['Regimes favorecidos', { lei: 'como na LC 214/2025', ampliadas: 'ampliados', enxutas: 'enxugados' }[r.excecoes], MES_REFORMA.excecoes],
+    ['Cashback', r.cashback === 'ampliado' ? 'ampliado' : 'como na lei', MES_REFORMA.cashback],
+    ['Transição do ICMS e ISS', r.transicao ? (r.transicao === 'cronograma' ? 'no cronograma' : 'adiada') : 'começa em 2029', MES_REFORMA.transicao],
+  ];
+  return (
+    <section className="card">
+      <div className="head"><h2>Reforma tributária do consumo</h2><span className="pill real">EC 132/2023 · LC 214/2025</span></div>
+      <ol className="linha-tempo">
+        {LINHA_DO_TEMPO.map((x) => (
+          <li key={x.ano} className={x.ano < anoAtual ? 'feito' : x.ano === anoAtual || (anoAtual >= 2029 && anoAtual <= 2032 && x.ano === 2029) ? 'agora' : ''}>
+            <b className="num">{x.ano}</b><span>{x.t}</span><small>{x.d}</small>
+          </li>
+        ))}
+      </ol>
+      <div className="deltas" style={{ marginTop: 14 }}>
+        {escolhas.map(([n, v, mes]) => <div key={n}><span>{n}</span><b className={s.mes < mes ? 'dim' : ''} style={{ fontSize: 13, textAlign: 'right' }}>{v}</b></div>)}
+      </div>
+      <div className="arcab" style={{ marginTop: 12 }}>
+        <div className="between"><b style={{ fontSize: 14 }}>Alíquota de referência (CBS + IBS)</b><b className={`num ${aliq > TRAVA ? 'down' : 'up'}`}>{f(aliq)}%</b></div>
+        <div className="arcab-barra"><i style={{ width: `${Math.min(100, (aliq / 30) * 100)}%`, background: aliq > TRAVA ? 'var(--ouro)' : 'var(--verde)' }} /><span className="arcab-marca" style={{ left: `${(TRAVA / 30) * 100}%` }} /></div>
+        <p className="muted" style={{ fontSize: 12.5, marginTop: 8 }}>A marca é a trava de {f(TRAVA)}%: acima dela, a revisão de 2030 obriga o governo a propor menos benefícios. Estimativa do jogo; cada regime favorecido a mais sobe a alíquota de todos.</p>
+      </div>
+      <details className="help"><summary>Como funciona</summary><p>A CBS (federal) e o IBS (de estados e municípios) formam um IVA dual: o imposto é cobrado no destino, sem cumulatividade, e cada etapa abate o que foi pago antes. A reforma foi desenhada para manter a arrecadação; o ganho vem da produtividade, com menos litígio e menos distorção entre setores. No jogo, as receitas mostradas são as da União.</p></details>
+    </section>
   );
 }
 
@@ -289,14 +353,12 @@ export default function EconomiaPainel({ s, acoes }: { s: EstadoJogo; acoes: Aco
             <div><span>Dívida bruta</span><b className="num">{f(e.dbgg)}%</b></div>
             <div><span>Dívida líquida</span><b className="num">{f(e.dlsp)}%</b></div>
           </div>
-          <div style={{ marginTop: 12 }}>
-            <div className="between" style={{ fontSize: 13.5 }}><span>Despesa nova criada em {2027 + Math.floor(s.mes / 12)}</span><b className={`num ${s.despesaNovaAno > TETO_DESPESA_NOVA ? 'down' : ''}`}>{f(s.despesaNovaAno, 2)}% de {f(TETO_DESPESA_NOVA, 2)}%</b></div>
-            <div className="bar" style={{ marginTop: 6 }}><i style={{ width: `${Math.min(100, (Math.max(0, s.despesaNovaAno) / TETO_DESPESA_NOVA) * 100)}%`, background: s.despesaNovaAno > TETO_DESPESA_NOVA ? 'var(--red)' : s.despesaNovaAno > TETO_DESPESA_NOVA * 0.7 ? 'var(--ouro)' : 'var(--verde)' }} /></div>
-            {s.furouTeto === 2027 + Math.floor(s.mes / 12) && <p className="down" style={{ fontSize: 13, marginTop: 6 }}>O limite deste ano já foi estourado.</p>}
-          </div>
+          <Arcabouco s={s} />
           <details className="help"><summary>Como funciona</summary><p>{MARCOS_LEGAIS.arcabouco} A dívida cresce com o déficit nominal (primário menos juros) e cai com o crescimento do PIB nominal. Com juro real alto, só um primário positivo estabiliza a dívida. Primário abaixo da meta e dívida subindo elevam o risco-país, que encarece o dólar e os juros longos.</p></details>
         </section>
       </div>
+
+      <Reforma s={s} />
 
       <section className="card">
         <div className="head"><h2>O que o Executivo pode fazer por decreto</h2><span className="muted" style={{ fontSize: 13 }}>Uma mudança por instrumento por mês. Não gasta a assinatura do mês.</span></div>

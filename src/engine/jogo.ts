@@ -3,9 +3,12 @@
  * Todas as funções recebem o estado e devolvem um estado novo (o original não é alterado).
  */
 import { deputadoReal } from './reais';
+import { REFORMA_INICIAL, eventoReforma, type EstadoReforma } from './reforma';
+import { candidatos, desvioRegional, ladoDoGoverno, votoPorUF } from './eleicao';
+import { CRESC_MAX, CRESC_MIN, FATOR_GATILHO, FATOR_NORMAL, crescimentoPermitido, despesaPrevista, limiteInicial, novoLimite, receitaRealEntre, receitaTotal, type LimiteFiscal } from './arcabouco';
 import { Rng, RngNeutro, clamp } from './rng';
 import {
-  AJUSTE_META, DESPESAS, economiaInicial, passoEconomia, politicaInicial, primarioMeta, RECEITAS, ano,
+  AJUSTE_META, DESPESAS, economiaInicial, emReais, passoEconomia, politicaInicial, primarioMeta, RECEITAS, ano,
   type DespesaId, type Economia, type Politica, type ReceitaId,
 } from './economia';
 import {
@@ -28,11 +31,12 @@ import { calcOpiniao, explicarVariacao, type Fator, type Opiniao } from './opini
 export const VERSAO_ESTADO = 6;
 /** Baixa só a primeira letra quando o texto começa com palavra comum; siglas como IPCA, PIB e PRF ficam intactas. */
 const inicialMinuscula = (t: string) => (/^[A-ZÀ-Ú][a-zà-ú]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t);
-export type HistExtra = 'renda' | 'informalidade' | 'reservas' | 'balanca' | 'confianca' | 'juros';
-/** Despesa permanente nova que o arcabouço comporta por ano (% do PIB). */
-export const TETO_DESPESA_NOVA = 0.3;
-/** Se a meta de primário do ano anterior foi descumprida, o limite de despesa nova cai à metade (LC 200/2023, art. 6º). */
-export const tetoAno = (s: EstadoJogo) => (s.orc.gatilho === ano(s.mes) ? TETO_DESPESA_NOVA / 2 : TETO_DESPESA_NOVA);
+export type HistExtra = 'renda' | 'informalidade' | 'reservas' | 'balanca' | 'confianca' | 'juros' | 'receita';
+/** Limite de despesa do ano (LC 200/2023). Mandatos salvos antes desta regra recebem o limite calculado na hora. */
+export const limiteFiscal = (s: EstadoJogo): LimiteFiscal => s.orc.lim ?? limiteInicial(s.econ, s.pol, ano(s.mes));
+/** Folga do limite: quanto ainda cabe de despesa nova no ano, em % do PIB. Negativa quando a despesa já passou do limite. */
+export const folgaFiscal = (s: EstadoJogo) => limiteFiscal(s).limite - despesaPrevista(s.econ, s.pol);
+export { CRESC_MAX, CRESC_MIN, despesaPrevista };
 /** Medidas que distribuem benefícios: vedadas no ano da eleição (Lei 9.504/1997, art. 73, §10). */
 const VEDADAS_ANO_ELEITORAL = ['bolsa', 'casa'];
 const ANO_ELEITORAL = 36; // janeiro de 2030
@@ -127,7 +131,15 @@ export interface EstadoJogo {
   pgr: PGR;
   indicacoes: Indicacao[];
   tcu: { pareceres: Parecer[]; alertas: Record<number, number>; ignorados: Record<number, number> };
-  orc: { metas: Record<number, number>; duodecimo: boolean; gatilho: number | null };
+  /** reforma tributária do consumo (EC 132/2023); ausente em mandatos salvos antes desta regra */
+  reforma?: EstadoReforma;
+  orc: {
+    metas: Record<number, number>; duodecimo: boolean; gatilho: number | null;
+    /** limite de despesa do ano corrente (LC 200/2023) */
+    lim?: LimiteFiscal;
+    /** ano em que a despesa obrigatória passou do limite mesmo depois dos bloqueios */
+    pressao?: number | null;
+  };
   tetoFurado: number[];
   congelou: number[];
   emendaPix: number[];
@@ -149,7 +161,13 @@ export interface EstadoJogo {
   /** false para quem já está no segundo mandato seguido: em 2030 o campo lança um sucessor. */
   podeReeleger: boolean;
   /** Resultado da eleição de outubro de 2030. */
-  urna: { turno1: number; turno2: number | null; venceu: boolean; foiAo2: boolean; sucessor: boolean } | null;
+  urna: {
+    turno1: number; turno2: number | null; venceu: boolean; foiAo2: boolean; sucessor: boolean;
+    /** candidatos reais e mapa por UF (votos válidos do governo no turno decisivo); ausentes em mandatos antigos */
+    candidato?: string; oponente?: string; oponentePartido?: string; opo1?: number; uf?: Record<string, number>;
+  } | null;
+  /** pesquisas mensais de 2º turno a partir de julho de 2029: % dos votos válidos do candidato do governo */
+  pesquisas?: { mes: number; gov: number }[];
   /** Decisões ainda não enviadas ao banco. */
   log: Decisao[];
 }
@@ -235,6 +253,8 @@ export function novoJogo(cfg: ConfigPosse, seed = Math.floor(Math.random() * 1e9
   // até fevereiro de 2027 seguem os presidentes eleitos em 2025: Hugo Motta na Câmara e Davi Alcolumbre no Senado
   s.presCamara = { nome: 'Hugo Motta', p: 'Republicanos', uf: 'PB' };
   s.presSenado = { nome: 'Davi Alcolumbre', p: 'União-PP', uf: 'AP' };
+  s.orc.lim = limiteInicial(s.econ, s.pol);
+  s.reforma = { ...REFORMA_INICIAL };
   registra(s);
   const tit = s.avatar.fem ? 'Presidenta' : 'Presidente';
   s.feed.unshift({ mes: 0, k: 'm', txt: `${tit} ${s.nome} (${s.partido}) toma posse em 5 de janeiro${s.vice.nome ? `, ao lado de ${s.vice.nome} (${s.vice.partido})` : `, com vice do ${s.vice.partido}`}` });
@@ -247,7 +267,7 @@ function registra(s: EstadoJogo) {
   const e = s.econ;
   s.hist.aprov.push(s.op.aprov); s.hist.pib.push(e.crescimento); s.hist.ipca.push(e.ipca); s.hist.desemprego.push(e.desemprego);
   s.hist.dbgg.push(e.dbgg); s.hist.selic.push(e.selic); s.hist.cambio.push(e.cambio); s.hist.primario.push(e.primario); s.hist.risco.push(e.risco);
-  const extra: Record<HistExtra, number> = { renda: e.rendaMedia, informalidade: e.informalidade, reservas: e.reservas, balanca: e.balanca, confianca: e.confianca, juros: e.juros };
+  const extra: Record<HistExtra, number> = { receita: receitaTotal(e), renda: e.rendaMedia, informalidade: e.informalidade, reservas: e.reservas, balanca: e.balanca, confianca: e.confianca, juros: e.juros };
   for (const [k, v] of Object.entries(extra)) (s.hist[k as HistExtra] ??= []).push(v);
   GRUPOS.forEach((g) => s.agHist[g.id].push(s.op.ag[g.id]));
 }
@@ -261,18 +281,20 @@ export function aplicarEfeito(s: EstadoJogo, ef: Efeito, src?: string, sinal: 1 
   const e = s.econ;
   if (ef.aliquota) for (const [k, v] of Object.entries(ef.aliquota) as [ReceitaId, number][]) {
     const aumento = sinal > 0 ? v > 1 : v < 1;
-    // anterioridade e noventena: aumentos de IR valem em janeiro; de PIS/Cofins e IPI, em 90 dias
+    // anterioridade e noventena: aumentos de IR valem em janeiro; de CBS e IPI, em 90 dias
     if (sinal > 0 && aumento && src && (k === 'ir' || k === 'contrib' || k === 'ipi')) {
       const quando = k === 'ir' ? proximoJaneiro(s.mes) : s.mes + 3;
-      s.pend.push({ mes: quando, ef: { aliquota: { [k]: v } }, rotulo: `Começa a valer o aumento de ${k === 'ir' ? 'Imposto de Renda' : k === 'ipi' ? 'IPI' : 'PIS e Cofins'}`, src });
+      s.pend.push({ mes: quando, ef: { aliquota: { [k]: v } }, rotulo: `Começa a valer o aumento de ${k === 'ir' ? 'Imposto de Renda' : k === 'ipi' ? 'Imposto Seletivo e IPI' : 'CBS'}`, src });
     } else {
       s.pol.aliquota[k] = clamp(sinal > 0 ? s.pol.aliquota[k] * v : s.pol.aliquota[k] / v, 0.5, 1.6);
     }
   }
   if (ef.despesa) for (const [k, v] of Object.entries(ef.despesa) as [DespesaId, number][]) e.despesaEstrutural[k] = Math.max(0, e.despesaEstrutural[k] + v * sinal);
   if (ef.despesa && src && (M[src] || src.startsWith('lei:')) && sinal > 0) {
-    s.despesaNovaAno += Object.values(ef.despesa).reduce((a, b) => a + (b ?? 0), 0);
-    if (s.despesaNovaAno > tetoAno(s) + 1e-9 && s.furouTeto !== ano(s.mes)) {
+    const nova = Object.values(ef.despesa).reduce((a, b) => a + (b ?? 0), 0);
+    s.despesaNovaAno += nova;
+    // estoura quem cria despesa sem folga no limite do ano (LC 200/2023)
+    if (nova > 1e-9 && folgaFiscal(s) < -1e-9 && s.furouTeto !== ano(s.mes)) {
       s.furouTeto = ano(s.mes);
       if (!s.tetoFurado.includes(ano(s.mes))) s.tetoFurado.push(ano(s.mes));
       if (s.tetoFurado.length >= 2 && !s.crimes.some((c) => c.startsWith('Descumprimento'))) s.crimes.push('Descumprimento reiterado do limite de despesas (LC 200/2023 e Lei de Responsabilidade Fiscal)');
@@ -364,9 +386,8 @@ export function impedimento(s: EstadoJogo, id: string): string | null {
 export function custoTeto(s: EstadoJogo, id: string) {
   const d = M[id].ef.despesa;
   const custo = d ? Object.values(d).reduce((a, b) => a + (b ?? 0), 0) : 0;
-  const teto = tetoAno(s);
-  const folga = Math.max(0, teto - s.despesaNovaAno);
-  return { custo, folga, teto, estoura: custo > 0 && s.despesaNovaAno + custo > teto + 1e-9 };
+  const folga = folgaFiscal(s);
+  return { custo, folga, limite: limiteFiscal(s).limite, estoura: custo > 1e-9 && custo > folga + 1e-9 };
 }
 /** Chance de o presidente da Câmara engavetar um projeto do governo. */
 export function chanceGaveta(s: EstadoJogo, tipo: Instrumento) {
@@ -781,7 +802,12 @@ export function ajustarDotacao(s0: EstadoJogo, k: DespesaId, alvo: number): Esta
   const [lo, hi] = LIMITE_DOTACAO[k];
   alvo = clamp(Math.round(alvo * 100) / 100, lo, hi);
   const atual = s.pol.dotacao[k];
-  if (alvo === atual) return s;
+  // decreto não cria despesa acima do limite do arcabouço: amplia só até onde a folga deixa
+  if (alvo > atual) alvo = Math.min(alvo, Math.floor((atual + Math.max(0, folgaFiscal(s)) / s.econ.despesaEstrutural[k]) * 100) / 100);
+  if (alvo === atual || Math.abs(alvo - atual) < 0.005) {
+    if (alvo >= atual) s.feed.unshift({ mes: s.mes, k: 's', txt: 'Sem folga no limite de despesas do ano: a verba não pode ser ampliada por decreto.' });
+    return s;
+  }
   s.alavancasMes.push(k);
   s.pol.dotacao[k] = alvo;
   const sentido = alvo - atual;
@@ -814,6 +840,8 @@ export function sugerirReservas(s0: EstadoJogo, valor: number): EstadoJogo {
 /* ---------- eventos ---------- */
 /** Eventos do calendário institucional, que têm prioridade sobre as crises sorteadas. */
 function eventoFixo(s: EstadoJogo): Evento | null {
+  const rf = eventoReforma(s.mes, s.reforma ?? REFORMA_INICIAL);
+  if (rf) return rf;
   if (ELEICAO_MESA.includes(s.mes)) {
     const c = PARTIDOS.filter((p) => p.fis >= 0.85 && p.id !== s.partido).sort((a, b) => b.cad - a.cad)[0];
     return { id: 'mesa', t: `Eleição para a presidência da Câmara e do Senado`, x: `Em 1º de fevereiro, deputados e senadores elegem quem comanda cada Casa por dois anos (art. 57, §4º). O presidente da Câmara decide o que vai a voto e se aceita pedidos de impeachment; o do Senado preside o Congresso. O favorito é do ${c.nome} (${c.id}).`, o: [
@@ -912,6 +940,7 @@ export function resolverEvento(s0: EstadoJogo, i: number): EstadoJogo {
   if (o.quita) s.fatura[o.quita] = 0;
   if (o.mesa) eleicaoMesa(s, o.mesa);
   if (o.meta != null) { const y = Math.floor(s.mes / 12) + 1; s.orc.metas[y] = o.meta; }
+  if (o.reforma) s.reforma = { ...(s.reforma ?? REFORMA_INICIAL), ...o.reforma };
   if (o.tcu) {
     const alvo = s.vig.find((v) => juridico(v.id).tcu && s.evHist[`tcu:${v.id}`] === s.mes);
     const atrasa = o.tcu === 'ajusta' || comRng(s, (r) => r.next() < 0.5);
@@ -1108,7 +1137,20 @@ function processaControle(s: EstadoJogo, r: Rng, avisos: string[], fechado: numb
     const yAnt = y - 1;
     if (primarioMeta(e) < metaDoAno(s, yAnt) - 0.25) {
       s.orc.gatilho = 2027 + y;
-      avisos.push(`Meta de ${2026 + y} descumprida: o limite de despesa nova cai à metade em ${2027 + y} (LC 200/2023)`);
+      avisos.push(`Meta de ${2026 + y} descumprida: em ${2027 + y} o limite de despesa cresce só 50% da alta da receita, não 70% (LC 200/2023)`);
+    }
+    if (y >= 1 && y <= 3) {
+      // receita real em 12 meses até junho do ano anterior; no primeiro ano, compara com o início do mandato
+      const rec = s.hist.receita, iDepois = (y - 1) * 12 + 5, iAntes = Math.max(0, (y - 2) * 12 + 5);
+      // no primeiro ano a janela tem só 5 meses (o jogo começa em janeiro de 2027): usa a variação da receita no
+      // período, sem anualizar, com o crescimento do PIB em 12 meses
+      const pibJunho = s.hist.pib[iDepois] ?? e.crescimento;
+      const receitaReal = rec && rec[iDepois] != null && rec[iAntes] != null ? receitaRealEntre(rec[iDepois], rec[iAntes], pibJunho) : e.crescimento;
+      const fator = s.orc.gatilho === 2027 + y ? FATOR_GATILHO : FATOR_NORMAL;
+      const cresc = crescimentoPermitido(receitaReal, fator);
+      const anterior = limiteFiscal(s).limite;
+      s.orc.lim = { ano: 2027 + y, limite: novoLimite(anterior, cresc, e.crescimento), cresc, fator, receitaReal, anterior };
+      s.feed.unshift({ mes: fechado, k: 's', txt: `Limite de despesa de ${2027 + y}: inflação mais ${f(cresc)}% reais (${Math.round(fator * 100)}% da alta de ${f(receitaReal)}% da receita, entre 0,6% e 2,5%)` });
     }
     const sobrestando = s.vetos.some((v) => v.mes <= fechado - 1);
     if (sobrestando && r.next() < 0.6) {
@@ -1122,6 +1164,27 @@ function processaControle(s: EstadoJogo, r: Rng, avisos: string[], fechado: numb
   }
   if (fechado % 12 === 6) s.feed.unshift({ mes: fechado, k: 's', txt: `Congresso aprova a LDO de ${2028 + Math.floor(fechado / 12)} antes do recesso (art. 57, §2º)` });
   if (fechado % 12 === MES_PLOA) s.feed.unshift({ mes: fechado, k: 's', txt: `Governo envia ao Congresso o projeto de Orçamento de ${2028 + Math.floor(fechado / 12)}` });
+  // relatório bimestral de receitas e despesas: com a despesa acima do limite, o governo é obrigado a bloquear
+  // despesas discricionárias (LC 200/2023 e LRF, art. 9º)
+  if ([1, 3, 5, 7, 9, 11].includes(s.mes % 12)) {
+    let falta = -folgaFiscal(s);
+    if (falta > 1e-6) {
+      let cortado = 0;
+      for (const k of ['outras', 'investimento'] as const) {
+        const piso = LIMITE_DOTACAO[k][0];
+        const cabe = e.despesaEstrutural[k] * (s.pol.dotacao[k] - piso);
+        const corta = Math.min(cabe, falta);
+        if (corta > 1e-6) { s.pol.dotacao[k] -= corta / e.despesaEstrutural[k]; falta -= corta; cortado += corta; }
+      }
+      if (cortado > 1e-6) s.feed.unshift({ mes: fechado, k: 'm', txt: `Relatório bimestral: governo bloqueia R$ ${f(emReais(e, cortado), 0)} bi em custeio e investimentos para caber no limite de despesas` });
+      if (falta > 0.02 && s.orc.pressao !== ano(s.mes)) {
+        s.orc.pressao = ano(s.mes);
+        aplicarEfeito(s, { risco: 10, confianca: -2 });
+        s.feed.unshift({ mes: fechado, k: 'm', txt: `Despesa obrigatória já não cabe no limite de ${ano(s.mes)} nem com bloqueios; mercado cobra revisão de gastos` });
+        avisos.push(`A despesa obrigatória passou do limite de ${ano(s.mes)} em ${f(falta, 2)}% do PIB, mesmo com os bloqueios`);
+      }
+    }
+  }
   // relatórios bimestrais e alertas do TCU (LRF, arts. 9º e 59, §1º)
   if ([3, 5, 7, 9, 11].includes(s.mes % 12) && primarioMeta(e) < metaDoAno(s, y) - 0.25) {
     s.tcu.alertas[y] = (s.tcu.alertas[y] ?? 0) + 1;
@@ -1210,6 +1273,17 @@ export function avancarMes(s0: EstadoJogo): { s: EstadoJogo; fech: FechamentoMes
   recalcula(s);
   PARTIDOS.forEach((p) => (s.rel[p.id] = clamp(s.rel[p.id] + (relAlvo(s, p.id) - s.rel[p.id]) * 0.1, 0, 100)));
   s.cp = clamp(s.cp + 2 + Math.max(0, (s.op.aprov - 30) / 8), 0, 99);
+  // pesquisas de 2º turno a partir de julho de 2029; a oscilação vem do mês e da semente, sem mexer no sorteio do jogo
+  if (s.mes >= 30 && s.mes < ELEICAO_MES && !s.urna) {
+    const osc = ((((s.seedParlamento % 997) * 31 + s.mes * 17) % 100) / 100 - 0.5) * 3;
+    const gov = clamp(forcaEleitoral(s, 3) + osc, 15, 85);
+    (s.pesquisas ??= []).push({ mes: s.mes, gov });
+    if (s.mes >= 36) {
+      const c = candidatos2030(s);
+      const lider = gov >= 50 ? c.candidato.nome : c.oponente.nome;
+      s.feed.unshift({ mes: s.mes, k: 's', txt: `Pesquisa de 2º turno: ${c.candidato.nome} ${Math.round(gov)}% × ${Math.round(100 - gov)}% ${c.oponente.nome} (${c.oponente.partido}) nos votos válidos; ${Math.abs(gov - 50) < 2.5 ? 'empate técnico' : `${lider} na frente`}` });
+    }
+  }
   let muni: FechamentoMes['muni'] = null;
   if (s.mes === MUNICIPAL + 1) {
     const bom = s.op.aprov >= 42; muni = { bom, cap: Math.round(clamp(6 + (s.op.aprov - 40) * 0.5, 1, 20)) }; s.st.municipal = muni;
@@ -1276,27 +1350,42 @@ export const deveTerminar = (s: EstadoJogo) => s.mes > ULTIMO_MES;
  * Eleição de outubro de 2030: 1º turno no dia 6 e, se ninguém passar de 50% dos votos válidos, 2º turno no dia 27.
  * Presidente no segundo mandato seguido não concorre (art. 14, §5º): quem disputa é o candidato do seu campo.
  */
-function apurar(s: EstadoJogo) {
+/** Força eleitoral do governo no 2º turno, em % dos votos válidos, sem o ruído da urna. */
+export function forcaEleitoral(s: EstadoJogo, meses = 6) {
   const e = s.econ;
   const ok = s.comp.filter((id) => compromissoOk(s, id)).length;
   const nok = s.comp.length - ok;
-  const ult = s.hist.aprov.slice(-6);
+  const ult = s.hist.aprov.slice(-meses);
   const aprovMedia = ult.reduce((a, b) => a + b, 0) / ult.length;
+  return 50 + (aprovMedia - 40) * 0.9 + (e.crescimento - 2) * 1.5 - (e.ipca - 4) + ok * 2 - nok * 1.5 - (!s.podeReeleger ? 2.5 : 0);
+}
+/** Candidatos de 2030 com o partido do governo e a ideologia do mandato. */
+export const candidatos2030 = (s: EstadoJogo) => candidatos({ nome: s.nome, partido: s.partido, ideo: s.ideo, podeReeleger: s.podeReeleger, vice: s.vice });
+/** Mapa por UF para um resultado nacional do governo. */
+export const mapaEleitoral = (s: EstadoJogo, nacional: number) => votoPorUF(nacional, ladoDoGoverno(s.ideo), desvioRegional(s.op.ag, s.op.aprov));
+
+function apurar(s: EstadoJogo) {
   const sucessor = !s.podeReeleger;
-  return comRng(s, (r) => {
-    const forca = 50 + (aprovMedia - 40) * 0.9 + (e.crescimento - 2) * 1.5 - (e.ipca - 4) + ok * 2 - nok * 1.5 - (sucessor ? 2.5 : 0) + (r.next() - 0.5) * 5;
+  const c = candidatos2030(s);
+  const base = forcaEleitoral(s);
+  const u = comRng(s, (r) => {
+    const forca = base + (r.next() - 0.5) * 5;
     const turno2 = clamp(forca, 18, 78);
     const turno1 = clamp(turno2 * 0.92 - 1.5 + (r.next() - 0.5) * 4, 8, 70);
     if (turno1 > 50) return { turno1, turno2: null, venceu: true, foiAo2: false, sucessor };
     if (turno1 < 22) return { turno1, turno2: null, venceu: false, foiAo2: false, sucessor };
     return { turno1, turno2, venceu: turno2 > 50, foiAo2: true, sucessor };
   });
+  // no 1º turno, o adversário principal fica com cerca de 4/5 dos votos que não vão para o governo; o resto se divide
+  // entre os demais candidatos
+  const opo1 = clamp((100 - u.turno1) * 0.78, 0, 100 - u.turno1);
+  return { ...u, candidato: c.candidato.nome, oponente: c.oponente.nome, oponentePartido: c.oponente.partido, opo1, uf: mapaEleitoral(s, u.turno2 ?? u.turno1) };
 }
 /** Fecha outubro de 2030: apura a eleição e abre a transição de novembro e dezembro. */
 function processaEleicao(s: EstadoJogo, avisos: string[]) {
   const u = apurar(s);
   s.urna = u;
-  const quem = u.sucessor ? 'O candidato do governo' : `${s.avatar.fem ? 'A presidenta' : 'O presidente'} ${s.nome}`;
+  const quem = u.sucessor ? (u.candidato && u.candidato !== 'o candidato do governo' ? `${u.candidato}, candidato do governo,` : 'O candidato do governo') : `${s.avatar.fem ? 'A presidenta' : 'O presidente'} ${s.nome}`;
   const txt = u.venceu
     ? `${quem} vence ${u.foiAo2 ? `o 2º turno com ${f(u.turno2!)}%` : `no 1º turno, com ${f(u.turno1)}%`} dos votos válidos`
     : u.foiAo2 ? `${quem} perde o 2º turno: ${f(u.turno2!)}% dos votos válidos` : `${quem} fica fora do 2º turno, com ${f(u.turno1)}%`;
@@ -1385,7 +1474,7 @@ export function dicas(s: EstadoJogo): [('alerta' | 'bom' | ''), string][] {
     D.push(['', `${pior.nome} em ${Math.round(s.op.ag[pior.id])}%.${sug.length ? ` Medidas que agradam esse grupo: ${sug.join('; ')}.` : ''}`]);
   }
   if (s.mes < 12) D.push(['bom', 'Primeiro ano: o Congresso ainda dá apoio extra a reformas (PEC e lei complementar). Depois de dezembro, fica mais difícil.']);
-  if (s.despesaNovaAno > tetoAno(s) * 0.7) D.push(['alerta', `Você já criou ${f(s.despesaNovaAno, 2)}% do PIB em despesa nova este ano, de ${f(tetoAno(s), 2)}% que o arcabouço comporta${s.orc.gatilho === ano(s.mes) ? ' (limite reduzido pelo gatilho da meta descumprida)' : ''}.`]);
+  { const fg = folgaFiscal(s); if (fg < 0.1) D.push(['alerta', fg < 0 ? `A despesa prevista já passou do limite de ${ano(s.mes)} em ${f(-fg, 2)}% do PIB: qualquer gasto novo estoura o arcabouço, e o próximo relatório bimestral vai bloquear custeio e obras.` : `Sobra só ${f(fg, 2)}% do PIB no limite de despesas de ${ano(s.mes)}. Gasto novo precisa vir com corte ou com mais receita no ano que vem.`]); }
   const ress = PARTIDOS.filter((p) => (s.magoa[p.id] ?? 0) > 10).map((p) => p.id);
   if (ress.length) D.push(['alerta', `Ressentidos com o governo: ${ress.join(', ')}. Mágoa reduz o apoio por meses.`]);
   if (s.rel[s.presCamara.p] < 45) D.push(['alerta', `O presidente da Câmara (${s.presCamara.p}) está distante: projetos podem ir para a gaveta. Emendas ao ${s.presCamara.p} ajudam.`]);
