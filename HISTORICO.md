@@ -1,0 +1,42 @@
+# Histórico do projeto
+
+O que já foi feito, em ordem, e as decisões que não devem ser desfeitas sem conversar com o dono do projeto.
+Acrescente uma entrada no topo a cada entrega.
+
+## 2026-11-02 · STF real, 8 de janeiro e anistia; propostas próprias (`77724d1`)
+- STF com os 11 ministros reais e aposentadorias por idade (Fux abr/2028, Cármen Lúcia abr/2029, Gilmar Mendes dez/2030).
+- Situação real do fim de 2026 como ponto de partida (Jair Bolsonaro preso, Eduardo Bolsonaro nos EUA, condenados do 8/1).
+  A situação é **derivada das medidas em vigor** (`situacaoJustica`): se o STF derruba uma anistia, ela volta sozinha.
+- Área Justiça no catálogo (anistia ampla, anistia parcial, dosimetria, indulto, PECs do STF, defesa da democracia).
+- Propostas próprias: o jogador monta qualquer medida; o motor calcula efeitos e risco pelas regras do instrumento.
+- Decisão: não chamar Eduardo Bolsonaro de "foragido" sem confirmação de mandado.
+
+## 2026-11-02 · Regras reais: arcabouço, reforma tributária, eleição por estado (`6fb3aa7`)
+- Arcabouço (LC 200/2023): limite anual = anterior + inflação + 70% (ou 50%) da alta real da receita, entre 0,6% e 2,5%.
+  Substituiu o teto fixo de 0,3% do PIB. Bloqueio bimestral automático; decreto não amplia verba além da folga.
+- Reforma do consumo: CBS e Seletivo em 2027, ICMS/ISS → IBS a partir de 2029, trava de 26,5% em 2030.
+- Eleição 2030 por UF a partir do 2º turno de 2022; adversário real; pesquisas mensais desde julho de 2029.
+
+## 2026-11-02 · Vídeos de fundo (`178d994`)
+- Quatro vídeos do OpenArt (posse, gabinete, Congresso, eleição), em loop de ida e volta, sem som.
+- Corrigida a ordem das camadas das cenas (imagem, vídeo, véu, texto).
+
+## 2026-11-02 · Políticos reais em caricatura 3D (`25576f2`)
+- 20 políticos reais (`reais.ts`) com caricatura 3D; Hugo Motta e Davi Alcolumbre nas Mesas até fev/2027;
+  ministros reais por partido da pasta; vozes da Imprensa viraram políticos reais com falas marcadas como simulação.
+- Auditoria de textos (sem reticências cortando rótulos, véu sobre fotos). Seis séries econômicas novas.
+
+## 2026-11-02 · Redesenho Brasília modernista (`b6ae5e0`)
+- Doca flutuante com a cúpula que encerra o mês; cenas por aba; virada de mês animada; números que contam;
+  painel de indicadores com `GraficoPro`; orçamento em barras; 23 ilustrações do OpenArt.
+
+## 2026-11-02 · Jogo no celular (`74bcd6e`)
+- Corrigida a barra de abas que cobria o cabeçalho (o `backdrop-filter` do cabeçalho prendia o `position: fixed`).
+
+## 2026-11-01 · Versão inicial (`9c50d0f`)
+- Motor econômico, Congresso, processo legislativo, STF/TCU/PGR, opinião pública, login com Supabase.
+
+## Pendências conhecidas
+- Conferir em `docs/FATOS-REAIS.md` os itens marcados "conferir".
+- Ideias de próximos passos: gráficos nas abas Congresso, País e Imprensa; eventos em cadeia; emendas impositivas
+  com valor real; inflação por grupos (alimentos, administrados, serviços); trilha sonora.

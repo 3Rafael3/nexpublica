@@ -1,0 +1,28 @@
+# Como gerar imagens e vídeos no mesmo estilo
+
+Todas as ilustrações saíram do OpenArt. Para manter o jogo coerente, use os mesmos modelos, formatos e textos-base.
+
+## Cenários e crises (`public/arte/*.webp`)
+- Modelo: **Seedream 4.5** (`byte-plus-seedream-4-5`), `text2image`, 2K, proporção **16:9** (cerca de 15 créditos).
+- Final de prompt, sempre igual:
+  > `deep midnight teal and emerald tones with warm gold accents, volumetric light, subtle film grain. No people, no text, no logos, no flags. Wide composition with dark negative space on the left third.`
+- O lado esquerdo escuro é onde entra o título da cena.
+
+## Caricaturas (`public/rostos/<id>.webp`)
+- Mesmo modelo, proporção **1:1**.
+- Modelo de prompt:
+  > `3D Pixar-style cartoon caricature portrait of <Nome>, <cargo>: <idade, cabelo, rosto, óculos, barba, tom de pele>, <roupa>, head and shoulders, friendly exaggerated big head, soft studio lighting, smooth stylized 3D render like an animated film character, plain deep teal background with soft gold rim light. Respectful, good-humored political caricature. No text, no logos, no flags.`
+- O modelo não reconhece rostos pelo nome: descreva os traços. **Confira o tom de pele** com fotos reais.
+- Cadastre a pessoa em `src/engine/reais.ts` com o mesmo `id` do arquivo: a caricatura aparece sozinha onde o nome for usado.
+
+## Vídeos (`public/arte/video/*.mp4`)
+- Modelo: **PixVerse V6** (`pixverseV6`), `image2video`, 540p, 5 s, sem áudio (cerca de 50 créditos), partindo da
+  ilustração da própria cena como primeiro quadro.
+- Movimento lento, câmera estável, sem pessoas nem texto.
+
+## Conversão (não suba os originais pesados)
+```bash
+python3 scripts/converte-imagens.py <pasta-com-jpgs> public/arte            # WebP 1600px, qualidade 70
+python3 scripts/converte-imagens.py <pasta-com-jpgs> public/rostos --rosto  # recorte do rosto, 384px
+sh scripts/otimiza-video.sh original.mp4 public/arte/video/nome.mp4         # ida e volta, 960px, H.264, sem áudio
+```

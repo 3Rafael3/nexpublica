@@ -3,13 +3,17 @@
   "version": "0.2.0",
   "private": true,
   "description": "República — simulador da Presidência do Brasil",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "verificar": "npm run typecheck && npm test && npm run build",
+    "auditar": "node scripts/auditoria-textos.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",

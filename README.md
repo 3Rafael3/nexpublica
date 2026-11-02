@@ -1,5 +1,7 @@
 # República — Simulador da Presidência do Brasil
 
+> **Vai mexer no código (pessoa ou IA)?** Comece pelo [AGENTS.md](./AGENTS.md): regras, comandos, arquitetura e fluxo de trabalho.
+
 Next.js 14 + Supabase (login, banco de dados e segurança) + motor de simulação em TypeScript com testes.
 
 ## O que já funciona
