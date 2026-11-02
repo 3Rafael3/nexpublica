@@ -2,7 +2,7 @@
 import { useId, useMemo } from 'react';
 import { Rng } from '@/engine/rng';
 import { hashTexto } from '@/engine/pessoas';
-import { fotoReal, realPorNome } from '@/engine/reais';
+import { fotoReal, realPorNome, TEM_CARICATURA_3D } from '@/engine/reais';
 
 /**
  * Caricatura gerada por código: cabeça grande, corpo pequeno, volume por luz e sombra.
@@ -52,7 +52,7 @@ type PropsRosto = { semente: string; fem?: boolean; cor?: string; humor?: number
  */
 export function Caricatura(props: PropsRosto) {
   const real = realPorNome(props.semente.split(':')[1]);
-  if (!real) return <CaricaturaDesenho {...props} />;
+  if (!real || !TEM_CARICATURA_3D.has(real.id)) return <CaricaturaDesenho {...props} />;
   const { tamanho = 56, humor = 0, cor = '#F2C14E', titulo } = props;
   const anel = humor > 0.25 ? 'var(--verde)' : humor < -0.25 ? 'var(--red)' : 'var(--ouro)';
   return (

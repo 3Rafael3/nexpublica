@@ -3,27 +3,27 @@ import type { DespesaId, Politica, ReceitaId } from './economia';
 /* ===================== PARTIDOS ===================== */
 /**
  * Bancadas eleitas em 2026 para a legislatura que começa em 1º de fevereiro de 2027.
- * Câmara: apuração divulgada pela Câmara dos Deputados e pela CNN Brasil (99,99% das urnas). Senado: projeção da Agência Senado.
+ * Câmara: apuração divulgada pela Câmara dos Deputados e pela CNN Brasil (99,99% das urnas). Senado: 54 eleitos em 2026 no TSE + 27 mandatos até 2031, API do Senado em 02/11/2026.
  * Federações funcionam como um só partido no Congresso por quatro anos. Posição ideológica (−2 esquerda a +2 direita) e
  * apetite por cargos (`fis`, 0 a 1) são parâmetros do jogo, não medições oficiais.
  */
 export interface Partido { id: string; nome: string; ideo: number; fis: number; cad: number; sen: number; cor: string }
 export const PARTIDOS: Partido[] = [
   { id: 'PSOL-Rede', nome: 'Federação PSOL-Rede', ideo: -2, fis: 0.1, cad: 15, sen: 1, cor: '#F2C14E' },
-  { id: 'PT', nome: 'Federação Brasil da Esperança (PT, PCdoB, PV)', ideo: -1.6, fis: 0.25, cad: 88, sen: 10, cor: '#E5574B' },
+  { id: 'PT', nome: 'Federação Brasil da Esperança (PT, PCdoB, PV)', ideo: -1.6, fis: 0.25, cad: 88, sen: 9, cor: '#E5574B' },
   { id: 'PSB', nome: 'Partido Socialista Brasileiro', ideo: -0.9, fis: 0.5, cad: 15, sen: 4, cor: '#F08A6B' },
   { id: 'PDT', nome: 'Partido Democrático Trabalhista', ideo: -0.9, fis: 0.5, cad: 6, sen: 1, cor: '#D9634C' },
   { id: 'MDB', nome: 'Movimento Democrático Brasileiro', ideo: 0.2, fis: 0.9, cad: 36, sen: 8, cor: '#3FB9AE' },
-  { id: 'PSD', nome: 'Partido Social Democrático', ideo: 0.3, fis: 0.95, cad: 43, sen: 4, cor: '#E9A646' },
+  { id: 'PSD', nome: 'Partido Social Democrático', ideo: 0.3, fis: 0.95, cad: 43, sen: 5, cor: '#E9A646' },
   { id: 'PSDB', nome: 'Federação PSDB-Cidadania', ideo: 0.4, fis: 0.6, cad: 11, sen: 2, cor: '#5BA3D9' },
   { id: 'Avante', nome: 'Avante', ideo: 0.4, fis: 0.9, cad: 5, sen: 0, cor: '#A48EDB' },
   { id: 'PRD', nome: 'Federação PRD-Solidariedade', ideo: 0.5, fis: 0.95, cad: 7, sen: 0, cor: '#8FA4B8' },
   { id: 'Sem partido', nome: 'Sem partido', ideo: 0.6, fis: 0.8, cad: 0, sen: 1, cor: '#9AA0A6' },
   { id: 'Podemos', nome: 'Podemos', ideo: 0.7, fis: 0.85, cad: 27, sen: 2, cor: '#6CC65A' },
   { id: 'União-PP', nome: 'Federação União Progressista (União Brasil e PP)', ideo: 1.0, fis: 0.9, cad: 87, sen: 11, cor: '#3C9BE0' },
-  { id: 'Republicanos', nome: 'Republicanos', ideo: 1.1, fis: 0.8, cad: 41, sen: 5, cor: '#2F8F6B' },
+  { id: 'Republicanos', nome: 'Republicanos', ideo: 1.1, fis: 0.8, cad: 41, sen: 6, cor: '#2F8F6B' },
   { id: 'Missão', nome: 'Partido Missão', ideo: 1.4, fis: 0.2, cad: 1, sen: 0, cor: '#C9A227' },
-  { id: 'PL', nome: 'Partido Liberal', ideo: 1.7, fis: 0.4, cad: 121, sen: 29, cor: '#3C5BC4' },
+  { id: 'PL', nome: 'Partido Liberal', ideo: 1.7, fis: 0.4, cad: 121, sen: 28, cor: '#3C5BC4' },
   { id: 'Novo', nome: 'Partido Novo', ideo: 1.8, fis: 0.1, cad: 10, sen: 3, cor: '#F29B45' },
 ];
 export const P = Object.fromEntries(PARTIDOS.map((p) => [p.id, p])) as Record<string, Partido>;

@@ -202,8 +202,12 @@ function QuemEQuem({ s }: { s: EstadoJogo }) {
 }
 
 export function Congresso({ s, onEmenda, onMin }: { s: EstadoJogo; onEmenda: (p: string) => void; onMin: (pasta: string, p: string) => void }) {
-  const { dep } = parlamento(s);
+  const { dep, sen } = parlamento(s);
   const [sel, setSel] = useState<number | null>(null);
+  const [selSen, setSelSen] = useState<number | null>(null);
+  const coresSen = useCallback((i: number) => P[sen[i].p].cor, [sen]);
+  const senador = selSen == null ? null : sen[selSen];
+  const qSen = senador ? probSim(senador, s.ideo, 'PL', { rel: s.rel, aprov: s.op.aprov, mes: s.mes }) : 0;
   const cores = useCallback((i: number) => P[dep[i].p].cor, [dep]);
   const pl = previsao(s, s.ideo, 'PL'), plp = previsao(s, s.ideo, 'PLP'), pec = previsao(s, s.ideo, 'PEC');
   const toque = (i: number) => setSel(i);
@@ -232,6 +236,20 @@ export function Congresso({ s, onEmenda, onMin }: { s: EstadoJogo; onEmenda: (p:
         </div>
         <p className="dim" style={{ fontSize: 12.5, marginTop: 8 }}>Chance de aprovar uma medida alinhada ao seu campo, na Câmara · no Senado.</p>
         <details className="help"><summary>Como funciona</summary><p>Cada parlamentar decide pela relação do partido com você, pela distância entre a medida e a ideologia dele e pela sua aprovação. Partidos fisiológicos respondem a ministérios e emendas; os ideológicos, ao conteúdo. Lei ordinária passa com maioria dos presentes; lei complementar exige 257 deputados e 41 senadores; PEC exige 308 e 49, em dois turnos.</p></details>
+      </section>
+      <section className="card">
+        <div className="head"><h2>Senado Federal</h2><span className="muted num" style={{ fontSize: 13 }}>Governo: ~{Math.round(pl.senado.mean)} votos sim previstos</span></div>
+        <p className="muted" style={{ fontSize: 13 }}>81 senadores · três por UF. Nomes e partidos da base de 2026; apoio e votos são simulados na sua partida.</p>
+        <Hemiciclo n={81} cores={coresSen} rotulo={String(Math.round(pl.senado.mean))} sub="votos com o governo" onToque={setSelSen} versao={s.mes} />
+        <label className="lbl" htmlFor="senador-selecionado">Conheça um senador</label>
+        <select id="senador-selecionado" className="seletor-parlamentar" value={selSen ?? ''} onChange={(e) => setSelSen(e.target.value === '' ? null : Number(e.target.value))}>
+          <option value="">Selecione pelo nome ou toque no plenário</option>{sen.map((d,i) => <option key={d.codigo ?? i} value={i}>{d.nome} · {d.p}-{d.uf}</option>)}
+        </select>
+        {senador && <div className="row" style={{ gap: 12, alignItems: 'center' }}><Caricatura semente={`sen:${senador.nome}`} fem={senador.fem} cor={P[senador.p].cor} humor={(qSen-.5)*2} tamanho={56}/><div><b>{senador.nome}</b><p className="muted" style={{ fontSize: 13 }}>{senador.p}-{senador.uf} · {Math.round(qSen*100)}% de chance de apoiar uma proposta alinhada ao governo, nesta simulação.</p></div></div>}
+        <div className="legend">{PARTIDOS.filter((p) => p.sen > 0).map((p) => <span key={p.id}><i style={{ background: p.cor }}/>{p.id} {p.sen}</span>)}</div>
+        <div className="deltas" style={{ marginTop: 14 }}><div><span>Lei complementar</span><b className="num">41 votos sim</b></div><div><span>PEC · cada turno</span><b className="num">49 votos sim</b></div></div>
+        <p className="dim" style={{ fontSize: 12.5 }}>Presidência na partida: {s.presSenado.nome} ({s.presSenado.p}-{s.presSenado.uf}). As contagens do Senado aparecem em sequência às da Câmara na tramitação.</p>
+        <details className="help"><summary>De onde vêm os nomes e as bancadas</summary><p>Deputados e 54 senadores eleitos: <a href="https://dadosabertos.tse.jus.br/dataset/candidatos-2026" target="_blank" rel="noreferrer">TSE, eleições de 2026</a>. Os outros 27 senadores são os ocupantes de mandatos até 2031 na consulta ao Senado em 2 de novembro de 2026. Substituições posteriores são parte da simulação. Votos, apoio e nomeações não representam posicionamentos reais.</p></details>
       </section>
       <section className="card">
         <div className="row" style={{ gap: 14, flexWrap: 'nowrap', alignItems: 'center' }}>

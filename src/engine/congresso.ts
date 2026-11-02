@@ -3,9 +3,10 @@
  * Quóruns conforme a Constituição (arts. 47, 60, 62, 69 e 86).
  */
 import { Rng, clamp } from './rng';
-import { NOMES, P, PARTIDOS, SOBRENOMES, UFS, type Instrumento } from './dados';
+import { P, PARTIDOS, type Instrumento } from './dados';
+import { DEPUTADOS_2026, SENADORES_2027, type MandatoReal } from './parlamentares2026';
 
-export interface Parlamentar { nome: string; p: string; uf: string; noise: number }
+export interface Parlamentar { nome: string; p: string; uf: string; noise: number; codigo?: string; fem?: boolean }
 export type Voto = 's' | 'n' | 'a' | 'x'; // sim, não, abstenção, ausente
 
 export interface ContextoVoto {
@@ -15,38 +16,17 @@ export interface ContextoVoto {
   mes?: number;
 }
 
-export function geraDeputados(seed: number): Parlamentar[] {
+/** Identidade, partido e UF vêm da fonte oficial; apenas o comportamento de voto é simulado. */
+function comportamento(seed: number, base: MandatoReal[], amplitude: number): Parlamentar[] {
   const r = new Rng(seed);
-  const ufs: string[] = [];
-  Object.entries(UFS).forEach(([u, n]) => { for (let i = 0; i < n; i++) ufs.push(u); });
-  for (let i = ufs.length - 1; i > 0; i--) { const j = Math.floor(r.next() * (i + 1)); [ufs[i], ufs[j]] = [ufs[j], ufs[i]]; }
-  let u = 0;
-  const out: Parlamentar[] = [];
-  [...PARTIDOS].sort((a, b) => a.ideo - b.ideo).forEach((p) => {
-    for (let i = 0; i < p.cad; i++) {
-      let s = 0; for (let k = 0; k < 4; k++) s += r.next();
-      out.push({ nome: `${r.pick(NOMES)} ${r.pick(SOBRENOMES)}`, p: p.id, uf: ufs[u++], noise: (s - 2) * 1.1 });
-    }
+  return [...base].sort((a,b) => P[a.p].ideo - P[b.p].ideo || a.uf.localeCompare(b.uf) || a.nome.localeCompare(b.nome)).map((p) => {
+    let total = 0; for (let i = 0; i < 4; i++) total += r.next();
+    return { codigo: p.codigo, nome: p.nome, p: p.p, uf: p.uf, fem: p.fem, noise: (total - 2) * amplitude };
   });
-  return out;
 }
-
-/** 81 senadores: três por unidade da federação. */
-export function geraSenadores(seed: number): Parlamentar[] {
-  const r = new Rng(seed ^ 0x5eaa);
-  const ufs: string[] = [];
-  Object.keys(UFS).forEach((u) => { for (let i = 0; i < 3; i++) ufs.push(u); });
-  for (let i = ufs.length - 1; i > 0; i--) { const j = Math.floor(r.next() * (i + 1)); [ufs[i], ufs[j]] = [ufs[j], ufs[i]]; }
-  let u = 0;
-  const out: Parlamentar[] = [];
-  [...PARTIDOS].sort((a, b) => a.ideo - b.ideo).forEach((p) => {
-    for (let i = 0; i < p.sen; i++) {
-      let s = 0; for (let k = 0; k < 4; k++) s += r.next();
-      out.push({ nome: `${r.pick(NOMES)} ${r.pick(SOBRENOMES)}`, p: p.id, uf: ufs[u++], noise: (s - 2) * 0.8 });
-    }
-  });
-  return out;
-}
+export const geraDeputados = (seed: number): Parlamentar[] => comportamento(seed, DEPUTADOS_2026, 1.1);
+/** 54 eleitos em 2026 e 27 ocupantes dos mandatos que terminam em 2031, no corte de 02/11/2026. */
+export const geraSenadores = (seed: number): Parlamentar[] => comportamento(seed ^ 0x5eaa, SENADORES_2027, 0.8);
 
 /**
  * Tipos de deliberação. Além das espécies legislativas, o Congresso vota:

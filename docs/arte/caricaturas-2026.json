@@ -1,0 +1,178 @@
+{
+  "projeto": "República",
+  "data": "2026-11-02",
+  "projectId": "LwIltvmPAk5kVeW49kss",
+  "modelo": "byte-plus-seedream-4-5",
+  "modo": "text2image",
+  "configuracao": {
+    "resolution": "2K",
+    "aspectRatio": "1:1",
+    "imageCount": 1,
+    "autoEnhancePrompt": false
+  },
+  "creditosEstimadosPorImagem": 15,
+  "creditosEstimadosTotais": 300,
+  "nota": "Seleção editorial de figuras conhecidas, sem ranking objetivo de fama. Substituir somente após a revisão das gerações.",
+  "personagens": [
+    {
+      "id": "lula",
+      "nome": "Lula",
+      "prompt": "Respectful, good humored 3D Pixar-style animated feature film caricature portrait for the Brazilian political simulation game República. One recognizable public figure only. Head and shoulders, centered, facing camera, gently exaggerated head, expressive eyes, smooth sculpted 3D materials, polished high quality animation render, soft studio key light and warm gold rim light. Plain deep midnight teal background with generous clear space around the head for a circular crop. Consistent camera distance and lighting across the character series. No text, no logos, no watermark, no flags, no campaign symbols, no props, no extra people. Do not lighten or darken the described skin tone. Neutral character illustration, no endorsement. Subject: Lula, elderly Brazilian man, light to medium skin, short white hair, full neatly trimmed white beard, rounded face, broad nose, friendly warm smile, navy suit and burgundy tie.",
+      "arquivoAtual": "public/rostos/lula.webp",
+      "estado": "preparado",
+      "historyId": null
+    },
+    {
+      "id": "alckmin",
+      "nome": "Geraldo Alckmin",
+      "prompt": "Respectful, good humored 3D Pixar-style animated feature film caricature portrait for the Brazilian political simulation game República. One recognizable public figure only. Head and shoulders, centered, facing camera, gently exaggerated head, expressive eyes, smooth sculpted 3D materials, polished high quality animation render, soft studio key light and warm gold rim light. Plain deep midnight teal background with generous clear space around the head for a circular crop. Consistent camera distance and lighting across the character series. No text, no logos, no watermark, no flags, no campaign symbols, no props, no extra people. Do not lighten or darken the described skin tone. Neutral character illustration, no endorsement. Subject: Geraldo Alckmin, older Brazilian man, fair skin, balding with short gray hair at the sides, thin rimless rectangular eyeglasses, long oval face, clean shaven, gentle small smile, navy suit and blue tie.",
+      "arquivoAtual": "public/rostos/alckmin.webp",
+      "estado": "preparado",
+      "historyId": null
+    },
+    {
+      "id": "jair-bolsonaro",
+      "nome": "Jair Bolsonaro",
+      "prompt": "Respectful, good humored 3D Pixar-style animated feature film caricature portrait for the Brazilian political simulation game República. One recognizable public figure only. Head and shoulders, centered, facing camera, gently exaggerated head, expressive eyes, smooth sculpted 3D materials, polished high quality animation render, soft studio key light and warm gold rim light. Plain deep midnight teal background with generous clear space around the head for a circular crop. Consistent camera distance and lighting across the character series. No text, no logos, no watermark, no flags, no campaign symbols, no props, no extra people. Do not lighten or darken the described skin tone. Neutral character illustration, no endorsement. Subject: Jair Bolsonaro, older Brazilian man, fair skin, short dark hair mixed with gray combed to the side, angular long face, prominent straight nose, clean shaven, restrained friendly smile, navy suit and blue tie.",
+      "arquivoAtual": "public/rostos/jair-bolsonaro.webp",
+      "estado": "preparado",
+      "historyId": null
+    },
+    {
+      "id": "flavio-bolsonaro",
+      "nome": "Flávio Bolsonaro",
+      "prompt": "Respectful, good humored 3D Pixar-style animated feature film caricature portrait for the Brazilian political simulation game República. One recognizable public figure only. Head and shoulders, centered, facing camera, gently exaggerated head, expressive eyes, smooth sculpted 3D materials, polished high quality animation render, soft studio key light and warm gold rim light. Plain deep midnight teal background with generous clear space around the head for a circular crop. Consistent camera distance and lighting across the character series. No text, no logos, no watermark, no flags, no campaign symbols, no props, no extra people. Do not lighten or darken the described skin tone. Neutral character illustration, no endorsement. Subject: Flávio Bolsonaro, middle aged Brazilian man, fair to medium skin, short dark hair with slightly gray temples, broad rounded face, thick eyebrows, clean shaven, neutral friendly smile, navy suit and blue tie.",
+      "arquivoAtual": "public/rostos/flavio-bolsonaro.webp",
+      "estado": "preparado",
+      "historyId": null
+    },
+    {
+      "id": "michelle-bolsonaro",
+      "nome": "Michelle Bolsonaro",
+      "prompt": "Respectful, good humored 3D Pixar-style animated feature film caricature portrait for the Brazilian political simulation game República. One recognizable public figure only. Head and shoulders, centered, facing camera, gently exaggerated head, expressive eyes, smooth sculpted 3D materials, polished high quality animation render, soft studio key light and warm gold rim light. Plain deep midnight teal background with generous clear space around the head for a circular crop. Consistent camera distance and lighting across the character series. No text, no logos, no watermark, no flags, no campaign symbols, no props, no extra people. Do not lighten or darken the described skin tone. Neutral character illustration, no endorsement. Subject: Michelle Bolsonaro, adult Brazilian woman, light to medium skin, dark brown eyes, short dark brown bob haircut neatly tucked behind the ears, oval face, subtle makeup, friendly smile, elegant warm gold blazer.",
+      "arquivoAtual": "public/rostos/michelle-bolsonaro.webp",
+      "estado": "preparado",
+      "historyId": null
+    },
+    {
+      "id": "tarcisio",
+      "nome": "Tarcísio de Freitas",
+      "prompt": "Respectful, good humored 3D Pixar-style animated feature film caricature portrait for the Brazilian political simulation game República. One recognizable public figure only. Head and shoulders, centered, facing camera, gently exaggerated head, expressive eyes, smooth sculpted 3D materials, polished high quality animation render, soft studio key light and warm gold rim light. Plain deep midnight teal background with generous clear space around the head for a circular crop. Consistent camera distance and lighting across the character series. No text, no logos, no watermark, no flags, no campaign symbols, no props, no extra people. Do not lighten or darken the described skin tone. Neutral character illustration, no endorsement. Subject: Tarcísio de Freitas, middle aged Brazilian man, light to medium skin, short dark brown hair with gray temples, high forehead, broad squared face, clean shaven, friendly reserved smile, navy suit and muted blue tie.",
+      "arquivoAtual": "public/rostos/tarcisio.webp",
+      "estado": "preparado",
+      "historyId": null
+    },
+    {
+      "id": "haddad",
+      "nome": "Fernando Haddad",
+      "prompt": "Respectful, good humored 3D Pixar-style animated feature film caricature portrait for the Brazilian political simulation game República. One recognizable public figure only. Head and shoulders, centered, facing camera, gently exaggerated head, expressive eyes, smooth sculpted 3D materials, polished high quality animation render, soft studio key light and warm gold rim light. Plain deep midnight teal background with generous clear space around the head for a circular crop. Consistent camera distance and lighting across the character series. No text, no logos, no watermark, no flags, no campaign symbols, no props, no extra people. Do not lighten or darken the described skin tone. Neutral character illustration, no endorsement. Subject: Fernando Haddad, middle aged Brazilian man, light olive skin, thick wavy dark hair with gray temples, dark expressive eyebrows, angular face, very short salt and pepper stubble, friendly smile, dark navy suit and burgundy tie.",
+      "arquivoAtual": "public/rostos/haddad.webp",
+      "estado": "preparado",
+      "historyId": null
+    },
+    {
+      "id": "tebet",
+      "nome": "Simone Tebet",
+      "prompt": "Respectful, good humored 3D Pixar-style animated feature film caricature portrait for the Brazilian political simulation game República. One recognizable public figure only. Head and shoulders, centered, facing camera, gently exaggerated head, expressive eyes, smooth sculpted 3D materials, polished high quality animation render, soft studio key light and warm gold rim light. Plain deep midnight teal background with generous clear space around the head for a circular crop. Consistent camera distance and lighting across the character series. No text, no logos, no watermark, no flags, no campaign symbols, no props, no extra people. Do not lighten or darken the described skin tone. Neutral character illustration, no endorsement. Subject: Simone Tebet, middle aged Brazilian woman, fair skin, shoulder length brown hair parted to the side, expressive brown eyes, oval face, friendly broad smile, elegant deep teal blazer.",
+      "arquivoAtual": "public/rostos/tebet.webp",
+      "estado": "preparado",
+      "historyId": null
+    },
+    {
+      "id": "ciro",
+      "nome": "Ciro Gomes",
+      "prompt": "Respectful, good humored 3D Pixar-style animated feature film caricature portrait for the Brazilian political simulation game República. One recognizable public figure only. Head and shoulders, centered, facing camera, gently exaggerated head, expressive eyes, smooth sculpted 3D materials, polished high quality animation render, soft studio key light and warm gold rim light. Plain deep midnight teal background with generous clear space around the head for a circular crop. Consistent camera distance and lighting across the character series. No text, no logos, no watermark, no flags, no campaign symbols, no props, no extra people. Do not lighten or darken the described skin tone. Neutral character illustration, no endorsement. Subject: Ciro Gomes, older Brazilian man, light to medium skin, thick silver hair brushed back with a receding hairline, long angular face, prominent nose, clean shaven, good humored smile, dark suit and blue tie.",
+      "arquivoAtual": "public/rostos/ciro.webp",
+      "estado": "preparado",
+      "historyId": null
+    },
+    {
+      "id": "hugo-motta",
+      "nome": "Hugo Motta",
+      "prompt": "Respectful, good humored 3D Pixar-style animated feature film caricature portrait for the Brazilian political simulation game República. One recognizable public figure only. Head and shoulders, centered, facing camera, gently exaggerated head, expressive eyes, smooth sculpted 3D materials, polished high quality animation render, soft studio key light and warm gold rim light. Plain deep midnight teal background with generous clear space around the head for a circular crop. Consistent camera distance and lighting across the character series. No text, no logos, no watermark, no flags, no campaign symbols, no props, no extra people. Do not lighten or darken the described skin tone. Neutral character illustration, no endorsement. Subject: Hugo Motta, Brazilian man in his thirties, light to medium skin, short dark brown hair neatly parted on the side, rounded youthful face, thick eyebrows, clean shaven, friendly smile, navy suit and muted gold tie.",
+      "arquivoAtual": "public/rostos/hugo-motta.webp",
+      "estado": "preparado",
+      "historyId": null
+    },
+    {
+      "id": "alcolumbre",
+      "nome": "Davi Alcolumbre",
+      "prompt": "Respectful, good humored 3D Pixar-style animated feature film caricature portrait for the Brazilian political simulation game República. One recognizable public figure only. Head and shoulders, centered, facing camera, gently exaggerated head, expressive eyes, smooth sculpted 3D materials, polished high quality animation render, soft studio key light and warm gold rim light. Plain deep midnight teal background with generous clear space around the head for a circular crop. Consistent camera distance and lighting across the character series. No text, no logos, no watermark, no flags, no campaign symbols, no props, no extra people. Do not lighten or darken the described skin tone. Neutral character illustration, no endorsement. Subject: Davi Alcolumbre, middle aged Brazilian man, light to medium skin, stocky rounded face, short dark hair with a receding hairline and gray at the sides, prominent nose, clean shaven, friendly smile, navy suit and blue tie.",
+      "arquivoAtual": "public/rostos/alcolumbre.webp",
+      "estado": "preparado",
+      "historyId": null
+    },
+    {
+      "id": "lira",
+      "nome": "Arthur Lira",
+      "prompt": "Respectful, good humored 3D Pixar-style animated feature film caricature portrait for the Brazilian political simulation game República. One recognizable public figure only. Head and shoulders, centered, facing camera, gently exaggerated head, expressive eyes, smooth sculpted 3D materials, polished high quality animation render, soft studio key light and warm gold rim light. Plain deep midnight teal background with generous clear space around the head for a circular crop. Consistent camera distance and lighting across the character series. No text, no logos, no watermark, no flags, no campaign symbols, no props, no extra people. Do not lighten or darken the described skin tone. Neutral character illustration, no endorsement. Subject: Arthur Lira, middle aged Brazilian man, medium tan skin, short dark hair with gray temples neatly combed, broad face and rounded jaw, strong eyebrows, clean shaven, friendly composed smile, navy suit and muted blue tie.",
+      "arquivoAtual": "public/rostos/lira.webp",
+      "estado": "preparado",
+      "historyId": null
+    },
+    {
+      "id": "zema",
+      "nome": "Romeu Zema",
+      "prompt": "Respectful, good humored 3D Pixar-style animated feature film caricature portrait for the Brazilian political simulation game República. One recognizable public figure only. Head and shoulders, centered, facing camera, gently exaggerated head, expressive eyes, smooth sculpted 3D materials, polished high quality animation render, soft studio key light and warm gold rim light. Plain deep midnight teal background with generous clear space around the head for a circular crop. Consistent camera distance and lighting across the character series. No text, no logos, no watermark, no flags, no campaign symbols, no props, no extra people. Do not lighten or darken the described skin tone. Neutral character illustration, no endorsement. Subject: Romeu Zema, middle aged Brazilian man, fair to medium skin, short salt and pepper hair brushed upward, long angular face, straight nose, clean shaven, reserved friendly smile, navy suit and blue tie.",
+      "arquivoAtual": "public/rostos/zema.webp",
+      "estado": "preparado",
+      "historyId": null
+    },
+    {
+      "id": "caiado",
+      "nome": "Ronaldo Caiado",
+      "prompt": "Respectful, good humored 3D Pixar-style animated feature film caricature portrait for the Brazilian political simulation game República. One recognizable public figure only. Head and shoulders, centered, facing camera, gently exaggerated head, expressive eyes, smooth sculpted 3D materials, polished high quality animation render, soft studio key light and warm gold rim light. Plain deep midnight teal background with generous clear space around the head for a circular crop. Consistent camera distance and lighting across the character series. No text, no logos, no watermark, no flags, no campaign symbols, no props, no extra people. Do not lighten or darken the described skin tone. Neutral character illustration, no endorsement. Subject: Ronaldo Caiado, older Brazilian man, fair sun kissed skin, thick silver white hair swept backward, strong angular face, prominent nose and jaw, clean shaven, dignified friendly smile, navy suit and burgundy tie.",
+      "arquivoAtual": "public/rostos/caiado.webp",
+      "estado": "preparado",
+      "historyId": null
+    },
+    {
+      "id": "nikolas",
+      "nome": "Nikolas Ferreira",
+      "prompt": "Respectful, good humored 3D Pixar-style animated feature film caricature portrait for the Brazilian political simulation game República. One recognizable public figure only. Head and shoulders, centered, facing camera, gently exaggerated head, expressive eyes, smooth sculpted 3D materials, polished high quality animation render, soft studio key light and warm gold rim light. Plain deep midnight teal background with generous clear space around the head for a circular crop. Consistent camera distance and lighting across the character series. No text, no logos, no watermark, no flags, no campaign symbols, no props, no extra people. Do not lighten or darken the described skin tone. Neutral character illustration, no endorsement. Subject: Nikolas Ferreira, young adult Brazilian man, fair skin, short thick dark hair with a neat raised quiff, slim oval youthful face, dark eyebrows, clean shaven, friendly smile, navy suit and blue tie.",
+      "arquivoAtual": "public/rostos/nikolas.webp",
+      "estado": "preparado",
+      "historyId": null
+    },
+    {
+      "id": "boulos",
+      "nome": "Guilherme Boulos",
+      "prompt": "Respectful, good humored 3D Pixar-style animated feature film caricature portrait for the Brazilian political simulation game República. One recognizable public figure only. Head and shoulders, centered, facing camera, gently exaggerated head, expressive eyes, smooth sculpted 3D materials, polished high quality animation render, soft studio key light and warm gold rim light. Plain deep midnight teal background with generous clear space around the head for a circular crop. Consistent camera distance and lighting across the character series. No text, no logos, no watermark, no flags, no campaign symbols, no props, no extra people. Do not lighten or darken the described skin tone. Neutral character illustration, no endorsement. Subject: Guilherme Boulos, middle aged Brazilian man, medium olive skin, stocky rounded face, short dark curly hair, full neatly shaped black beard with a little gray, expressive brown eyes, friendly smile, dark navy open collar shirt.",
+      "arquivoAtual": "public/rostos/boulos.webp",
+      "estado": "preparado",
+      "historyId": null
+    },
+    {
+      "id": "gleisi",
+      "nome": "Gleisi Hoffmann",
+      "prompt": "Respectful, good humored 3D Pixar-style animated feature film caricature portrait for the Brazilian political simulation game República. One recognizable public figure only. Head and shoulders, centered, facing camera, gently exaggerated head, expressive eyes, smooth sculpted 3D materials, polished high quality animation render, soft studio key light and warm gold rim light. Plain deep midnight teal background with generous clear space around the head for a circular crop. Consistent camera distance and lighting across the character series. No text, no logos, no watermark, no flags, no campaign symbols, no props, no extra people. Do not lighten or darken the described skin tone. Neutral character illustration, no endorsement. Subject: Gleisi Hoffmann, middle aged Brazilian woman, fair skin, shoulder length auburn brown hair parted to the side, rounded face, warm brown eyes, broad friendly smile, elegant muted coral blazer.",
+      "arquivoAtual": "public/rostos/gleisi.webp",
+      "estado": "preparado",
+      "historyId": null
+    },
+    {
+      "id": "marina",
+      "nome": "Marina Silva",
+      "prompt": "Respectful, good humored 3D Pixar-style animated feature film caricature portrait for the Brazilian political simulation game República. One recognizable public figure only. Head and shoulders, centered, facing camera, gently exaggerated head, expressive eyes, smooth sculpted 3D materials, polished high quality animation render, soft studio key light and warm gold rim light. Plain deep midnight teal background with generous clear space around the head for a circular crop. Consistent camera distance and lighting across the character series. No text, no logos, no watermark, no flags, no campaign symbols, no props, no extra people. Do not lighten or darken the described skin tone. Neutral character illustration, no endorsement. Subject: Marina Silva, older Brazilian woman, deep brown skin faithfully preserved, slim elongated face, high cheekbones, dark hair pulled back into a neat bun, delicate eyeglasses, gentle dignified smile, simple elegant deep teal blouse.",
+      "arquivoAtual": "public/rostos/marina.webp",
+      "estado": "preparado",
+      "historyId": null
+    },
+    {
+      "id": "kassab",
+      "nome": "Gilberto Kassab",
+      "prompt": "Respectful, good humored 3D Pixar-style animated feature film caricature portrait for the Brazilian political simulation game República. One recognizable public figure only. Head and shoulders, centered, facing camera, gently exaggerated head, expressive eyes, smooth sculpted 3D materials, polished high quality animation render, soft studio key light and warm gold rim light. Plain deep midnight teal background with generous clear space around the head for a circular crop. Consistent camera distance and lighting across the character series. No text, no logos, no watermark, no flags, no campaign symbols, no props, no extra people. Do not lighten or darken the described skin tone. Neutral character illustration, no endorsement. Subject: Gilberto Kassab, older Brazilian man, light to medium skin, short gray hair with a receding hairline, rounded broad face, clean shaven, small friendly smile, dark navy suit and blue tie.",
+      "arquivoAtual": "public/rostos/kassab.webp",
+      "estado": "preparado",
+      "historyId": null
+    },
+    {
+      "id": "paes",
+      "nome": "Eduardo Paes",
+      "prompt": "Respectful, good humored 3D Pixar-style animated feature film caricature portrait for the Brazilian political simulation game República. One recognizable public figure only. Head and shoulders, centered, facing camera, gently exaggerated head, expressive eyes, smooth sculpted 3D materials, polished high quality animation render, soft studio key light and warm gold rim light. Plain deep midnight teal background with generous clear space around the head for a circular crop. Consistent camera distance and lighting across the character series. No text, no logos, no watermark, no flags, no campaign symbols, no props, no extra people. Do not lighten or darken the described skin tone. Neutral character illustration, no endorsement. Subject: Eduardo Paes, middle aged Brazilian man, light to medium skin, short salt and pepper hair, thick dark eyebrows, oval broad face, clean shaven, energetic friendly smile, navy suit and muted blue tie.",
+      "arquivoAtual": "public/rostos/paes.webp",
+      "estado": "preparado",
+      "historyId": null
+    }
+  ]
+}

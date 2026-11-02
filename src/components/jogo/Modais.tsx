@@ -6,15 +6,15 @@ import FundoVideo from '@/components/ui/FundoVideo';
 import { ResultadoEleicao } from './Eleicao';
 import { ChipsEfeito } from './Telas';
 import {
-  bancadasDivididas, chanceGaveta, chanceGavetaSenado, congressoVotando, custoTeto, dataMes, f, impedimento, notaFinal, parlamento, previaMedida, previsao, primeiraVotacao,
-  type Autografo, type EstadoJogo, type FechamentoMes, type Tramitacao,
+  bancadasDivididas, chanceGaveta, chanceGavetaSenado, congressoVotando, custoTeto, dataMes, f, impedimento, notaFinal, parlamento, previaMedida, previsao,
+  type Autografo, type EstadoJogo, type FechamentoMes, type Tramitacao, type Etapa,
 } from '@/engine/jogo';
 import { RITOS, juridico, rotuloRisco } from '@/engine/processo';
 import type { Indicacao } from '@/engine/instituicoes';
 import { AREAS, GRUPOS, INSTR, M, MEDIDAS, P, type GrupoId, type Instrumento } from '@/engine/dados';
 import { DESPESAS, NOME_DESPESA, NOME_RECEITA, RECEITAS, type DespesaId, type ReceitaId } from '@/engine/economia';
 import { montarPropria, type ConfigPropria } from '@/engine/propria';
-import { probSim } from '@/engine/congresso';
+import { probSim, type ResultadoVotacao } from '@/engine/congresso';
 
 const sinal = (n: number, d = 2) => `${n > 0 ? '+' : n < 0 ? '−' : '±'}${f(Math.abs(n), d)}`;
 const cor = (n: number, bom: 1 | -1) => (Math.abs(n) < 0.01 ? 'muted' : n * bom > 0 ? 'up' : 'down');
@@ -199,8 +199,24 @@ export function Articulacao({ s, id, onEmenda, onVotar, onRetirar }: { s: Estado
 
 /* ===================== VOTAÇÃO ===================== */
 const NOME_VOTO = { s: 'SIM', n: 'NÃO', a: 'abstenção', x: 'ausente' } as const;
+/** Reproduz todas as votações já calculadas pelo motor, em ordem, sem sortear resultados novos. */
 export function Votacao({ s, titulo, sub, t, onFim }: { s: EstadoJogo; titulo: string; sub?: string; t: Tramitacao; onFim: () => void }) {
-  const r = primeiraVotacao(t)!;
+  const etapas = t.etapas.filter((e): e is Etapa & { r: ResultadoVotacao } => !!e.r);
+  const [passo, setPasso] = useState(0);
+  const [origem, setOrigem] = useState(t);
+  if (origem !== t) { setOrigem(t); setPasso(0); }
+  const atual = etapas[passo] ?? etapas[0];
+  if (!atual) return <Modal rotulo="Resultado da tramitação"><h2>{titulo}</h2><p>{t.rotulo}</p><button className="btn gold" onClick={onFim}>Continuar</button></Modal>;
+  const ultima = passo >= etapas.length - 1;
+  return <ContagemVotacao key={`${s.rng}:${passo}:${atual.nome}`} s={s} titulo={titulo} sub={sub} t={t} r={atual.r} nomeEtapa={atual.nome}
+    passo={passo} total={etapas.length} ultima={ultima} proxima={etapas[passo + 1]?.nome}
+    onContinuar={ultima ? onFim : () => setPasso((i) => i + 1)} />;
+}
+
+function ContagemVotacao({ s, titulo, sub, t, r, nomeEtapa, passo, total, ultima, proxima, onContinuar }: {
+  s: EstadoJogo; titulo: string; sub?: string; t: Tramitacao; r: ResultadoVotacao; nomeEtapa: string;
+  passo: number; total: number; ultima: boolean; proxima?: string; onContinuar: () => void;
+}) {
   const casa = r.casa;
   const N = casa === 'camara' ? 513 : 81;
   const parl = casa === 'camara' ? parlamento(s).dep : parlamento(s).sen;
@@ -223,14 +239,16 @@ export function Votacao({ s, titulo, sub, t, onFim }: { s: EstadoJogo; titulo: s
   const cores = useCallback((i: number) => (mostrados.has(i) ? (votos[i] === 's' ? 'var(--sim)' : votos[i] === 'n' ? 'var(--nao)' : votos[i] === 'a' ? 'var(--abst)' : 'var(--line2)') : 'var(--vazio)'), [mostrados, votos]);
   const fim = idx >= N;
   const secreto = r.quorum.secreto;
-  const primeira = t.etapas.find((e) => e.r === r)!;
   return (
-    <Modal>
-      <div><div className="lbl" style={{ color: 'var(--red)' }}>● {t.tipo === 'IMP' || t.tipo === 'DEN' ? 'Votação histórica' : 'Em votação'}</div><h2 style={{ marginTop: 6 }}>{titulo}</h2><div className="muted" style={{ fontSize: 13, marginTop: 4 }}>{sub ? `${sub} · ` : ''}{primeira.nome} · {r.quorum.rotulo}</div></div>
+    <Modal rotulo={`Votação simulada · ${nomeEtapa}`}>
+      <div className="votacao-progresso"><span className="pill">{casa === 'camara' ? 'Câmara dos Deputados · 513 cadeiras' : 'Senado Federal · 81 cadeiras'}</span><span className="num">Etapa {passo + 1} de {total}</span></div>
+      <div><div className="lbl" style={{ color: 'var(--red)' }}>● {t.tipo === 'IMP' || t.tipo === 'DEN' ? 'Votação histórica' : 'Em votação'}</div><h2 style={{ marginTop: 6 }}>{titulo}</h2><div className="muted" style={{ fontSize: 13, marginTop: 4 }}>{sub ? `${sub} · ` : ''}{nomeEtapa} · {r.quorum.rotulo}</div></div>
       <Hemiciclo n={N} cores={cores} rotulo={fim ? String(cont.s) : String(N - idx)} sub={fim ? 'votos sim' : 'faltam votar'} versao={idx} onToque={fim && !secreto ? (i) => { const d = parl[i]; setTip(`${d.nome} (${d.p}-${d.uf}) · ${NOME_VOTO[votos[i]]}`); } : undefined} />
-      <div className="placar"><div className="s"><b>{cont.s}</b><span className="lbl">Sim</span></div><div className="n"><b>{cont.n}</b><span className="lbl">Não</span></div><div className="a"><b>{cont.a}</b><span className="lbl">Abst.</span></div></div>
+      <div className="placar"><div className="s"><b>{cont.s}</b><span className="lbl">Sim</span></div><div className="n"><b>{cont.n}</b><span className="lbl">Não</span></div><div className="a"><b>{cont.a}</b><span className="lbl">Abst.</span></div><div><b>{cont.x}</b><span className="lbl">Ausentes</span></div></div>
       <div className="tip">{tip || (fim ? (secreto ? 'Votação secreta: os votos individuais não são divulgados.' : `Toque num${casa === 'camara' ? ' deputado' : ' senador'} para ver o voto.`) : `Faltam ${N - idx} ${casa === 'camara' ? 'deputados' : 'senadores'}.`)}</div>
-      {fim && (
+      <p className="dim" style={{ fontSize: 12 }}>Votos simulados pelo jogo. Não representam votos, declarações ou compromissos reais dos parlamentares.</p>
+      {fim && !ultima && <div className={`resultado resultado-etapa ${r.aprovada ? 'ok' : 'no'}`}>{r.aprovada ? 'Aprovada nesta etapa' : 'Rejeitada nesta etapa'} · {r.sim} sim / {r.nao} não</div>}
+      {fim && ultima && (
         <>
           <div className="etapas">{t.etapas.map((e, i) => (
             <div className="etapa" key={i}>
@@ -243,7 +261,7 @@ export function Votacao({ s, titulo, sub, t, onFim }: { s: EstadoJogo; titulo: s
         </>
       )}
       <div className="row" style={{ justifyContent: 'flex-end' }}>
-        {!fim ? <button className="btn ghost" onClick={() => { cancelAnimationFrame(raf.current); setIdx(N); }}>Pular contagem</button> : <button className="btn gold" onClick={onFim} autoFocus>Continuar</button>}
+        {!fim ? <button className="btn ghost" onClick={() => { cancelAnimationFrame(raf.current); setIdx(N); }}>Pular contagem</button> : <button className="btn gold" onClick={onContinuar}>{ultima ? 'Concluir tramitação' : `Acompanhar ${proxima}`}</button>}
       </div>
     </Modal>
   );

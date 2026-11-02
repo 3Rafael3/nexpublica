@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ESQ2022_NACIONAL, SIGLAS_UF, UF_DADOS, porRegiao, votoPorUF, desvioRegional } from './eleicao';
+import { ESQ2026_NACIONAL, SIGLAS_UF, UF_DADOS, porRegiao, votoPorUF, desvioRegional } from './eleicao';
 import { candidatos2030, novoJogo } from './jogo';
 import { jogarMes } from './robo';
 
@@ -10,10 +10,10 @@ const media = (uf: Record<string, number>) => {
 };
 
 describe('eleição de 2030', () => {
-  it('os 27 estados de 2022 reproduzem o resultado nacional do 2º turno (50,9%)', () => {
+  it('a base usa os 27 resultados de 2026, com centro regional compatível com a totalização', () => {
     expect(SIGLAS_UF).toHaveLength(27);
-    expect(ESQ2022_NACIONAL).toBeGreaterThan(50.4);
-    expect(ESQ2022_NACIONAL).toBeLessThan(51.4);
+    expect(ESQ2026_NACIONAL).toBeGreaterThan(51);
+    expect(ESQ2026_NACIONAL).toBeLessThan(53);
   });
   it('o mapa por UF soma exatamente o resultado nacional', () => {
     const uf = votoPorUF(47, 1, zeroRegiao);

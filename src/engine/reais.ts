@@ -1,3 +1,4 @@
+import { DEPUTADOS_2026, SENADORES_2027 } from './parlamentares2026';
 /**
  * Políticos reais que aparecem no jogo, com caricatura 3D (public/rostos, geradas no OpenArt).
  *
@@ -28,14 +29,14 @@ export const REAIS: PoliticoReal[] = [
   { id: 'alckmin', nome: 'Geraldo Alckmin', apelidos: ['Alckmin'], partido: 'PSB', uf: 'SP', fem: false, papel: 'Vice-presidente', ministeriavel: true },
   { id: 'jair-bolsonaro', nome: 'Jair Bolsonaro', apelidos: ['Bolsonaro'], partido: 'PL', uf: 'RJ', fem: false, papel: 'Ex-presidente', ministeriavel: false },
   { id: 'flavio-bolsonaro', nome: 'Flávio Bolsonaro', apelidos: ['Flavio Bolsonaro'], partido: 'PL', uf: 'RJ', fem: false, papel: 'Senador', ministeriavel: true },
-  { id: 'michelle-bolsonaro', nome: 'Michelle Bolsonaro', partido: 'PL', uf: 'DF', fem: true, papel: 'Presidente do PL Mulher', ministeriavel: false },
+  { id: 'michelle-bolsonaro', nome: 'Michelle Bolsonaro', partido: 'PL', uf: 'DF', fem: true, papel: 'Senadora eleita pelo DF em 2026; posse em fevereiro de 2027', ministeriavel: false },
   { id: 'tarcisio', nome: 'Tarcísio de Freitas', apelidos: ['Tarcísio', 'Tarcisio'], partido: 'Republicanos', uf: 'SP', fem: false, papel: 'Governador de São Paulo', ministeriavel: true },
   { id: 'haddad', nome: 'Fernando Haddad', apelidos: ['Haddad'], partido: 'PT', uf: 'SP', fem: false, papel: 'Ex-ministro da Fazenda', ministeriavel: true },
   { id: 'tebet', nome: 'Simone Tebet', apelidos: ['Tebet'], partido: 'MDB', uf: 'MS', fem: true, papel: 'Ex-ministra do Planejamento', ministeriavel: true },
   { id: 'ciro', nome: 'Ciro Gomes', apelidos: ['Ciro'], partido: 'PSDB', uf: 'CE', fem: false, papel: 'Ex-governador do Ceará', ministeriavel: true },
   { id: 'hugo-motta', nome: 'Hugo Motta', partido: 'Republicanos', uf: 'PB', fem: false, papel: 'Deputado federal, presidente da Câmara até fevereiro de 2027', ministeriavel: false, deputado: true },
   { id: 'alcolumbre', nome: 'Davi Alcolumbre', apelidos: ['Alcolumbre'], partido: 'União-PP', uf: 'AP', fem: false, papel: 'Senador, presidente do Senado até fevereiro de 2027', ministeriavel: false },
-  { id: 'lira', nome: 'Arthur Lira', apelidos: ['Lira'], partido: 'União-PP', uf: 'AL', fem: false, papel: 'Deputado federal', ministeriavel: true, deputado: true },
+  { id: 'lira', nome: 'Arthur Lira', apelidos: ['Lira'], partido: 'União-PP', uf: 'AL', fem: false, papel: 'Eleito senador por Alagoas em 2026; posse em fevereiro de 2027', ministeriavel: true },
   { id: 'zema', nome: 'Romeu Zema', apelidos: ['Zema'], partido: 'Novo', uf: 'MG', fem: false, papel: 'Ex-governador de Minas Gerais', ministeriavel: true },
   { id: 'caiado', nome: 'Ronaldo Caiado', apelidos: ['Caiado'], partido: 'União-PP', uf: 'GO', fem: false, papel: 'Ex-governador de Goiás', ministeriavel: true },
   { id: 'nikolas', nome: 'Nikolas Ferreira', apelidos: ['Nikolas'], partido: 'PL', uf: 'MG', fem: false, papel: 'Deputado federal', ministeriavel: true, deputado: true },
@@ -70,15 +71,21 @@ export const fotoReal = (r: PoliticoReal) => `/rostos/${r.id}.webp`;
 
 /**
  * Quem ocupa cada ministério: a k-ésima pasta de um partido (na ordem da Esplanada) vai para o k-ésimo político real
- * ministeriável desse partido. Sem ninguém disponível, volta null e o jogo usa um nome fictício.
+ * ministeriável desse partido, seguido da base nominal do Congresso. Se acumular pastas, conserva o mesmo nome real.
  */
 export function ministroReal(min: Record<string, string>, ordemPastas: string[], pasta: string, excluir: string[]): PoliticoReal | null {
   const partido = min[pasta];
   const fora = new Set(excluir.map(norm));
-  const candidatos = REAIS.filter((r) => r.ministeriavel && r.partido === partido && !fora.has(norm(r.nome)));
+  const conhecidos = REAIS.filter((r) => r.ministeriavel && r.partido === partido && !fora.has(norm(r.nome)));
+  const nominais: PoliticoReal[] = [...DEPUTADOS_2026, ...SENADORES_2027].filter((r) => r.p === partido && !fora.has(norm(r.nome)) && !conhecidos.some((c) => norm(c.nome) === norm(r.nome))).map((r) => ({ id: r.codigo, nome: r.nome, partido: r.p, uf: r.uf, fem: r.fem, papel: 'Nomeação simulada; base nominal de 2026', ministeriavel: true }));
+  const candidatos = [...conhecidos, ...nominais];
   const k = ordemPastas.filter((p) => min[p] === partido).indexOf(pasta);
-  return k >= 0 && k < candidatos.length ? candidatos[k] : null;
+  return k >= 0 && candidatos.length ? candidatos[k % candidatos.length] : null;
 }
 
 /** Deputado real do partido que pode presidir a Câmara, se houver. */
-export const deputadoReal = (partido: string, excluir?: string) => REAIS.find((r) => r.deputado && r.partido === partido && r.nome !== excluir);
+export const deputadoReal = (partido: string, excluir?: string) => REAIS.find((r) => r.deputado && r.partido === partido && r.nome !== excluir && DEPUTADOS_2026.some((d) => norm(d.nome) === norm(r.nome)));
+
+/** Seleção editorial de 20 figuras conhecidas; não representa um ranking de popularidade. */
+export const DESTAQUES_20 = REAIS.filter((r) => !r.stf).slice(0, 20);
+export const TEM_CARICATURA_3D = new Set(DESTAQUES_20.map((r) => r.id));

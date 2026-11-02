@@ -46,10 +46,19 @@ Legenda: **ok** = conferido em fonte pública · **conferir** = provável, mas c
 | Crescimento real do limite de 2027 = 2,5% | `engine/arcabouco.ts` (CRESC_2027) | estimativa (igual a 2025 e 2026) |
 | Reforma do consumo: cronograma 2026–2033, cashback, trava de 26,5% | `engine/reforma.ts` | ok |
 | Alíquota de referência inicial de 27,5% | `engine/reforma.ts` | estimativa |
-| Eleição: votos de 2022 por UF e eleitorado (TSE) | `engine/eleicao.ts` | ok |
+| Eleição: votos de 2026 por UF e eleitorado (TSE) | `engine/eleicao.ts` | ok |
 | Dados econômicos do ponto de partida | `engine/fontes.ts` | ok, com fonte e data em cada item |
 
 ## Mapa geográfico da interface
 - Contornos das 27 UFs: [IBGE, BR_UF_2025.zip](https://geoftp.ibge.gov.br/organizacao_do_territorio/malhas_territoriais/malhas_municipais/municipio_2025/Brasil/BR_UF_2025.zip), obtido em 02/11/2026, SIRGAS 2000. Simplificação cartográfica para exibição, sem finalidade de medição.
 - Conversão reproduzível em `scripts/converte-mapa.py`; saída em `components/jogo/malha-uf.ts`. O script usa pyshp na preparação, sem dependência adicional no aplicativo.
-- Antes de julho de 2029, o mapa mostra os percentuais de Lula no 2º turno de 2022 já registrados em `engine/eleicao.ts`, com identificação histórica. Não se trata de aprovação atual nem de pesquisa da partida. Depois disso, o mapa usa os valores simulados do motor.
+- Antes de julho de 2029, o mapa mostra os percentuais de Lula no 2º turno de 2026 já registrados em `engine/eleicao.ts`, com identificação histórica. Não se trata de aprovação atual nem de pesquisa da partida. Depois disso, o mapa usa os valores simulados do motor.
+
+## Base nominal e eleitoral de 2026 (corte em 02/11/2026)
+- Câmara: 513 eleitos, extraídos de `consulta_cand_2026_BRASIL.csv` do [TSE](https://dadosabertos.tse.jus.br/dataset/candidatos-2026), situações ELEITO, ELEITO POR QP e ELEITO POR MÉDIA.
+- Senado: 54 eleitos na mesma base do TSE + 27 ocupantes de mandatos até 31/01/2031, na [API do Senado](https://legis.senado.leg.br/dadosabertos/senador/lista/atual.json). A composição considera o corte informado, sem antecipar substituições futuras. A filiação dos 54 eleitos é a do registro eleitoral; a dos 27 remanescentes é a da consulta em 02/11/2026.
+- Os agrupamentos das federações usados no motor preservam as siglas originais na base nominal. Bancadas do Senado corrigidas: PL 28, PT 9, PSD 5 e Republicanos 6. As outras bancadas não mudaram.
+- UF: percentuais e eleitorado do arquivo oficial EA20, eleição 6258, cargo 1, 2º turno presidencial de 2026. O modelo pondera o padrão regional pelo eleitorado; a totalização nacional oficial (51,79%) não é confundida com essa ponderação.
+- Fontes, data de corte e hashes dos arquivos ficam em `BASE_CONGRESSO_2026`; o script `scripts/importa-base-2026.py` reproduz as exportações. Somente identidade pública, partido, UF e sexo para o avatar são exportados.
+- Apoio, votos, nomeações, falas, ideologia e acontecimentos após a posse são simulados. A interface de votação diz explicitamente que não são votos ou declarações reais.
+- `DESTAQUES_20` é seleção editorial para as caricaturas, sem pretensão de ranking de fama ou popularidade. Arthur Lira é eleito senador por AL e Michelle Bolsonaro por DF para a legislatura iniciada em fevereiro de 2027.

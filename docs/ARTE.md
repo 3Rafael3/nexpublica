@@ -29,3 +29,6 @@ sh scripts/otimiza-video.sh original.mp4 public/arte/video/nome.mp4         # id
 
 ## Interface de novembro de 2026
 A revisão da agenda presidencial reutiliza as ilustrações, caricaturas e vídeos já existentes no OpenArt e no repositório. Não houve novas gerações nem gasto de créditos. Os títulos das seções ficam sobre superfície sólida; a arte tem sua própria área.
+
+## Série de 20 caricaturas solicitada em 02/11/2026
+Plano e prompts completos em `docs/arte/caricaturas-2026.json`: Seedream 4.5, 2K, 1:1, uma imagem por pessoa (estimativa de 15 créditos por imagem, 300 no total). O plano começa como preparado; não indica que as imagens novas já estejam prontas ou aplicadas. As artes atuais permanecem até as novas gerações serem concluídas e conferidas. Somente `DESTAQUES_20` usa caricatura específica; os demais nomes reais usam avatar genérico.

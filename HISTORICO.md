@@ -3,6 +3,14 @@
 O que já foi feito, em ordem, e as decisões que não devem ser desfeitas sem conversar com o dono do projeto.
 Acrescente uma entrada no topo a cada entrega.
 
+## 2026-11-02 · Base nominal de 2026 e votação nas duas Casas
+- Importados 513 deputados eleitos em 2026 e 81 senadores (54 eleitos e 27 mandatos até 2031) de fontes oficiais. Nomes aleatórios foram retirados do Congresso; partidos e UFs ficam ligados à identidade correta.
+- Bancadas do Senado corrigidas pela composição nominal, com reflexos reais no equilíbrio da simulação.
+- Mapa e modelo eleitoral passam a usar resultados e eleitorado do 2º turno de 2026, em vez da base de 2022.
+- A votação animada percorre todas as etapas calculadas pelo motor: Câmara, Senado, dois turnos de PEC e retorno à Câmara quando necessário. Votos secretos continuam sem identificação individual.
+- Senado ganha painel próprio com hemiciclo, seleção nominal e previsões; a página inicial apresenta os 20 destaques editoriais, mantendo os demais retratos genéricos.
+- Testes cobrem a integridade nominal, três senadores por UF, bancadas, fontes eleitorais e contagens nas duas Casas.
+
 ## 2026-11-02 · Agenda presidencial e interface intuitiva
 - Novo Gabinete com indicadores reais da partida, variação mensal e agenda que aponta a próxima ação.
 - Navegação móvel com quatro destinos e menu complementar; passagem de mês separada e com revisão.

@@ -28,7 +28,7 @@ export function MapaUF({ uf, rotulo, historico = false }: { uf: Record<string, n
         {SIGLAS_UF.map((k) => {
           const m = MALHA_UF[k], estado = UF_DADOS[k];
           return <path key={k} d={m.d} fill={corUF(uf[k])} fillRule="evenodd" role="button" tabIndex={0} aria-pressed={selecionada === k}
-            aria-label={`${estado.nome}: ${f(uf[k])}% ${historico ? 'para Lula em 2022' : 'para o governo, simulado'}`}
+            aria-label={`${estado.nome}: ${f(uf[k])}% ${historico ? 'para Lula em 2026' : 'para o governo, simulado'}`}
             className={selecionada === k ? 'selecionado' : ''} onClick={() => setSelecionada(k)} onFocus={() => setSelecionada(k)}
             onPointerEnter={(e) => { if (e.pointerType === 'mouse') setSelecionada(k); }}
             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelecionada(k); } }}>
@@ -43,16 +43,16 @@ export function MapaUF({ uf, rotulo, historico = false }: { uf: Record<string, n
       <div className="mapa-detalhe">
         <label htmlFor={`${id}-estado`} className="lbl">Explore um estado</label>
         <select id={`${id}-estado`} value={selecionada} onChange={(e) => setSelecionada(e.target.value)}>{SIGLAS_UF.map((k) => <option key={k} value={k}>{UF_DADOS[k].nome} · {k}</option>)}</select>
-        <div className="mapa-leitura" aria-live="polite"><span>{u.regiao}</span><h3>{u.nome}</h3><b className="num">{f(valor)}<small>%</small></b><p>{historico ? 'Votos válidos de Lula no 2º turno de 2022.' : 'Votos válidos projetados para o candidato do governo.'}</p>
+        <div className="mapa-leitura" aria-live="polite"><span>{u.regiao}</span><h3>{u.nome}</h3><b className="num">{f(valor)}<small>%</small></b><p>{historico ? 'Votos válidos de Lula no 2º turno de 2026.' : 'Votos válidos projetados para o candidato do governo.'}</p>
           <div className="mapa-barra"><i style={{ width: `${valor}%` }} /></div>
           {!historico && <small>{valor >= 50 ? 'Governo à frente' : 'Oposição à frente'} nesta simulação</small>}
         </div>
         <div className="mapa-escala"><span>Menos de 50%</span><i /><span>Mais de 50%</span></div>
-        <p className="dim">{historico ? `Lula liderou em ${ganha} das 27 UFs em 2022.` : `Governo à frente em ${ganha} das 27 UFs. Resultado simulado.`}</p>
+        <p className="dim">{historico ? `Lula liderou em ${ganha} das 27 UFs em 2026.` : `Governo à frente em ${ganha} das 27 UFs. Resultado simulado.`}</p>
       </div>
     </div>
     <details className="help"><summary>Ver valores de todos os estados</summary><div className="mapa-tabela">{SIGLAS_UF.map((k) => <button key={k} onClick={() => setSelecionada(k)}><span>{UF_DADOS[k].nome}</span><b className="num">{f(uf[k])}%</b></button>)}</div></details>
-    <p className="mapa-fonte">Contornos: IBGE, malha 2025 simplificada. Base eleitoral: TSE, 2022. {historico ? 'Dados históricos; não representam aprovação atual.' : 'As cores e os números acompanham a sua partida.'}</p>
+    <p className="mapa-fonte">Contornos: IBGE, malha 2025 simplificada. Base eleitoral: TSE, 2026. {historico ? 'Dados históricos; não representam aprovação atual.' : 'As cores e os números acompanham a sua partida.'}</p>
   </figure>;
 }
 
@@ -94,9 +94,9 @@ export function CorridaEleitoral({ s }: { s: EstadoJogo }) {
   const ps = s.pesquisas ?? [];
   if (s.urna) return null;
   if (!ps.length) return <section className="card">
-    <div className="head"><h2>O Brasil, estado por estado</h2><span className="pill real">Base histórica · 2022</span></div>
+    <div className="head"><h2>O Brasil, estado por estado</h2><span className="pill real">Base histórica · 2026</span></div>
     <p className="muted" style={{ fontSize: 14, marginBottom: 18 }}>Conheça o ponto de partida regional do modelo. A corrida eleitoral da sua partida aparece aqui a partir de julho de 2029.</p>
-    <MapaUF uf={Object.fromEntries(SIGLAS_UF.map((k) => [k, UF_DADOS[k].esq2022]))} rotulo="Segundo turno presidencial de 2022" historico />
+    <MapaUF uf={Object.fromEntries(SIGLAS_UF.map((k) => [k, UF_DADOS[k].esq2026]))} rotulo="Segundo turno presidencial de 2026" historico />
   </section>;
   const c = candidatos2030(s);
   const ult = ps[ps.length - 1];
@@ -109,7 +109,7 @@ export function CorridaEleitoral({ s }: { s: EstadoJogo }) {
       <GraficoPro serie={{ hist: ps.map((x) => x.gov), rotulo: `${c.candidato.nome} no 2º turno · faixa: empate técnico`, casas: 0, faixa: [48, 52], cor: 'var(--verde)', inicio: ps[0].mes }} altura={170} />
       <MapaUF uf={uf} rotulo="Projeção pela última pesquisa" />
       <Regioes uf={uf} />
-      <details className="help"><summary>Como funciona</summary><p>O mapa parte do resultado real do 2º turno de 2022 em cada estado (TSE) e soma a força do governo: aprovação dos últimos meses, crescimento, inflação e promessas cumpridas. Regiões onde os grupos que mais pesam ali (os mais pobres no Nordeste, o agro no Centro-Oeste, a classe média no Sudeste) aprovam você acima da média se inclinam a seu favor.</p></details>
+      <details className="help"><summary>Como funciona</summary><p>O mapa parte do resultado real do 2º turno de 2026 em cada estado (TSE) e soma a força do governo: aprovação dos últimos meses, crescimento, inflação e promessas cumpridas. Regiões onde os grupos que mais pesam ali (os mais pobres no Nordeste, o agro no Centro-Oeste, a classe média no Sudeste) aprovam você acima da média se inclinam a seu favor.</p></details>
     </section>
   );
 }
@@ -130,7 +130,7 @@ export function ResultadoEleicao({ s }: { s: EstadoJogo }) {
       {u.turno2 != null && <><div className="lbl" style={{ marginTop: 10 }}>2º turno · 27 de outubro de 2030</div><Duelo s={s} gov={u.turno2} nomeGov={u.candidato!} nomeOpo={u.oponente} partidoOpo={u.oponentePartido ?? ''} /></>}
       <MapaUF uf={u.uf} rotulo={u.turno2 != null ? 'Resultado do 2º turno por estado' : 'Resultado do 1º turno por estado'} />
       <Regioes uf={u.uf} />
-      <p className="dim" style={{ fontSize: 12 }}>{gov >= 50 ? 'Vitória' : 'Derrota'} simulada pelo jogo, a partir do mapa real de 2022.</p>
+      <p className="dim" style={{ fontSize: 12 }}>{gov >= 50 ? 'Vitória' : 'Derrota'} simulada pelo jogo, a partir do mapa real de 2026.</p>
     </div>
   );
 }
