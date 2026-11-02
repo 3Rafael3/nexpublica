@@ -286,24 +286,33 @@ export default function Landing({ links, logado }: { links: LinksLanding; logado
     <div className="lp" ref={raiz}>
       <nav className={`lp-nav${solido ? ' solido' : ''}`}><div className="wrap">
         <a className="logo" href="#topo"><Simbolo cor="#FFFFFF" faixa="#FFD514" />REPÚBLICA</a>
-        <div className="lp-menu"><a href="#como">Como se joga</a><a href="#economia">Economia</a><a href="#congresso">Congresso</a><a href="#poderes">Poderes</a><a href="#crises">Crises</a><a href="#personagens">Personagens</a><a href="#perguntas">Perguntas</a></div>
+        <div className="lp-menu"><a href="#como">Como funciona</a><a href="#economia">O país</a><a href="#personagens">Personagens</a><a href="#perguntas">Perguntas</a></div>
         <div className="acts">{logado ? <a className="lp-btn am sm" href={links.jogo}>Ir para o gabinete</a> : <><a className="lp-btn lin sm" href={links.entrar}>Entrar</a><a className="lp-btn am sm" href={links.cadastro}>Criar conta</a></>}</div>
       </div></nav>
 
       <header className="lp-hero" id="topo">
         <div ref={formas} style={{ position: 'absolute', inset: 0 }} aria-hidden="true"><div className="forma grade" /><div className="forma esfera" /><div className="forma losango" /></div>
-        <div className="wrap">
-          <span className="lp-kicker"><span className="ponto" />Simulador da Presidência do Brasil · mandato 2027–2030</span>
-          <h1 className="lp-titulo"><span className="linha"><span>O Brasil</span></span><span className="linha"><span>está em suas</span></span><span className="linha"><span className="am">mãos.</span></span></h1>
-          <div className="lp-hero-pe">
-            <div>
-              <p><b style={{ color: '#fff' }}>Você está preparado para governar?</b> São 48 meses no Planalto, com a economia real de 2026, o Congresso eleito nas urnas, 594 parlamentares votando um a um e um Banco Central que não recebe ordens.</p>
-              <div className="ctas"><a className="lp-btn am" href={cta.href}>{cta.t}{SETA}</a><a className="lp-btn lin" href="#como">Como funciona</a></div>
+        <div className="wrap lp-abertura">
+          <div className="lp-abertura-texto">
+            <span className="lp-kicker"><span className="ponto" />Seu mandato começa aqui</span>
+            <h1 className="lp-titulo">O Brasil nas<br /><span className="am">suas mãos.</span></h1>
+            <p className="lp-intro">Governe, negocie e deixe sua marca. Cada decisão muda a economia, o Congresso e a relação com milhões de brasileiros.</p>
+            <div className="ctas"><a className="lp-btn am" href={cta.href}>{cta.t}{SETA}</a><a className="lp-btn lin" href="#como">Conhecer o jogo</a></div>
+            <div className="lp-selos"><span>48 meses de mandato</span><span>Gratuito</span><span>Seu progresso salvo</span></div>
+            <div className="lp-chamada"><div className="lp-avatar-grupo">{['lula', 'tarcisio', 'haddad'].map((id) => <img key={id} src={`/rostos/${id}.webp`} alt="" width="38" height="38" />)}</div><p>Política brasileira, personagens reais.<br /><b>O futuro é a sua simulação.</b></p></div>
+          </div>
+          <div className="lp-previa-mandato">
+            <div className="lp-janela-cab"><span><i /> REPÚBLICA</span><small>Exemplo de partida</small></div>
+            <div className="lp-previa-capa"><img src="/arte/gabinete.webp" alt="Ilustração do gabinete presidencial, criada no OpenArt" width="800" height="450" fetchPriority="high" /><span>Seu lugar no Planalto.</span></div>
+            <div className="lp-previa-corpo"><div className="between"><div><small>JANEIRO · 2027</small><h3>Bom dia, presidente.</h3></div><span className="lp-status">Mandato iniciado</span></div>
+              <div className="lp-previa-kpis"><div><span>Aprovação</span><b>{f(base.op.aprov)}<small>%</small></b></div><div><span>Inflação</span><b>{f(base.econ.ipca)}<small>%</small></b></div><div><span>Congresso</span><b>594<small>parlamentares</small></b></div></div>
+              <div className="lp-previa-acao"><span className="lp-previa-num">01</span><div><b>Uma decisão pode mudar tudo.</b><p>Defina sua prioridade e compare os efeitos.</p></div>{SETA}</div>
             </div>
-            <Plenario />
           </div>
         </div>
       </header>
+
+      <section className="lp-amostra" aria-label="Demonstração de votação"><div className="wrap"><div><span className="lp-kicker">A política acontece</span><h2>Você propõe.<br />O Congresso decide.</h2><p>Conte os votos, construa alianças e acompanhe cada etapa da sua proposta.</p><a className="lp-link" href="#congresso">Conhecer o Congresso {SETA}</a></div><Plenario /></div></section>
 
       <div className="lp-letreiro" aria-label="Manchetes de exemplo do jornal do jogo"><div className="trilho">{letreiro.map(([t, d], i) => <span key={i}>{t} <small>{d}</small></span>)}</div></div>
 

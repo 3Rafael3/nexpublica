@@ -6,6 +6,7 @@ Next.js 14 + Supabase (login, banco de dados e segurança) + motor de simulaçã
 
 ## O que já funciona
 
+- **Interface orientada à partida**: agenda com a próxima ação, indicadores com variação mensal, navegação móvel com rótulos e revisão antes de responder crises, assinar medidas ou encerrar o mês. Catálogo com busca, instrumento e disponibilidade; mapa geográfico interativo por UF.
 - **Site de divulgação** nas cores do Brasil, com simulador econômico, opinião pública, crises e personagens interativos rodando o motor real.
 - **Contas de verdade**: login com Google, cadastro com confirmação de e-mail, login, recuperação de senha, captcha opcional (Cloudflare Turnstile), sair de um aparelho ou de todos.
 - **Progresso na nuvem**: salvamento automático a cada ação, até seis mandatos em andamento por conta, histórico permanente de decisões e conquistas.

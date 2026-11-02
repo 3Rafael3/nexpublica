@@ -32,6 +32,7 @@ type ModalJogo =
   | { k: 'resumo'; fech: FechamentoMes }
   | { k: 'final' }
   | { k: 'conta' }
+  | { k: 'fechamento' }
   | null;
 
 const ICO: Record<string, JSX.Element> = {
@@ -52,17 +53,17 @@ const CENAS: Record<string, { img: string; t: string; sub: string; video?: strin
   imprensa: { img: '/arte/imprensa.webp', t: 'Imprensa', sub: 'O que dizem de você hoje vira voto em 2030.' },
 };
 
-function Cena({ id, mes }: { id: string; mes: number }) {
+function Cena({ id, mes, acao }: { id: string; mes: number; acao?: React.ReactNode }) {
   const c = CENAS[id];
   return (
-    <header className="cena" style={{ ['--img' as string]: `url(${c.img})` }}>
-      <div className="cena-fundo" aria-hidden="true" />
-      {c.video && <FundoVideo src={c.video} poster={c.img} />}
+    <header className="cena cena-simples" style={{ ['--img' as string]: `url(${c.img})` }}>
       <div className="cena-txt">
-        <span className="lbl">{dataMes(mes)}</span>
+        <span className="lbl">Seu mandato · simulação</span>
         <h1>{c.t}</h1>
         <p>{c.sub}</p>
+        {acao && <div className="cena-acoes">{acao}</div>}
       </div>
+      <div className="cena-arte" aria-hidden="true">{c.video && <FundoVideo src={c.video} poster={c.img} />}</div>
     </header>
   );
 }
@@ -337,6 +338,15 @@ export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario
   const base = Math.round(previsao(s, s.ideo, 'PL').camara.mean);
   const novas = s.feed.some((i) => i.mes >= lido) && tab !== 'imprensa';
   const pode = !s.ev || s.evRes != null;
+  const pedirFechamento = () => {
+    if (encerrando) return;
+    if (!pode) {
+      setTab('gabinete');
+      requestAnimationFrame(() => document.getElementById('decisao-crise')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }));
+      return;
+    }
+    setModal({ k: 'fechamento' });
+  };
   const irTab = (t: string) => { setTab(t); if (t === 'imprensa') setLido(s.mes + 1); window.scrollTo(0, 0); };
 
   return (
@@ -356,7 +366,13 @@ export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario
         <div className="mandato-prog" aria-hidden="true"><i style={{ width: `${((s.mes + 1) / TOTAL_MESES) * 100}%` }} /></div>
         <div className="tabsbar"><div className="wrap"><nav className="tabs" role="tablist" style={{ ['--ativa' as string]: TABS.findIndex(([id]) => id === tab) }}>
           {TABS.map(([id, n]) => (
-            <button key={id} className="tab" role="tab" aria-selected={tab === id} onClick={() => irTab(id)}>
+            <button key={id} id={`aba-${id}`} className="tab" role="tab" aria-selected={tab === id} aria-controls={`painel-${id}`} tabIndex={tab === id ? 0 : -1} onClick={() => irTab(id)} onKeyDown={(e) => {
+              if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+              e.preventDefault();
+              const i = TABS.findIndex(([k]) => k === id);
+              const n = e.key === 'Home' ? 0 : e.key === 'End' ? TABS.length - 1 : (i + (e.key === 'ArrowRight' ? 1 : -1) + TABS.length) % TABS.length;
+              irTab(TABS[n][0]); document.getElementById(`aba-${TABS[n][0]}`)?.focus();
+            }}>
               {ICO[id]}{n}{((id === 'imprensa' && novas) || (id === 'gabinete' && s.ev && s.evRes == null && tab !== 'gabinete')) && <span className="badge" />}
             </button>
           ))}
@@ -364,13 +380,13 @@ export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario
         </nav></div></div>
       </header>
       <div className="aurora" aria-hidden="true" />
-      <main className="wrap app" key={tab}>
+      <main className="wrap app" key={tab} role="tabpanel" id={`painel-${tab}`} aria-labelledby={`aba-${tab}`}>
         {erro && <p className="erro" role="alert">{erro}</p>}
         {(salvo === 'erro' || salvo === 'conflito') && <p className="erro" role="alert">{salvo === 'conflito'
           ? 'Este mandato foi salvo em outra aba ou aparelho. Para abrir a versão mais recente, recarregue a página. As alterações desta aba ainda não foram salvas.'
           : 'Não foi possível salvar. Estamos tentando novamente; mantenha esta página aberta até aparecer “Salvo”.'}</p>}
-        <Cena id={tab} mes={s.mes} />
-        {tab === 'gabinete' && <Gabinete s={s} onCatalogo={() => setModal({ k: 'catalogo' })} onEvento={(i) => atualiza(resolverEvento(s, i))} onPronun={() => atualiza(pronunciamento(s))} onEncerrar={encerrarMes} irPara={irTab}
+        <Cena id={tab} mes={s.mes} acao={<button className="btn ghost encerrar-desktop" onClick={pedirFechamento} disabled={encerrando}>{pode ? `Encerrar ${MESES[s.mes % 12]}` : 'Responder acontecimento'} <span aria-hidden="true">→</span></button>} />
+        {tab === 'gabinete' && <Gabinete s={s} onCatalogo={() => setModal({ k: 'catalogo' })} onEvento={(i) => atualiza(resolverEvento(s, i))} onPronun={() => atualiza(pronunciamento(s))} onEncerrar={pedirFechamento} irPara={irTab}
           onNegociar={() => { const id = s.medida!.id; const n = negociarPauta(s); atualiza(n); if (n.pautaLiberada) assinarMedida(id, n); }}
           onUrgencia={() => { const id = s.medida!.id; const n = pedirUrgencia(s); atualiza(n); if (n.pautaLiberada) assinarMedida(id, n); }}
           onDesistir={() => atualiza(desistirDaGaveta(s))} onConvocar={() => atualiza(convocarCongresso(s))}
@@ -383,9 +399,21 @@ export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario
       </main>
 
       <Dock tab={tab} irTab={irTab} pode={pode} encerrando={encerrando} mes={s.mes} novas={novas} crise={!!(s.ev && s.evRes == null)}
-        onCupula={() => { if (pode) encerrarMes(); else { irTab('gabinete'); setTimeout(() => document.querySelector('.crise')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80); } }} />
+        onEncerrar={pedirFechamento} onConta={() => setModal({ k: 'conta' })} />
       {virada && <Virada txt={virada} />}
 
+      {modal?.k === 'fechamento' && <Modal onFechar={() => setModal(null)} rotulo="Revisar encerramento do mês" estreito>
+        <span className="lbl">Antes de avançar</span><h2>Encerrar {MESES[s.mes % 12]}?</h2>
+        <p className="muted">A economia, as votações pendentes e os acontecimentos serão processados. Você verá um resumo do que mudou.</p>
+        <div className="revisao-mes">
+          <div><span>Medida do mês</span><b>{s.medida ? M[s.medida.id]?.n : 'Nenhuma medida escolhida'}</b></div>
+          <div><span>Acontecimento</span><b>{s.ev ? s.evRes != null ? 'Resposta registrada' : 'Aguarda resposta' : 'Sem resposta pendente'}</b></div>
+          <div><span>Sanções e indicações</span><b>{s.autografos.length + s.indicacoes.length} pendentes</b></div>
+        </div>
+        {!s.medida && <p className="muted">Você pode avançar sem assinar uma medida, mas perde a assinatura deste mês.</p>}
+        <button className="btn gold wide" onClick={() => { setModal(null); void encerrarMes(); }}>Confirmar encerramento</button>
+        <button className="btn ghost wide" onClick={() => setModal(null)}>Continuar neste mês</button>
+      </Modal>}
       {modal?.k === 'catalogo' && <Catalogo s={s} onFechar={() => setModal(null)} onAssinar={assinarMedida} areaInicial={modal.area} onCriar={(cfg) => { const r = criarPropria(s, cfg); atualiza(r.s); assinarMedida(r.id, r.s); }} />}
       {modal?.k === 'articula' && <Articulacao s={s} id={modal.id} onEmenda={(p) => atualiza(emendas(s, p))} onVotar={() => levarAoPlenario(modal.id)} onRetirar={() => setModal(null)} />}
       {modal?.k === 'votacao' && <Votacao s={modal.base} titulo={modal.titulo} sub={modal.sub} t={modal.t} onFim={() => { const r = modal.resolve; setModal(null); r(); }} />}
@@ -400,45 +428,33 @@ export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario
 
 /* ===================== peças ===================== */
 
-/**
- * Menu do celular: doca flutuante de vidro com seis abas e, no centro, a cúpula que encerra o mês.
- * O anel em volta da cúpula mostra quanto do mandato já passou.
- */
-function Dock({ tab, irTab, pode, encerrando, mes, novas, crise, onCupula }: {
-  tab: string; irTab: (t: string) => void; pode: boolean; encerrando: boolean; mes: number; novas: boolean; crise: boolean; onCupula: () => void;
+/** Quatro destinos frequentes e um menu complementar, com a passagem de mês separada. */
+function Dock({ tab, irTab, pode, encerrando, mes, novas, crise, onEncerrar, onConta }: {
+  tab: string; irTab: (t: string) => void; pode: boolean; encerrando: boolean; mes: number;
+  novas: boolean; crise: boolean; onEncerrar: () => void; onConta: () => void;
 }) {
-  const r = 29, c = 2 * Math.PI * r, prog = (mes + 1) / TOTAL_MESES;
-  const idx = TABS.findIndex(([id]) => id === tab);
-  const col = idx < 3 ? idx : idx + 1;
-  const botao = ([id, n]: [string, string]) => (
-    <button key={id} className="dock-b" aria-current={tab === id ? 'page' : undefined} onClick={() => irTab(id)}>
-      <span className="dock-ico">{ICO[id]}</span>
-      <span className="dock-n">{n}</span>
-      {((id === 'imprensa' && novas) || (id === 'gabinete' && crise && tab !== 'gabinete')) && <span className="badge" />}
-    </button>
-  );
-  return (
-    <nav className="dock" aria-label="Seções do jogo">
-      <div className="dock-in" style={{ ['--col' as string]: col }}>
-        <i className="dock-lente" aria-hidden="true" />
-        {TABS.slice(0, 3).map(botao)}
-        <button className={`cupula ${pode ? '' : 'trava'} ${encerrando ? 'gira' : ''}`} onClick={onCupula} disabled={encerrando}
-          aria-label={pode ? `Encerrar ${MESES[mes % 12]}` : 'Há uma crise esperando resposta'}>
-          <svg viewBox="0 0 66 66" aria-hidden="true" className="cupula-anel">
-            <circle cx="33" cy="33" r={r} className="trilho" />
-            <circle cx="33" cy="33" r={r} className="feito" strokeDasharray={c.toFixed(1)} strokeDashoffset={(c * (1 - prog)).toFixed(1)} transform="rotate(-90 33 33)" />
-          </svg>
-          <span className="cupula-c">
-            {pode
-              ? <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15a9 9 0 0 1 18 0" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M12 15V5M8.5 8.5 12 5l3.5 3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /><path d="M2 19h20" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
-              : <b>!</b>}
-          </span>
-          <span className="cupula-n">{pode ? MESES[mes % 12].slice(0, 3) : 'Crise'}</span>
+  const [mais, setMais] = useState(false);
+  const primarias = ['gabinete', 'economia', 'congresso', 'pais'];
+  return <>
+    <div className="navegacao-mobile">
+      <div className="avanco-mobile"><span>{mes + 1}<small> / 48 meses</small></span><button onClick={onEncerrar} disabled={encerrando} className={pode ? 'pronto' : 'pendente'}>{encerrando ? 'Encerrando…' : pode ? `Encerrar ${MESES[mes % 12]}` : 'Responder acontecimento'}<span aria-hidden="true">→</span></button></div>
+      <nav className="menu-mobile" aria-label="Seções do jogo">
+        {TABS.filter(([id]) => primarias.includes(id)).map(([id, nome]) => <button key={id} aria-current={tab === id ? 'page' : undefined} onClick={() => irTab(id)}>
+          {ICO[id]}<span>{nome}</span>{id === 'gabinete' && crise && <i className="badge" />}
+        </button>)}
+        <button aria-expanded={mais} aria-haspopup="dialog" aria-label="Mais seções" aria-current={!primarias.includes(tab) ? 'page' : undefined} onClick={() => setMais(true)}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg><span>Mais</span>{novas && <i className="badge" />}
         </button>
-        {TABS.slice(3).map(botao)}
-      </div>
-    </nav>
-  );
+      </nav>
+    </div>
+    {mais && <Modal onFechar={() => setMais(false)} rotulo="Mais seções do governo" estreito>
+      <div className="between"><div><span className="lbl">Explore seu mandato</span><h2>Mais seções</h2></div><button className="xbtn" onClick={() => setMais(false)} aria-label="Fechar menu">✕</button></div>
+      <div className="menu-complementar">{TABS.filter(([id]) => !primarias.includes(id)).map(([id,nome]) => <button key={id} onClick={() => { irTab(id); setMais(false); }}>
+        {ICO[id]}<span><b>{nome}</b><small>{id === 'poderes' ? 'STF, AGU, PGR, TCU e vetos' : 'Manchetes e reações dos políticos'}</small></span><span aria-hidden="true">→</span>
+      </button>)}<button onClick={() => { setMais(false); onConta(); }}><span><b>Sua conta</b><small>Mandatos, perfil e preferências</small></span><span aria-hidden="true">→</span></button></div>
+      <div className="between"><span className="muted">Aparência</span><TemaToggle /></div>
+    </Modal>}
+  </>;
 }
 
 /** Transição de um mês para o outro: o nome do novo mês atravessa a tela. */

@@ -1,8 +1,9 @@
 'use client';
 import { REAIS, ministroReal, realPorNome } from '@/engine/reais';
 import { CorridaEleitoral } from './Eleicao';
+import { AgendaMandato, PulsoMandato } from './PainelMandato';
 import { useCallback, useMemo, useState } from 'react';
-import { Hemiciclo, Spark } from '@/components/ui/basicos';
+import { Hemiciclo } from '@/components/ui/basicos';
 import GraficoPro from '@/components/ui/GraficoPro';
 import { Caricatura } from '@/components/ui/Caricatura';
 import { ehFeminino, ministro } from '@/engine/pessoas';
@@ -50,10 +51,15 @@ export function Gabinete({ s, onCatalogo, onEvento, onPronun, onEncerrar, irPara
   const pode = !ev || s.evRes != null;
   const D = useMemo(() => dicas(s), [s]);
   const m = s.medida ? M[s.medida.id] : null;
+  const [escolha, setEscolha] = useState<{ mes: number; evento: string; i: number } | null>(null);
+  const resposta = escolha?.mes === s.mes && escolha.evento === ev?.id ? escolha.i : null;
   return (
-    <div className="g2">
+    <>
+    <PulsoMandato s={s} irPara={irPara} />
+    <AgendaMandato s={s} onCatalogo={onCatalogo} irPara={irPara} />
+    <div className="g2 gabinete-colunas">
       <div className="col">
-        <section className="card despacho">
+        <section className="card despacho" id="despacho-mes" tabIndex={-1}>
           <div className="dou"><span>DIÁRIO OFICIAL DA UNIÃO</span><span>Brasília, 1º de {dataMes(s.mes)}</span></div>
           <h2 style={{ marginBottom: 10 }}>Despacho do mês</h2>
           {!m ? (
@@ -83,7 +89,7 @@ export function Gabinete({ s, onCatalogo, onEvento, onPronun, onEncerrar, irPara
         </section>
 
         {(s.autografos.length > 0 || s.indicacoes.length > 0 || tranca) && (
-          <section className="card mesa-pres">
+          <section className="card mesa-pres" id="mesa-presidente" tabIndex={-1}>
             <div className="head" style={{ marginBottom: 4 }}><h3>Na mesa do presidente</h3></div>
             <div className="opts">
               {s.autografos.map((a) => (
@@ -109,17 +115,20 @@ export function Gabinete({ s, onCatalogo, onEvento, onPronun, onEncerrar, irPara
         )}
 
         {ev && (
-          <section className="card crise">
+          <section className="card crise" id="decisao-crise" tabIndex={-1}>
             <div className="crise-img" style={{ ['--img' as string]: `url(/arte/${imagemEvento(ev.id)}.webp)` }} aria-hidden="true" />
             <div className="lbl tag">{['mesa', 'ldo'].includes(ev.id) ? 'Agenda institucional · exige decisão' : ev.id === 'tcu' ? 'Tribunal de Contas · exige resposta' : 'Crise · exige resposta'}</div>
             <h2 className="crise-t">{ev.t}</h2>
             <p className="muted" style={{ marginTop: 8 }}>{ev.x}</p>
             {s.evRes == null ? (
-              <div className="opts">{ev.o.map((o, i) => (
-                <button key={i} className="opt" onClick={() => onEvento(i)} disabled={!!o.cpMin && s.cp < o.cpMin}>
-                  <b>{o.t}</b><small>{o.d}</small><ChipsEfeito ef={o.ef} />
+              <div className="opts opcoes-crise">{ev.o.map((o, i) => (
+                <button key={i} className={`opt ${resposta === i ? 'selecionada' : ''}`} aria-pressed={resposta === i} onClick={() => setEscolha({ mes: s.mes, evento: ev.id, i })} disabled={!!o.cpMin && s.cp < o.cpMin}>
+                  <span className="opcao-topo"><span className="opcao-num">{String(i + 1).padStart(2, '0')}</span><b>{o.t}</b></span><small>{o.d}</small><ChipsEfeito ef={o.ef} />
+                  {!!o.cpMin && s.cp < o.cpMin && <small>Precisa de {o.cpMin} de capital político.</small>}
                 </button>
-              ))}</div>
+              ))}
+              {resposta !== null && <div className="confirmacao-decisao"><span className="lbl">Resposta selecionada</span><b>{ev.o[resposta].t}</b><p>Os efeitos serão aplicados ao confirmar esta decisão.</p><button className="btn gold wide" disabled={!!ev.o[resposta].cpMin && s.cp < ev.o[resposta].cpMin!} onClick={() => onEvento(resposta)}>Confirmar resposta</button></div>}
+              </div>
             ) : <div className="decidido" style={{ marginTop: 12 }}><span className="lbl">Decidido</span><div style={{ marginTop: 4, fontWeight: 600 }}>{ev.o[s.evRes].t}</div></div>}
           </section>
         )}
@@ -145,11 +154,6 @@ export function Gabinete({ s, onCatalogo, onEvento, onPronun, onEncerrar, irPara
           </div>
           {D.map(([c, t], i) => <div key={i} className={`dica ${c}`}><i /><span>{t}</span></div>)}
         </section>
-        <div className="kpis k2">
-          {([['PIB', s.econ.crescimento, s.hist.pib, '%'], ['Inflação', s.econ.ipca, s.hist.ipca, '%'], ['Desemprego', s.econ.desemprego, s.hist.desemprego, '%'], ['Dívida bruta', s.econ.dbgg, s.hist.dbgg, '%']] as const).map(([n, v, h]) => (
-            <div className="kpi" key={n}><span className="lbl">{n}</span><span className="v">{f(v)}%</span><Spark dados={[...h]} /></div>
-          ))}
-        </div>
         <section className="card">
           <div className="head" style={{ marginBottom: 4 }}><h3>Compromissos de campanha</h3></div>
           {s.comp.map((id) => { const c = COMPROMISSOS.find((x) => x.id === id)!; const ok = compromissoOk(s, id); return (
@@ -167,6 +171,7 @@ export function Gabinete({ s, onCatalogo, onEvento, onPronun, onEncerrar, irPara
         )}
       </div>
     </div>
+    </>
   );
 }
 

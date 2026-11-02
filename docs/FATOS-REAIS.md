@@ -48,3 +48,8 @@ Legenda: **ok** = conferido em fonte pública · **conferir** = provável, mas c
 | Alíquota de referência inicial de 27,5% | `engine/reforma.ts` | estimativa |
 | Eleição: votos de 2022 por UF e eleitorado (TSE) | `engine/eleicao.ts` | ok |
 | Dados econômicos do ponto de partida | `engine/fontes.ts` | ok, com fonte e data em cada item |
+
+## Mapa geográfico da interface
+- Contornos das 27 UFs: [IBGE, BR_UF_2025.zip](https://geoftp.ibge.gov.br/organizacao_do_territorio/malhas_territoriais/malhas_municipais/municipio_2025/Brasil/BR_UF_2025.zip), obtido em 02/11/2026, SIRGAS 2000. Simplificação cartográfica para exibição, sem finalidade de medição.
+- Conversão reproduzível em `scripts/converte-mapa.py`; saída em `components/jogo/malha-uf.ts`. O script usa pyshp na preparação, sem dependência adicional no aplicativo.
+- Antes de julho de 2029, o mapa mostra os percentuais de Lula no 2º turno de 2022 já registrados em `engine/eleicao.ts`, com identificação histórica. Não se trata de aprovação atual nem de pesquisa da partida. Depois disso, o mapa usa os valores simulados do motor.

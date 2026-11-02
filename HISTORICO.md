@@ -3,6 +3,15 @@
 O que já foi feito, em ordem, e as decisões que não devem ser desfeitas sem conversar com o dono do projeto.
 Acrescente uma entrada no topo a cada entrega.
 
+## 2026-11-02 · Agenda presidencial e interface intuitiva
+- Novo Gabinete com indicadores reais da partida, variação mensal e agenda que aponta a próxima ação.
+- Navegação móvel com quatro destinos e menu complementar; passagem de mês separada e com revisão.
+- Respostas às crises e assinaturas exigem confirmação explícita; filtros e busca no catálogo mantêm as restrições do motor.
+- Superfícies sólidas, tipografia legível, alvos de toque e foco de teclado nos diálogos. Início reorganizado com arte existente do OpenArt, sem geração nova.
+- Mapa com contornos simplificados da malha IBGE 2025, seleção por toque/teclado e leitura por estado. Antes das pesquisas, a base de 2022 aparece identificada como histórica, nunca como aprovação atual.
+- Motor, equilíbrio e formato dos saves preservados. A migração de salvamento da entrega anterior já foi aplicada e validada no Supabase República.
+- Verificação visual em 320px, 390px e computador feita pela prévia estática, com auditoria do DOM no navegador disponível; o script de auditoria foi atualizado para o novo menu.
+
 ## 2026-11-02 · Recuperação de senha e salvamento consistente
 - Corrigido o retorno PKCE da recuperação: `/redefinir-senha` passa pelo filtro de destinos internos.
 - Fila de salvamento com uma gravação por vez, repetição automática com espera progressiva e retomada ao voltar a conexão.

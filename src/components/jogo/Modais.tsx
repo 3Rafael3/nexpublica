@@ -77,18 +77,30 @@ function CriarProposta({ s, onCriar }: { s: EstadoJogo; onCriar: (cfg: ConfigPro
 export function Catalogo({ s, onFechar, onAssinar, onCriar, areaInicial = 'Todas' }: { s: EstadoJogo; onFechar: () => void; onAssinar: (id: string) => void; onCriar?: (cfg: ConfigPropria) => void; areaInicial?: string }) {
   const [area, setArea] = useState<string>(areaInicial);
   const [sel, setSel] = useState<string | null>(null);
+  const [busca, setBusca] = useState('');
+  const [instrumento, setInstrumento] = useState('Todos');
+  const [somenteDisponiveis, setSomenteDisponiveis] = useState(false);
+  const [confirmando, setConfirmando] = useState<string | null>(null);
   const proprias = (s.propostas ?? []).map((p) => p.medida);
-  const lista = [...MEDIDAS, ...proprias].filter((m) => area === 'Todas' || m.a === area);
+  const normalizar = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const lista = [...MEDIDAS, ...proprias].filter((m) => (area === 'Todas' || m.a === area)
+    && (instrumento === 'Todos' || m.tipo === instrumento)
+    && normalizar(`${m.n} ${m.d}`).includes(normalizar(busca.trim()))
+    && (!somenteDisponiveis || impedimento(s, m.id) == null));
   const previa = useMemo(() => (sel ? previaMedida(s, sel) : null), [s, sel]);
   return (
-    <Modal onFechar={onFechar}>
+    <Modal onFechar={onFechar} rotulo="Escolher a medida do mês">
       <div className="between" style={{ alignItems: 'flex-start' }}>
         <div><div className="lbl">Medida do mês · {dataMes(s.mes)}</div><h2 style={{ marginTop: 6 }}>O que o governo assina?</h2></div>
         <button className="xbtn" onClick={onFechar} aria-label="Fechar">✕</button>
       </div>
-      <div className="fchips">{[...AREAS, ...(proprias.length ? ['Propostas próprias'] : [])].map((a) => <button key={a} className="fchip" aria-pressed={area === a} onClick={() => { setArea(a); setSel(null); }}>{a}</button>)}</div>
+      <p className="muted catalogo-intro">Explore as propostas e revise custo, apoio e consequências antes de assinar.</p>
+      <div className="catalogo-busca"><div className="campo-f"><label htmlFor="buscar-medida">Buscar proposta</label><input id="buscar-medida" type="search" placeholder="Ex.: saúde, imposto, segurança…" value={busca} onChange={(e) => { setBusca(e.target.value); setSel(null); setConfirmando(null); }} /></div><div className="campo-f"><label htmlFor="tipo-medida">Instrumento</label><select id="tipo-medida" value={instrumento} onChange={(e) => { setInstrumento(e.target.value); setSel(null); setConfirmando(null); }}><option>Todos</option>{Object.entries(INSTR).map(([id, m]) => <option key={id} value={id}>{m.nome}</option>)}</select></div></div>
+      <div className="catalogo-contagem"><span aria-live="polite">{lista.length} {lista.length === 1 ? 'proposta encontrada' : 'propostas encontradas'}</span><label><input type="checkbox" checked={somenteDisponiveis} onChange={(e) => { setSomenteDisponiveis(e.target.checked); setSel(null); }} /> Disponíveis neste mês</label></div>
+      <div className="fchips">{[...AREAS, ...(proprias.length ? ['Propostas próprias'] : [])].map((a) => <button key={a} className="fchip" aria-pressed={area === a} onClick={() => { setArea(a); setSel(null); setConfirmando(null); }}>{a}</button>)}</div>
       {onCriar && <CriarProposta s={s} onCriar={onCriar} />}
-      <div className="stack" style={{ gap: 8 }}>
+      {!lista.length && <div className="catalogo-vazio"><h3>Nenhuma proposta com esses filtros</h3><p>Tente outro termo ou explore todas as áreas.</p><button className="btn ghost" onClick={() => { setBusca(''); setArea('Todas'); setInstrumento('Todos'); setSomenteDisponiveis(false); }}>Limpar filtros</button></div>}
+      <div className="stack" style={{ gap: 12 }}>
         {lista.map((m) => {
           const imp = impedimento(s, m.id);
           const bloq = imp != null;
@@ -99,8 +111,8 @@ export function Catalogo({ s, onFechar, onAssinar, onCriar, areaInicial = 'Todas
           const rito = RITOS[m.tipo];
           const chance = prev ? prev.camara.chance * prev.senado.chance : null;
           return (
-            <div key={m.id} className="medc" aria-expanded={aberto} style={{ opacity: bloq ? 0.45 : 1 }}>
-              <button style={{ textAlign: 'left', display: 'flex', flexDirection: 'column', gap: 5, width: '100%' }} disabled={bloq} onClick={() => setSel(aberto ? null : m.id)} aria-expanded={aberto}>
+            <div key={m.id} className={`medc ${aberto ? 'aberta' : ''}`} aria-expanded={aberto} style={{ opacity: bloq ? 0.45 : 1 }}>
+              <button style={{ textAlign: 'left', display: 'flex', flexDirection: 'column', gap: 5, width: '100%' }} disabled={bloq} onClick={() => { setSel(aberto ? null : m.id); setConfirmando(null); }} aria-expanded={aberto}>
                 <span className="between" style={{ width: '100%' }}><span className="t">{m.n}</span><span className={`pill ${m.tipo}`}>{m.tipo}</span></span>
                 <span className="muted" style={{ fontSize: 13.5 }}>{imp ?? m.d}</span>
               </button>
@@ -132,7 +144,8 @@ export function Catalogo({ s, onFechar, onAssinar, onCriar, areaInicial = 'Todas
                   {(m.tipo === 'PEC' || m.tipo === 'PLP') && s.mes < 12 && <p className="up" style={{ fontSize: 13 }}>Lua de mel: até dezembro de 2027 o Congresso dá apoio extra a reformas.</p>}
                   {(chanceGaveta(s, m.tipo) > 0.1 || chanceGavetaSenado(s, m.tipo) > 0.1) && <p className="muted" style={{ fontSize: 13 }}>Chance de ficar sem pauta: <b className="num">{Math.round(chanceGaveta(s, m.tipo) * 100)}%</b> na Câmara ({s.presCamara.p}) e <b className="num">{Math.round(chanceGavetaSenado(s, m.tipo) * 100)}%</b> no Senado ({s.presSenado.p}).</p>}
                   <ChipsEfeito ef={m.ef} />
-                  <button className="btn gold wide" onClick={() => onAssinar(m.id)}>{m.tipo === 'Decreto' || m.tipo === 'MP' ? 'Assinar' : 'Assinar e articular os votos'}</button>
+                  {confirmando === m.id ? <div className="confirmacao-decisao"><span className="lbl">Revisão final</span><b>{m.n}</b><p>{m.tipo === 'Decreto' || m.tipo === 'MP' ? 'A assinatura aplica os efeitos previstos e usa a sua medida deste mês.' : 'A assinatura usa a sua medida deste mês. O próximo passo é articular os votos no Congresso.'}</p><button className="btn gold wide" onClick={() => onAssinar(m.id)}>Confirmar assinatura</button><button className="btn ghost wide" onClick={() => setConfirmando(null)}>Voltar à proposta</button></div>
+                    : <button className="btn gold wide" onClick={() => setConfirmando(m.id)}>Revisar e assinar {m.tipo === 'Decreto' ? 'decreto' : m.tipo === 'MP' ? 'medida provisória' : 'proposta'}</button>}
                 </>
               )}
             </div>

@@ -1,4 +1,6 @@
 'use client';
+import { useId, useState } from 'react';
+import { MALHA_UF } from './malha-uf';
 import { Caricatura } from '@/components/ui/Caricatura';
 import GraficoPro from '@/components/ui/GraficoPro';
 import { REGIOES, SIGLAS_UF, UF_DADOS, porRegiao } from '@/engine/eleicao';
@@ -11,25 +13,47 @@ const corUF = (v: number) => {
   return `color-mix(in srgb, ${v >= 50 ? 'var(--verde)' : 'var(--red)'} ${Math.round(28 + m * 62)}%, var(--panel2))`;
 };
 
-/** Mapa do Brasil em quadrados (um por UF, na posição aproximada), com a votação do governo. */
-export function MapaUF({ uf, rotulo }: { uf: Record<string, number>; rotulo: string }) {
+/** Contornos geográficos do IBGE; os valores continuam sendo calculados pelo motor. */
+export function MapaUF({ uf, rotulo, historico = false }: { uf: Record<string, number>; rotulo: string; historico?: boolean }) {
+  const id = useId();
+  const [selecionada, setSelecionada] = useState('SP');
+  const u = UF_DADOS[selecionada];
+  const valor = uf[selecionada];
   const ganha = SIGLAS_UF.filter((k) => uf[k] >= 50).length;
-  return (
-    <figure className="mapa-uf" aria-label={`${rotulo}: governo vence em ${ganha} de 27 estados`}>
-      <div className="mapa-grade">
-        {SIGLAS_UF.map((k, i) => {
-          const u = UF_DADOS[k];
-          return (
-            <div key={k} className="mapa-q" title={`${u.nome}: ${f(uf[k])}% para o governo`}
-              style={{ gridColumn: u.pos[0] + 1, gridRow: u.pos[1] + 1, background: corUF(uf[k]), animationDelay: `${i * 25}ms` }}>
-              <b>{k}</b><small className="num">{Math.round(uf[k])}</small>
-            </div>
-          );
+  const externas: Record<string, [number, number]> = { RN: [20,-7], PB: [28,0], PE: [35,7], AL: [26,5], SE: [24,13], ES: [20,0], RJ: [22,8], DF: [18,-8] };
+  return <figure className="mapa-geografico" aria-labelledby={`${id}-titulo`}>
+    <figcaption id={`${id}-titulo`}>{rotulo}</figcaption>
+    <div className="mapa-interativo">
+      <svg viewBox="0 0 540 510" className="mapa-brasil" role="group" aria-label="Mapa interativo dos 26 estados e do Distrito Federal">
+        {SIGLAS_UF.map((k) => {
+          const m = MALHA_UF[k], estado = UF_DADOS[k];
+          return <path key={k} d={m.d} fill={corUF(uf[k])} fillRule="evenodd" role="button" tabIndex={0} aria-pressed={selecionada === k}
+            aria-label={`${estado.nome}: ${f(uf[k])}% ${historico ? 'para Lula em 2022' : 'para o governo, simulado'}`}
+            className={selecionada === k ? 'selecionado' : ''} onClick={() => setSelecionada(k)} onFocus={() => setSelecionada(k)}
+            onPointerEnter={(e) => { if (e.pointerType === 'mouse') setSelecionada(k); }}
+            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelecionada(k); } }}>
+            <title>{estado.nome} · {f(uf[k])}%</title>
+          </path>;
         })}
+        {SIGLAS_UF.map((k) => {
+          const m = MALHA_UF[k], off = externas[k] ?? [0,0];
+          return <g key={k} className="mapa-rotulo" aria-hidden="true">{externas[k] && <line x1={m.x} y1={m.y} x2={m.x+off[0]} y2={m.y+off[1]} />}<text x={m.x+off[0]} y={m.y+off[1]}>{k}</text></g>;
+        })}
+      </svg>
+      <div className="mapa-detalhe">
+        <label htmlFor={`${id}-estado`} className="lbl">Explore um estado</label>
+        <select id={`${id}-estado`} value={selecionada} onChange={(e) => setSelecionada(e.target.value)}>{SIGLAS_UF.map((k) => <option key={k} value={k}>{UF_DADOS[k].nome} · {k}</option>)}</select>
+        <div className="mapa-leitura" aria-live="polite"><span>{u.regiao}</span><h3>{u.nome}</h3><b className="num">{f(valor)}<small>%</small></b><p>{historico ? 'Votos válidos de Lula no 2º turno de 2022.' : 'Votos válidos projetados para o candidato do governo.'}</p>
+          <div className="mapa-barra"><i style={{ width: `${valor}%` }} /></div>
+          {!historico && <small>{valor >= 50 ? 'Governo à frente' : 'Oposição à frente'} nesta simulação</small>}
+        </div>
+        <div className="mapa-escala"><span>Menos de 50%</span><i /><span>Mais de 50%</span></div>
+        <p className="dim">{historico ? `Lula liderou em ${ganha} das 27 UFs em 2022.` : `Governo à frente em ${ganha} das 27 UFs. Resultado simulado.`}</p>
       </div>
-      <figcaption>{rotulo} · governo vence em {ganha} de 27 estados · números em % dos votos válidos</figcaption>
-    </figure>
-  );
+    </div>
+    <details className="help"><summary>Ver valores de todos os estados</summary><div className="mapa-tabela">{SIGLAS_UF.map((k) => <button key={k} onClick={() => setSelecionada(k)}><span>{UF_DADOS[k].nome}</span><b className="num">{f(uf[k])}%</b></button>)}</div></details>
+    <p className="mapa-fonte">Contornos: IBGE, malha 2025 simplificada. Base eleitoral: TSE, 2022. {historico ? 'Dados históricos; não representam aprovação atual.' : 'As cores e os números acompanham a sua partida.'}</p>
+  </figure>;
 }
 
 function Regioes({ uf }: { uf: Record<string, number> }) {
@@ -68,7 +92,12 @@ function Duelo({ s, gov, nomeGov, nomeOpo, partidoOpo }: { s: EstadoJogo; gov: n
 /** Aba País: a corrida de 2030, com pesquisas mensais e o mapa projetado pela última pesquisa. */
 export function CorridaEleitoral({ s }: { s: EstadoJogo }) {
   const ps = s.pesquisas ?? [];
-  if (s.urna || !ps.length) return null;
+  if (s.urna) return null;
+  if (!ps.length) return <section className="card">
+    <div className="head"><h2>O Brasil, estado por estado</h2><span className="pill real">Base histórica · 2022</span></div>
+    <p className="muted" style={{ fontSize: 14, marginBottom: 18 }}>Conheça o ponto de partida regional do modelo. A corrida eleitoral da sua partida aparece aqui a partir de julho de 2029.</p>
+    <MapaUF uf={Object.fromEntries(SIGLAS_UF.map((k) => [k, UF_DADOS[k].esq2022]))} rotulo="Segundo turno presidencial de 2022" historico />
+  </section>;
   const c = candidatos2030(s);
   const ult = ps[ps.length - 1];
   const uf = mapaEleitoral(s, ult.gov);

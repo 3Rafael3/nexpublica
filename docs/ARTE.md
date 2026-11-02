@@ -26,3 +26,6 @@ python3 scripts/converte-imagens.py <pasta-com-jpgs> public/arte            # We
 python3 scripts/converte-imagens.py <pasta-com-jpgs> public/rostos --rosto  # recorte do rosto, 384px
 sh scripts/otimiza-video.sh original.mp4 public/arte/video/nome.mp4         # ida e volta, 960px, H.264, sem áudio
 ```
+
+## Interface de novembro de 2026
+A revisão da agenda presidencial reutiliza as ilustrações, caricaturas e vídeos já existentes no OpenArt e no repositório. Não houve novas gerações nem gasto de créditos. Os títulos das seções ficam sobre superfície sólida; a arte tem sua própria área.
