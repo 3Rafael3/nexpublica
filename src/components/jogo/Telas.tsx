@@ -1,4 +1,5 @@
 'use client';
+import { moedaBilhoes } from '@/lib/valores';
 import { REAIS, ministroReal, realPorNome } from '@/engine/reais';
 import { identidadePolitica } from '@/engine/federacao';
 import { CorridaEleitoral } from './Eleicao';
@@ -16,10 +17,10 @@ import { COMPROMISSOS, ELEICAO_MES, G, GRUPOS, M, MESES, MUNICIPAL, P, PARTIDOS,
 import { probSim } from '@/engine/congresso';
 import { FATORES, NOME_FATOR } from '@/engine/opiniao';
 
-export function ChipsEfeito({ ef }: { ef: Efeito }) {
+export function ChipsEfeito({ ef, pibNominal }: { ef: Efeito; pibNominal?:number }) {
   const out: [string, boolean][] = [];
   if (ef.g) for (const [k, v] of Object.entries(ef.g)) out.push([`${v! > 0 ? '+' : '−'}${Math.abs(v!)} ${k === 'todos' ? 'Todos' : G[k as keyof typeof G].nome}`, v! > 0]);
-  if (ef.despesa) for (const [, v] of Object.entries(ef.despesa)) out.push([`${v! > 0 ? '+' : '−'}R$ ${Math.round(Math.abs(v!) * 134)} bi/ano de gasto`, v! < 0]);
+  if (ef.despesa) for (const [, v] of Object.entries(ef.despesa)) out.push([`${v! > 0 ? '+' : '−'}${pibNominal?moedaBilhoes(Math.abs(v!)*pibNominal/100):`${f(Math.abs(v!),2)}% do PIB`}/ano de gasto`, v! < 0]);
   if (ef.aliquota) for (const [, v] of Object.entries(ef.aliquota)) out.push([v! > 1 ? 'Mais imposto' : 'Menos imposto', v! < 1]);
   if (ef.risco) out.push([`Risco-país ${ef.risco > 0 ? '+' : '−'}${Math.abs(ef.risco)}`, ef.risco < 0]);
   if (ef.oferta) out.push([ef.oferta > 0 ? 'Pressiona a inflação' : 'Alivia a inflação', ef.oferta < 0]);
@@ -124,7 +125,7 @@ export function Gabinete({ s, onCatalogo, onEvento, onPronun, onEncerrar, irPara
             {s.evRes == null ? (
               <div className="opts opcoes-crise">{ev.o.map((o, i) => (
                 <button key={i} className={`opt ${resposta === i ? 'selecionada' : ''}`} aria-pressed={resposta === i} onClick={() => setEscolha({ mes: s.mes, evento: ev.id, i })} disabled={!!o.cpMin && s.cp < o.cpMin}>
-                  <span className="opcao-topo"><span className="opcao-num">{String(i + 1).padStart(2, '0')}</span><b>{o.t}</b></span><small>{o.d}</small><ChipsEfeito ef={o.ef} />
+                  <span className="opcao-topo"><span className="opcao-num">{String(i + 1).padStart(2, '0')}</span><b>{o.t}</b></span><small>{o.d}</small><ChipsEfeito ef={o.ef} pibNominal={s.econ.pibNominal} />
                   {!!o.cpMin && s.cp < o.cpMin && <small>Precisa de {o.cpMin} de capital político.</small>}
                 </button>
               ))}

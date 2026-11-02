@@ -15,6 +15,9 @@ import type { DespesaId, ReceitaId } from './economia';
 import type { Juridico } from './processo';
 
 export interface ConfigPropria {
+  gastos?: Partial<Record<DespesaId,number>>;
+  desenvolvimento?: boolean;
+  revoga?: string;
   titulo: string;
   tipo: Instrumento;
   /** mudança de gasto em uma rubrica, em % do PIB por ano (negativa corta) */
@@ -51,7 +54,7 @@ const TRIBUTO: Record<ReceitaId, { g: Partial<Record<GrupoId, number>>; indireto
 const DECRETO_PODE: ReceitaId[] = ['ipi', 'iof', 'importacao'];
 const DISTRIBUI: DespesaId[] = ['bolsa', 'assistencia'];
 
-export interface Proposta { medida: Medida & { distribui?: boolean }; juridico: Juridico; avisos: string[] }
+export interface Proposta { medida: Medida & { distribui?: boolean; revoga?:string }; juridico: Juridico; avisos: string[] }
 
 /** Traduz a proposta em medida do catálogo, com efeitos, ideologia e risco jurídico. */
 export function montarPropria(cfg: ConfigPropria, id: string): Proposta {
@@ -86,8 +89,22 @@ export function montarPropria(cfg: ConfigPropria, id: string): Proposta {
   }
   if (cfg.publico) soma(cfg.publico, 3);
 
+  if(cfg.gastos) for(const [k,valor] of Object.entries(cfg.gastos)) {
+    if(!(k in GASTO)||!Number.isFinite(valor))continue;
+    const delta=clamp(valor!,-1,2);
+    const parte=montarPropria({titulo:cfg.titulo,tipo:cfg.tipo,gasto:{k:k as DespesaId,delta}},id+'-parte');
+    ef.despesa={...ef.despesa,[k]:((ef.despesa?.[k as DespesaId])??0)+delta};
+    ef.demanda=(ef.demanda??0)+(parte.medida.ef.demanda??0);
+    ef.risco=(ef.risco??0)+(parte.medida.ef.risco??0);
+    for(const [gr,v]of Object.entries(parte.medida.ef.g??{}))soma(gr as GrupoId,clamp(v??0,-6,6));
+  }
+  if(cfg.desenvolvimento) {
+    const investimento=Math.max(0,ef.despesa?.investimento??0),educacao=Math.max(0,ef.despesa?.educacao??0);
+    ef.depois={meses:12,rotulo:'Maturação estimada do programa de desenvolvimento',potencial:Math.min(.25,investimento*.12+educacao*.08)};
+    avisos.push('Programa fictício: metas de desenvolvimento não garantem convergência à renda de países ricos. Despesas exigem autorização orçamentária, capacidade de execução e espaço fiscal; ganhos de produtividade são estimados e defasados.');
+  }
   // regras de cada instrumento
-  const criaGasto = (cfg.gasto?.delta ?? 0) > 0;
+  const criaGasto = Object.values(ef.despesa??{}).some(v=>(v??0)>0);
   const tributoFora = cfg.tributo && Math.abs(cfg.tributo.delta) > 1e-9 && !DECRETO_PODE.includes(cfg.tributo.k);
   if (cfg.tipo === 'Decreto' && (criaGasto || tributoFora)) {
     risco = 0.75; pdl = true;
@@ -104,17 +121,17 @@ export function montarPropria(cfg: ConfigPropria, id: string): Proposta {
     risco = 0.05;
     motivo = 'Emenda constitucional só cai no STF se ferir cláusula pétrea (art. 60, §4º).';
   }
-  const distribui = !!cfg.gasto && cfg.gasto.delta > 0 && DISTRIBUI.includes(cfg.gasto.k);
+  const distribui = DISTRIBUI.some(k=>(ef.despesa?.[k]??0)>0);
   if (distribui) avisos.push('Em 2030, ano de eleição, ampliar programa que distribui benefício é vedado (Lei 9.504/1997, art. 73, §10).');
 
   const titulo = cfg.titulo.trim().slice(0, 90) || 'Proposta do governo';
   const partes: string[] = [];
-  if (ef.despesa) { const [k, v] = Object.entries(ef.despesa)[0]; partes.push(`${(v ?? 0) > 0 ? 'mais' : 'menos'} ${Math.abs(v ?? 0).toLocaleString('pt-BR')}% do PIB por ano em ${k}`); }
+  if (ef.despesa) for(const [k,v] of Object.entries(ef.despesa)) if(v) partes.push(`${v > 0 ? 'mais' : 'menos'} ${Math.abs(v).toLocaleString('pt-BR')}% do PIB por ano em ${k}`);
   if (ef.aliquota) { const [k, v] = Object.entries(ef.aliquota)[0]; partes.push(`${(v ?? 1) > 1 ? 'alta' : 'corte'} de ${Math.round(Math.abs((v ?? 1) - 1) * 100)}% em ${k}`); }
-  const medida: Medida & { distribui?: boolean } = {
+  const medida: Medida & { distribui?: boolean; revoga?:string } = {
     id, a: 'Propostas próprias', n: titulo, tipo: cfg.tipo, ideo: Math.round(clamp(ideo, -1.8, 1.8) * 10) / 10,
     d: partes.length ? `Proposta do governo: ${partes.join(' e ')}.` : 'Proposta do governo, sem efeito fiscal direto.',
-    base: motivo, ef, distribui,
+    base: motivo, ef, distribui, ...(cfg.revoga?{revoga:cfg.revoga}:{}),
   };
   return { medida, juridico: { risco, motivo, pdl }, avisos };
 }

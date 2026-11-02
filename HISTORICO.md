@@ -3,6 +3,14 @@
 O que já foi feito, em ordem, e as decisões que não devem ser desfeitas sem conversar com o dono do projeto.
 Acrescente uma entrada no topo a cada entrega.
 
+## 2026-11-02 · Central de comando e desenvolvimento nacional
+- Nova hierarquia visual dos mandatos, progresso de 48 meses, ações principais e laboratório econômico responsivo.
+- Valores monetários passam a usar a unidade correspondente ao montante; percentuais e eixos de gráficos mantêm unidades próprias.
+- Programa fictício Brasil 2035 com carteira de oito rubricas de despesa anual e comparação com a folga fiscal. Investimento e educação contribuem para ganho potencial estimado após 12 meses; a conclusão não garante renda de país desenvolvido.
+- Propostas nas sete rubricas tributárias agregadas, com custo estático explicitado, rito legislativo e defasagens existentes.
+- Revogação de medidas vigentes: leis exigem lei; matérias complementares, PLP. Efeitos tributários ainda não vigentes são cancelados sem reduzir a carga corrente; efeitos modelados reversíveis são desfeitos e custos passados permanecem.
+- Novos campos opcionais das propostas preservam saves antigos. Carteiras de despesas respeitam as vedações eleitorais existentes.
+
 ## 2026-11-02 · Agenda, tramitação persistente e Federação
 - Base nominal dos 27 governadores eleitos em 2026, com partido real, código TSE, fonte e posse em6/1/2027.
 - Agenda de três compromissos estratégicos por rodada: múltiplos despachos, comissões, pauta e cooperação por UF. Saves antigos continuam compatíveis.
@@ -32,6 +40,14 @@ Acrescente uma entrada no topo a cada entrega.
 - A votação animada percorre todas as etapas calculadas pelo motor: Câmara, Senado, dois turnos de PEC e retorno à Câmara quando necessário. Votos secretos continuam sem identificação individual.
 - Senado ganha painel próprio com hemiciclo, seleção nominal e previsões; a página inicial apresenta os 20 destaques editoriais, mantendo os demais retratos genéricos.
 - Testes cobrem a integridade nominal, três senadores por UF, bancadas, fontes eleitorais e contagens nas duas Casas.
+
+## 2026-11-02 · Central de comando e desenvolvimento nacional
+- Nova hierarquia visual dos mandatos, progresso de 48 meses, ações principais e laboratório econômico responsivo.
+- Valores monetários passam a usar a unidade correspondente ao montante; percentuais e eixos de gráficos mantêm unidades próprias.
+- Programa fictício Brasil 2035 com carteira de oito rubricas de despesa anual e comparação com a folga fiscal. Investimento e educação contribuem para ganho potencial estimado após 12 meses; a conclusão não garante renda de país desenvolvido.
+- Propostas nas sete rubricas tributárias agregadas, com custo estático explicitado, rito legislativo e defasagens existentes.
+- Revogação de medidas vigentes: leis exigem lei; matérias complementares, PLP. Efeitos tributários ainda não vigentes são cancelados sem reduzir a carga corrente; efeitos modelados reversíveis são desfeitos e custos passados permanecem.
+- Novos campos opcionais das propostas preservam saves antigos. Carteiras de despesas respeitam as vedações eleitorais existentes.
 
 ## 2026-11-02 · Agenda presidencial e interface intuitiva
 - Novo Gabinete com indicadores reais da partida, variação mensal e agenda que aponta a próxima ação.

@@ -10,6 +10,7 @@ import FederacaoPainel from './FederacaoPainel';
 import { ProjetosEmCurso, RotinaPresidencial } from './GestaoPainel';
 import { conversarGovernador, despachar, movimentarProjeto, vagasAgenda } from '@/engine/gestao';
 import EconomiaPainel from './EconomiaPainel';
+import LaboratorioEconomico from './LaboratorioEconomico';
 import { Congresso, Gabinete, Imprensa, Pais } from './Telas';
 import { Poderes } from './Poderes';
 import { Articulacao, Catalogo, Final, IndicacaoModal, Resumo, Sancao, Votacao } from './Modais';
@@ -405,7 +406,7 @@ export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario
           onDesistir={() => atualiza(desistirDaGaveta(s))} onConvocar={() => atualiza(convocarCongresso(s))}
           onSancao={(n) => setModal({ k: 'sancao', n })} onIndicacao={(cargo) => setModal({ k: 'indicacao', cargo })} onVotarMP={votarMPAgora} />}
         {tab === 'poderes' && <Poderes s={s} onCatalogo={(area) => setModal({ k: 'catalogo', area })} onAGU={(n) => atualiza(reforcarAGU(s, n))} onAjuizar={(i) => atualiza(ajuizar(s, i))} onSancao={(n) => setModal({ k: 'sancao', n })} onIndicacao={(cargo) => setModal({ k: 'indicacao', cargo })} onVotarMP={votarMPAgora} />}
-        {tab === 'economia' && <EconomiaPainel s={s} acoes={{ aliquota: (k, v) => atualiza(ajustarAliquota(s, k, v)), dotacao: (k, v) => atualiza(ajustarDotacao(s, k, v)), selic: (v) => atualiza(pedirSelic(s, v)), reservas: (v) => atualiza(sugerirReservas(s, v)) }} />}
+        {tab === 'economia' && <>{avisoGestao&&<p role="alert" className="erro">{avisoGestao}</p>}<LaboratorioEconomico s={s} onPropor={cfg=>{const r=criarPropria(s,cfg);assinarMedida(r.id,r.s);}}/><EconomiaPainel s={s} acoes={{ aliquota: (k, v) => atualiza(ajustarAliquota(s, k, v)), dotacao: (k, v) => atualiza(ajustarDotacao(s, k, v)), selic: (v) => atualiza(pedirSelic(s, v)), reservas: (v) => atualiza(sugerirReservas(s, v)) }} /></>}
         {tab === 'congresso' && <><ProjetosEmCurso s={s} onSancao={n=>setModal({k:'sancao',n})} onAcao={async(id,acao)=>{
           const r=movimentarProjeto(s,id,acao);if(r.erro)return r.erro;
           if(r.t)await mostraVotacao(M[s.gestao!.projetos.find(p=>p.id===id)!.medida].n,r.t,s,'Etapa do projeto · resultado simulado');
@@ -499,23 +500,23 @@ function TopoSimples({ usuario, onConta, local }: { usuario: Usuario; onConta: (
   );
 }
 
-function ListaMandatos({ lista, onAbrir, onNovo, onAbandonar }: { lista: ResumoMandato[]; onAbrir: (id: string) => void; onNovo: () => void; onAbandonar: (id: string) => void }) {
+export function ListaMandatos({ lista, onAbrir, onNovo, onAbandonar }: { lista: ResumoMandato[]; onAbrir: (id: string) => void; onNovo: () => void; onAbandonar: (id: string) => void }) {
   const [confirma, setConfirma] = useState<string | null>(null);
   const ativos = lista.filter((m) => m.status === 'ativo');
   const encerrados = lista.filter((m) => m.status === 'encerrado');
   const campo = (id: string) => ESPECTROS.find((e) => e.id === id)?.nome ?? id;
   return (
-    <div className="posse">
-      <div><span className="eyebrow">Seus mandatos</span><h1 style={{ marginTop: 12 }}>De volta ao Planalto.</h1></div>
+    <div className="posse central-mandatos">
+      <header className="mandatos-hero"><div><span className="eyebrow">República · central de comando</span><h1>Seu próximo capítulo<br/>começa no Planalto.</h1><p>Retome suas decisões, acompanhe seu legado e desenhe um novo futuro para o país.</p></div><div className="mandatos-emblema" aria-hidden="true">BR<span>ORDEM / PROGRESSO</span></div></header><div className="mandatos-numeros"><div><b>{ativos.length.toString().padStart(2,'0')}</b><span>Mandatos ativos</span></div><div><b>{encerrados.length.toString().padStart(2,'0')}</b><span>Legados registrados</span></div><div><b>48</b><span>Meses para fazer história</span></div></div>
       <section className="card">
         <div className="head"><h2>Em andamento</h2><button className="btn gold sm" onClick={onNovo} disabled={ativos.length >= 6}>Novo mandato</button></div>
         {!ativos.length && <p className="muted">Nenhum mandato em andamento.</p>}
         {ativos.map((m) => (
-          <div className="mandato-l" key={m.id}>
-            <div><b>{m.nome_presidente}</b><div className="muted" style={{ fontSize: 13 }}>{campo(m.campo)} · {DIFS[m.dificuldade as DifId]?.nome} · {dataMes(m.mes)}</div></div>
+          <div className="mandato-l mandato-cartao" key={m.id}>
+            <div><span className="lbl">Presidência da República</span><h3>{m.nome_presidente}</h3><div className="mandato-progresso" aria-label={`Mês ${m.mes+1} de 48`}><i style={{width:`${Math.min(100,(m.mes+1)/48*100)}%`}}/></div><div className="muted" style={{ fontSize: 13 }}>{campo(m.campo)} · {DIFS[m.dificuldade as DifId]?.nome} · {dataMes(m.mes)}</div></div>
             <div className="row">
-              <button className="btn ghost sm" style={{ color: 'var(--red)' }} onClick={() => (confirma === m.id ? onAbandonar(m.id) : setConfirma(m.id))}>{confirma === m.id ? 'Confirmar' : 'Abandonar'}</button>
-              <button className="btn gold sm" onClick={() => onAbrir(m.id)}>Continuar</button>
+              <button className="btn ghost sm" style={{ color: 'var(--red)' }} onClick={() => (confirma === m.id ? onAbandonar(m.id) : setConfirma(m.id))}>{confirma === m.id ? 'Confirmar abandono' : 'Abandonar'}</button>
+              <button className="btn gold sm" onClick={() => onAbrir(m.id)}>Retomar governo →</button>
             </div>
           </div>
         ))}
@@ -525,7 +526,7 @@ function ListaMandatos({ lista, onAbrir, onNovo, onAbandonar }: { lista: ResumoM
           <div className="head"><h2>Mandatos encerrados</h2></div>
           {encerrados.map((m) => (
             <div className="mandato-l" key={m.id}>
-              <div><b>{m.nome_presidente}</b><div className="muted" style={{ fontSize: 13 }}>{campo(m.campo)} · {m.resultado}</div></div>
+              <div><span className="lbl">Presidência da República</span><h3>{m.nome_presidente}</h3><div className="mandato-progresso" aria-label={`Mês ${m.mes+1} de 48`}><i style={{width:`${Math.min(100,(m.mes+1)/48*100)}%`}}/></div><div className="muted" style={{ fontSize: 13 }}>{campo(m.campo)} · {m.resultado}</div></div>
               <button className="btn ghost sm" onClick={() => onAbrir(m.id)}><span className="num" style={{ color: 'var(--ouro-txt)' }}>{m.letra} · {m.nota}</span></button>
             </div>
           ))}

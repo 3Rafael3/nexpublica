@@ -367,11 +367,14 @@ export function aplicarEfeito(s: EstadoJogo, ef: Efeito, src?: string, sinal: 1 
 
 function revogar(s: EstadoJogo, id: string) {
   const m = M[id];
+  if(!m||!s.vig.some(v=>v.id===id))return;
+  const diferidas=new Set(s.pend.filter(p=>p.src===id).flatMap(p=>Object.keys(p.ef.aliquota??{})));
   s.vig = s.vig.filter((v) => v.id !== id);
   s.pend = s.pend.filter((p) => p.src !== id);
   s.econ.pendentes = s.econ.pendentes.filter((p) => !p.rotulo.startsWith(m.n));
   const { depois: _d, potencial: _p, divida: _dv, ...reversivel } = m.ef;
-  aplicarEfeito(s, reversivel, undefined, -1);
+  const aliquota=Object.fromEntries(Object.entries(reversivel.aliquota??{}).filter(([k])=>!diferidas.has(k)));
+  aplicarEfeito(s, {...reversivel,aliquota}, undefined, -1);
 }
 
 /* ---------- medidas ---------- */
@@ -404,6 +407,15 @@ export const mpTrancando = (s: EstadoJogo) => (congressoVotando(s) ? s.mps.find(
 /** Motivo pelo qual a medida não pode ser assinada agora, ou null. */
 export function impedimento(s: EstadoJogo, id: string): string | null {
   const m = M[id];
+  if(!m)return 'Medida não encontrada.';
+  const alvo=(m as Medida & {revoga?:string}).revoga;
+  if(alvo){
+    const original=M[alvo];
+    if(!original||!s.vig.some(v=>v.id===alvo))return 'A medida selecionada não está mais em vigor.';
+    if(!['Decreto','PL','PLP'].includes(original.tipo))return 'Este instrumento exige um procedimento próprio de revisão.';
+    if(original.tipo!=='Decreto'&&!['PL','PLP'].includes(m.tipo))return 'Revogar uma lei exige nova lei aprovada pelo Congresso.';
+    if(original.tipo==='PLP'&&m.tipo!=='PLP')return 'A matéria complementar precisa de projeto de lei complementar.';
+  }
   if (s.gestao?.projetos.some(p=>p.medida===id && p.fase!=='encerrado')) return 'Este projeto já está em tramitação. Acompanhe-o no Congresso.';
   if (emVigor(s, id)) return 'Já está em vigor.';
   if (s.mps.some((x) => x.id === id)) return 'A medida provisória ainda tramita no Congresso.';
@@ -440,6 +452,8 @@ export function chanceGavetaSenado(s: EstadoJogo, tipo: Instrumento) {
 }
 
 function entrarEmVigor(s: EstadoJogo, id: string) {
+  const alvo=(M[id] as typeof M[string]&{revoga?:string}).revoga;
+  if(alvo)revogar(s,alvo);
   s.vig.push({ id, mes: s.mes }); s.usadas[id] = s.mes; aplicarEfeito(s, M[id].ef, id);
   if (id === 'congela') s.congelou.push(ano(s.mes));
 }

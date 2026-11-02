@@ -63,7 +63,7 @@ function CriarProposta({ s, onCriar }: { s: EstadoJogo; onCriar: (cfg: ConfigPro
           {prev && <div><span>Chance no Congresso</span><b className="num">{Math.round(prev.camara.chance * prev.senado.chance * 100)}%</b></div>}
           <div><span>Aprovação</span><b style={{ fontSize: 12.5, textAlign: 'right' }}>{QUORUM_CURTO[tipo]}</b></div>
         </div>
-        <ChipsEfeito ef={p.medida.ef} />
+        <ChipsEfeito ef={p.medida.ef} pibNominal={s.econ.pibNominal} />
         <p className="muted" style={{ fontSize: 12.5 }}>{p.juridico.motivo}</p>
         {p.avisos.map((a) => <p key={a} className="down" style={{ fontSize: 12.5 }}>{a}</p>)}
       </div>}
@@ -144,7 +144,7 @@ export function Catalogo({ s, onFechar, onAssinar, onCriar, areaInicial = 'Todas
                   ) : null; })()}
                   {(m.tipo === 'PEC' || m.tipo === 'PLP') && s.mes < 12 && <p className="up" style={{ fontSize: 13 }}>Lua de mel: até dezembro de 2027 o Congresso dá apoio extra a reformas.</p>}
                   {(chanceGaveta(s, m.tipo) > 0.1 || chanceGavetaSenado(s, m.tipo) > 0.1) && <p className="muted" style={{ fontSize: 13 }}>Chance de ficar sem pauta: <b className="num">{Math.round(chanceGaveta(s, m.tipo) * 100)}%</b> na Câmara ({s.presCamara.p}) e <b className="num">{Math.round(chanceGavetaSenado(s, m.tipo) * 100)}%</b> no Senado ({s.presSenado.p}).</p>}
-                  <ChipsEfeito ef={m.ef} />
+                  <ChipsEfeito ef={m.ef} pibNominal={s.econ.pibNominal} />
                   {confirmando === m.id ? <div className="confirmacao-decisao"><span className="lbl">Revisão final</span><b>{m.n}</b><p>{m.tipo === 'Decreto' || m.tipo === 'MP' ? 'A assinatura publica a medida e ocupa um compromisso da agenda estratégica.' : 'O protocolo ocupa um compromisso da agenda estratégica. O projeto continua no Congresso entre as rodadas; seus efeitos aguardam a conclusão do rito.'}</p><button className="btn gold wide" onClick={() => onAssinar(m.id)}>Confirmar assinatura</button><button className="btn ghost wide" onClick={() => setConfirmando(null)}>Voltar à proposta</button></div>
                     : <button className="btn gold wide" onClick={() => setConfirmando(m.id)}>Revisar e assinar {m.tipo === 'Decreto' ? 'decreto' : m.tipo === 'MP' ? 'medida provisória' : 'proposta'}</button>}
                 </>
@@ -279,7 +279,7 @@ export function Sancao({ s, a, onDecidir, onDepois }: { s: EstadoJogo; a: Autogr
     <Modal>
       <div><div className="lbl">Sanção ou veto · art. 66</div><h2 style={{ marginTop: 6 }}>{a.titulo}</h2><div className="muted" style={{ fontSize: 13, marginTop: 4 }}>{origem} · prazo de 15 dias úteis, até {prazo}. Sem decisão, vale a sanção tácita.</div></div>
       <p className="muted" style={{ fontSize: 14 }}>{a.d}</p>
-      {a.ef && <ChipsEfeito ef={a.ef} />}
+      {a.ef && <ChipsEfeito ef={a.ef} pibNominal={s.econ.pibNominal} />}
       {a.inconst && <p style={{ fontSize: 13 }}><b>AGU:</b> <span className="muted">{a.inconst}</span></p>}
       {a.acrescimos.length > 0 ? (
         <div className="stack" style={{ gap: 8 }}>
@@ -288,7 +288,7 @@ export function Sancao({ s, a, onDecidir, onDepois }: { s: EstadoJogo; a: Autogr
             <label key={d.id} className={`opt disp${vet.includes(d.id) ? ' vetado' : ''}`}>
               <span className="row" style={{ gap: 10, flexWrap: 'nowrap', alignItems: 'flex-start' }}>
                 <input type="checkbox" checked={vet.includes(d.id)} onChange={() => toggle(d.id)} style={{ marginTop: 4 }} />
-                <span className="stack" style={{ gap: 4 }}><b>{d.t}</b><small>{d.d}</small>{d.inconst && <small className="down">AGU recomenda vetar: {d.inconst}</small>}<ChipsEfeito ef={d.ef} /></span>
+                <span className="stack" style={{ gap: 4 }}><b>{d.t}</b><small>{d.d}</small>{d.inconst && <small className="down">AGU recomenda vetar: {d.inconst}</small>}<ChipsEfeito ef={d.ef} pibNominal={s.econ.pibNominal} /></span>
               </span>
             </label>
           ))}

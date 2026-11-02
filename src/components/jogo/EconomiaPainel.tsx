@@ -1,5 +1,6 @@
 'use client';
 import { useMemo, useState } from 'react';
+import { moeda, moedaBilhoes } from '@/lib/valores';
 import { Spark } from '@/components/ui/basicos';
 import GraficoPro, { type Serie } from '@/components/ui/GraficoPro';
 import { Num } from '@/components/ui/anima';
@@ -72,7 +73,7 @@ function Composicao({ titulo, itens, total, cores }: { titulo: string; itens: { 
             <span className="dot" style={{ background: cores[i % cores.length] }} />
             <span className="nm">{x.nome}</span>
             <span className="num">{f(x.v, 1)}%</span>
-            <span className="num dim">R$ {f(x.rs, 0)} bi</span>
+            <span className="num dim">{moedaBilhoes(x.rs)}</span>
           </li>
         ))}
       </ul>
@@ -263,8 +264,8 @@ export default function EconomiaPainel({ s, acoes }: { s: EstadoJogo; acoes: Aco
           <Kpi rot="Renda média" val={e.rendaMedia} fmt={(n) => `R$ ${f(n, 0)}`} d={ult(h.renda ?? [])} bom={1} hist={h.renda ?? []} ativo={serie === 'renda'} onClick={() => setSerie('renda')} />
           <Kpi rot="Informalidade" val={e.informalidade} fmt={(n) => `${f(n)}%`} d={ult(h.informalidade ?? [])} bom={-1} hist={h.informalidade ?? []} ativo={serie === 'informalidade'} onClick={() => setSerie('informalidade')} />
           <Kpi rot="Juros da dívida" val={e.juros} fmt={(n) => `${f(n, 2)}%`} d={ult(h.juros ?? [])} bom={-1} hist={h.juros ?? []} ativo={serie === 'juros'} onClick={() => setSerie('juros')} />
-          <Kpi rot="Reservas" val={e.reservas} fmt={(n) => `US$ ${f(n, 0)} bi`} d={ult(h.reservas ?? [])} bom={1} hist={h.reservas ?? []} ativo={serie === 'reservas'} onClick={() => setSerie('reservas')} />
-          <Kpi rot="Balança comercial" val={e.balanca} fmt={(n) => `US$ ${f(n, 0)} bi`} d={ult(h.balanca ?? [])} bom={1} hist={h.balanca ?? []} ativo={serie === 'balanca'} onClick={() => setSerie('balanca')} />
+          <Kpi rot="Reservas" val={e.reservas} fmt={(n) => moedaBilhoes(n,'US$')} d={ult(h.reservas ?? [])} bom={1} hist={h.reservas ?? []} ativo={serie === 'reservas'} onClick={() => setSerie('reservas')} />
+          <Kpi rot="Balança comercial" val={e.balanca} fmt={(n) => moedaBilhoes(n,'US$')} d={ult(h.balanca ?? [])} bom={1} hist={h.balanca ?? []} ativo={serie === 'balanca'} onClick={() => setSerie('balanca')} />
           <Kpi rot="Confiança" val={e.confianca} fmt={(n) => `${Math.round(n)}/100`} d={ult(h.confianca ?? [])} bom={1} hist={h.confianca ?? []} ativo={serie === 'confianca'} onClick={() => setSerie('confianca')} />
         </div>
       </section>
@@ -319,29 +320,29 @@ export default function EconomiaPainel({ s, acoes }: { s: EstadoJogo; acoes: Aco
           {s.pol.pedidoSelic !== null && <p className="dim" style={{ fontSize: 12.5, marginTop: 8 }}>Pedido em vigor: {f(s.pol.pedidoSelic, 2)}% para a reunião de {dataMes(proxCopom)}.</p>}
           <div className="row" style={{ marginTop: 14 }}>
             <span className="muted" style={{ fontSize: 13 }}>Sugerir venda de reservas:</span>
-            {[10, 20, 30].map((v) => <button key={v} className="btn ghost sm" disabled={s.alavancasMes.includes('reservas')} onClick={() => acoes.reservas(v)}>US$ {v} bi</button>)}
+            {[10, 20, 30].map((v) => <button key={v} className="btn ghost sm" disabled={s.alavancasMes.includes('reservas')} onClick={() => acoes.reservas(v)}>{moedaBilhoes(v,'US$')}</button>)}
           </div>
           <details className="help"><summary>Como funciona</summary><p>{MARCOS_LEGAIS.autonomiaBC} Cobrar juros menores em público sobe o risco-país e custa 3 de capital político; o BC raramente cede. Sem autonomia, a Selic é sua, e cortar abaixo do que os números pedem desancora as expectativas. Reservas seguram o dólar por um tempo, mas acabam.</p></details>
         </section>
 
         <section className="card">
           <div className="head"><h2>Contas públicas</h2><span className="pill sim">% do PIB, 12 meses</span></div>
-          <Composicao titulo="Receitas da União" total={R} cores={CORES_REC} itens={RECEITAS.map((k) => ({ nome: NOME_RECEITA[k], v: e.receita[k], rs: emReais(e, e.receita[k]) }))} />
+          <div className="lab-indices fiscal-sumario"><div><small>PIB nominal da partida</small><strong>{moedaBilhoes(e.pibNominal)}</strong><span>Referência anual simulada</span></div><div><small>Receitas da União</small><strong>{moedaBilhoes(emReais(e,R))}</strong><span>Fluxo anual estimado</span></div><div><small>Despesas primárias da União</small><strong>{moedaBilhoes(emReais(e,D))}</strong><span>Sem juros da dívida</span></div></div><Composicao titulo="Receitas da União" total={R} cores={CORES_REC} itens={RECEITAS.map((k) => ({ nome: NOME_RECEITA[k], v: e.receita[k], rs: emReais(e, e.receita[k]) }))} />
           <Composicao titulo="Despesas da União" total={D} cores={CORES_DESP} itens={DESPESAS.map((k) => ({ nome: NOME_DESPESA[k], v: e.despesa[k], rs: emReais(e, e.despesa[k]) }))} />
           <div className={`saldo ${R - D >= 0 ? 'up' : 'down'}`}><span>Receita menos despesa da União</span><b className="num"><Num v={R - D} fmt={(n) => `${sinal(n, 2)}% do PIB`} bom={1} /></b></div>
           <details className="help"><summary>Ver a tabela completa</summary>
           <div className="tblwrap"><table>
-            <thead><tr><th>Receita da União</th><th className="r">% PIB</th><th className="r">R$ bi</th></tr></thead>
+            <thead><tr><th>Receita da União</th><th className="r">% PIB</th><th className="r">Valor anual</th></tr></thead>
             <tbody>
-              {RECEITAS.map((k) => <tr key={k}><td>{NOME_RECEITA[k]}</td><td className="r num">{f(e.receita[k], 2)}</td><td className="r num">{f(emReais(e, e.receita[k]), 0)}</td></tr>)}
-              <tr className="total"><td>Total</td><td className="r num">{f(R, 2)}</td><td className="r num">{f(emReais(e, R), 0)}</td></tr>
+              {RECEITAS.map((k) => <tr key={k}><td>{NOME_RECEITA[k]}</td><td className="r num">{f(e.receita[k], 2)}</td><td className="r num">{moedaBilhoes(emReais(e, e.receita[k]))}</td></tr>)}
+              <tr className="total"><td>Total</td><td className="r num">{f(R, 2)}</td><td className="r num">{moedaBilhoes(emReais(e, R))}</td></tr>
             </tbody>
           </table></div>
           <div className="tblwrap" style={{ marginTop: 14 }}><table>
-            <thead><tr><th>Despesa da União</th><th className="r">% PIB</th><th className="r">R$ bi</th></tr></thead>
+            <thead><tr><th>Despesa da União</th><th className="r">% PIB</th><th className="r">Valor anual</th></tr></thead>
             <tbody>
-              {DESPESAS.map((k) => <tr key={k}><td>{NOME_DESPESA[k]}</td><td className="r num">{f(e.despesa[k], 2)}</td><td className="r num">{f(emReais(e, e.despesa[k]), 0)}</td></tr>)}
-              <tr className="total"><td>Total</td><td className="r num">{f(D, 2)}</td><td className="r num">{f(emReais(e, D), 0)}</td></tr>
+              {DESPESAS.map((k) => <tr key={k}><td>{NOME_DESPESA[k]}</td><td className="r num">{f(e.despesa[k], 2)}</td><td className="r num">{moedaBilhoes(emReais(e, e.despesa[k]))}</td></tr>)}
+              <tr className="total"><td>Total</td><td className="r num">{f(D, 2)}</td><td className="r num">{moedaBilhoes(emReais(e, D))}</td></tr>
             </tbody>
           </table></div>
           </details>
@@ -391,8 +392,8 @@ export default function EconomiaPainel({ s, acoes }: { s: EstadoJogo; acoes: Aco
         <section className="card">
           <div className="head"><h2>Setor externo</h2></div>
           <div className="deltas">
-            <div><span>Reservas</span><b className="num">US$ {f(e.reservas, 0)} bi</b></div>
-            <div><span>Balança comercial</span><b className="num">US$ {f(e.balanca, 0)} bi</b></div>
+            <div><span>Reservas</span><b className="num">{moedaBilhoes(e.reservas,'US$')}</b></div>
+            <div><span>Balança comercial</span><b className="num">{moedaBilhoes(e.balanca,'US$')}</b></div>
             <div><span>Transações correntes</span><b className="num">{f(e.transacoes, 2)}%</b></div>
             <div><span>Investimento direto</span><b className="num">{f(e.idp, 2)}%</b></div>
             <div><span>Commodities</span><b className="num">{f(e.commodities, 0)}</b></div>
@@ -409,7 +410,7 @@ export default function EconomiaPainel({ s, acoes }: { s: EstadoJogo; acoes: Aco
         <div className="tblwrap"><table className="largo">
           <thead><tr><th>Indicador</th><th className="r">Valor</th><th>Referência</th><th>Fonte</th></tr></thead>
           <tbody>{DADOS_REAIS.map((d) => (
-            <tr key={d.id}><td>{d.rotulo}{d.tipo === 'projecao' && <span className="pill wait" style={{ marginLeft: 6 }}>projeção</span>}</td><td className="r num">{d.valor.toLocaleString('pt-BR')} {d.unidade}</td><td className="muted">{d.referencia}</td><td className="muted" style={{ fontSize: 13 }}>{d.fonte}, divulgado em {d.divulgacao}</td></tr>
+            <tr key={d.id}><td>{d.rotulo}{d.tipo === 'projecao' && <span className="pill wait" style={{ marginLeft: 6 }}>projeção</span>}</td><td className="r num">{d.unidade==='R$ bi'?moedaBilhoes(d.valor):d.unidade==='US$ bi'?moedaBilhoes(d.valor,'US$'):d.unidade==='R$'?moeda(d.valor):`${d.valor.toLocaleString('pt-BR')} ${d.unidade}`}</td><td className="muted">{d.referencia}</td><td className="muted" style={{ fontSize: 13 }}>{d.fonte}, divulgado em {d.divulgacao}</td></tr>
           ))}</tbody>
         </table></div>
       </section>

@@ -6,6 +6,8 @@ Next.js 14 + Supabase (login, banco de dados e segurança) + motor de simulaçã
 
 ## O que já funciona
 
+- **Central de comando e laboratório econômico:** mandatos com progresso, valores monetários em mil/milhões/bilhões/trilhões, propostas tributárias nas sete rubricas do motor, revogações com instrumento compatível e programa fictício Brasil 2035. Carteira com oito despesas, custo anual em % do PIB e reais, folga fiscal e maturação estimada da produtividade após 12 meses. Não substitui a simulação mensal nem promete indicadores que o motor não calcula.
+
 - **Federação e gestão:** aprovação por UF com explicação e recomendações,27 governadores eleitos com fonteTSE e diálogos simulados, acordos técnicos com prazo e agenda de três compromissos estratégicos. Projetos do governo persistem entre rodadas, com votos por etapa e sanção separada. Retratos novos de governadores continuam em preparação; a interface identifica os provisórios.
 
 
