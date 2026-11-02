@@ -3,6 +3,12 @@
 O que já foi feito, em ordem, e as decisões que não devem ser desfeitas sem conversar com o dono do projeto.
 Acrescente uma entrada no topo a cada entrega.
 
+## 2026-11-02 · Vinte caricaturas do OpenArt aplicadas
+- Importados e revisados os 20 originais concluídos, em 2048×2048, sem gerar imagens adicionais.
+- Nova série em `public/rostos/2026/`, otimizada em WebP 384×384; a anterior permanece disponível. A rota própria evita cache da série antiga.
+- Enquadramentos normalizados para leitura em avatar circular; Haddad e Marina têm ajustes próprios de enquadramento.
+- Manifesto preserva IDs, recursos, prompts e hashes; script de exportação reproduzível. Os demais nomes reais continuam com rostos genéricos.
+
 ## 2026-11-02 · Base nominal de 2026 e votação nas duas Casas
 - Importados 513 deputados eleitos em 2026 e 81 senadores (54 eleitos e 27 mandatos até 2031) de fontes oficiais. Nomes aleatórios foram retirados do Congresso; partidos e UFs ficam ligados à identidade correta.
 - Bancadas do Senado corrigidas pela composição nominal, com reflexos reais no equilíbrio da simulação.

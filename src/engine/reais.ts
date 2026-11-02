@@ -67,7 +67,7 @@ for (const r of REAIS) for (const n of [r.nome, ...(r.apelidos ?? [])]) INDICE.s
 /** Encontra o político real pelo nome (ou apelido), ignorando acentos e caixa. */
 export const realPorNome = (nome: string | undefined | null): PoliticoReal | undefined => (nome ? INDICE.get(norm(nome)) : undefined);
 export const realPorId = (id: string) => REAIS.find((r) => r.id === id);
-export const fotoReal = (r: PoliticoReal) => `/rostos/${r.id}.webp`;
+export const fotoReal = (r: PoliticoReal) => TEM_CARICATURA_3D.has(r.id) ? `/rostos/2026/${r.id}.webp` : `/rostos/${r.id}.webp`;
 
 /**
  * Quem ocupa cada ministério: a k-ésima pasta de um partido (na ordem da Esplanada) vai para o k-ésimo político real

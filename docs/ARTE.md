@@ -31,4 +31,8 @@ sh scripts/otimiza-video.sh original.mp4 public/arte/video/nome.mp4         # id
 A revisão da agenda presidencial reutiliza as ilustrações, caricaturas e vídeos já existentes no OpenArt e no repositório. Não houve novas gerações nem gasto de créditos. Os títulos das seções ficam sobre superfície sólida; a arte tem sua própria área.
 
 ## Série de 20 caricaturas solicitada em 02/11/2026
-Plano e prompts completos em `docs/arte/caricaturas-2026.json`: Seedream 4.5, 2K, 1:1, uma imagem por pessoa (estimativa de 15 créditos por imagem, 300 no total). O plano começa como preparado; não indica que as imagens novas já estejam prontas ou aplicadas. As artes atuais permanecem até as novas gerações serem concluídas e conferidas. Somente `DESTAQUES_20` usa caricatura específica; os demais nomes reais usam avatar genérico.
+As 20 gerações foram concluídas, importadas, conferidas e aplicadas em `public/rostos/2026/`. Modelo Seedream 4.5, originais 2K e formato quadrado, com custo estimado de 15 créditos por imagem (300 no total). Não houve geração adicional nesta integração.
+
+IDs, recursos, prompts, hashes dos originais e parâmetros de exportação estão em `docs/arte/caricaturas-2026.json`. O download foi concluído pelo recurso de mídia do navegador. A exportação WebP em 384×384 usa `scripts/prepara-caricaturas-2026.py`, com enquadramento para avatar circular; não altera a fisionomia ou o tom de pele. Haddad e Marina têm enquadramentos próprios para evitar rostos pequenos na interface.
+
+A série anterior foi preservada. `DESTAQUES_20` usa as novas caricaturas; os demais nomes reais continuam com avatares genéricos.
