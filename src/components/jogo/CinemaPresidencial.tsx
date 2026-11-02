@@ -69,7 +69,7 @@ function RitosDoMandato() {
       <p><b>Votação:</b> {rito.quorum}</p><p><b>Após aprovação:</b> {rito.sancao}</p>
       {rito.prazos && <p><b>Prazos legais:</b> {rito.prazos}</p>}{rito.limites && <p><b>Limites:</b> {rito.limites}</p>}
     </details>)}
-    <p><b>Escala do jogo:</b> cada rodada equivale a um mês. A assinatura mensal, os custos de capital político, o intervalo de quatro meses entre pronunciamentos e os efeitos sobre a opinião pública são regras de jogabilidade. Prazos em dias são aproximados por rodadas; debates, comissões e negociações são condensados. Uma votação animada pode reunir vários turnos do mesmo processo.</p>
+    <p><b>Escala do jogo:</b> cada rodada equivale a um mês. A capacidade mensal da agenda, os custos de capital político, o intervalo de quatro meses entre pronunciamentos e os efeitos sobre a opinião pública são regras de jogabilidade. Prazos em dias são aproximados por rodadas; debates, comissões e negociações são condensados. Uma votação animada pode reunir vários turnos do mesmo processo.</p>
     <p><b>Comunicação no período eleitoral:</b> a lei restringe pronunciamentos em cadeia nos três meses anteriores ao pleito, com exceção de matéria urgente e relevante reconhecida pela Justiça Eleitoral. A partida aplica a vedação sem simular esse pedido excepcional.</p>
     <p><b>Base histórica:</b> dados eleitorais e nomes de 2026. Desde janeiro de 2027, decisões, votações, falas e vídeos são ficcionais.</p>
     <div className="ritos-fontes"><a href="https://www4.planalto.gov.br/legislacao/legis-federal/constituicao" target="_blank" rel="noreferrer">Constituição Federal ↗</a><a href="https://www.planalto.gov.br/ccivil_03/leis/l9504.htm" target="_blank" rel="noreferrer">Lei das Eleições, art. 73 ↗</a></div>

@@ -119,7 +119,7 @@
       "id": "lula-pronunciamento",
       "personagem": "lula",
       "momento": "pronunciamento",
-      "estado": "aguarda_envio",
+      "estado": "PENDING",
       "publicado": false,
       "arquivoPrevisto": "public/arte/video/presidentes/lula-pronunciamento.mp4",
       "referencia": {
@@ -130,10 +130,10 @@
       },
       "prompt": "Professional cinematic scene for República, a Brazilian presidency simulation game. Fictional gameplay illustration set in 2027, NOT real footage. Use the character in image 1 as the exact identity and visual style reference: Lula. Keep the same respectful stylized 3D animated feature-film caricature, recognizable face, skin tone, hair, age, facial proportions and polished materials. In a formal institutional television setting inside the Palacio do Planalto, the president stands behind a plain wooden lectern, facing camera, makes one subtle explanatory hand gesture, then holds a composed neutral expression. Navy suit, formal tie, no sash. Brazil flag softly out of focus, understated warm lighting, eye-level medium shot. Silent illustrative performance, mouth remains neutral, no voiced speech, no quote, no campaign message. Single uninterrupted five-second shot. Subtle natural body motion, consistent anatomy and hands, stable face, slow gentle camera push-in, polished lighting, clear composition for 16:9. No text, captions, logos, watermark, extra fingers, face morphing, rapid cuts, real-world archival appearance or invented statements. No audio.",
       "ultimoEnvio": {
-        "estado": "recusado",
-        "codigo": "PARALLEL_LIMIT_EXCEEDED",
-        "historyId": "submit-failed"
-      }
+        "estado": "PENDING",
+        "historyId": "BWFLjwgyontyinDclESb"
+      },
+      "historyId": "BWFLjwgyontyinDclESb"
     },
     {
       "id": "flavio-bolsonaro-posse",

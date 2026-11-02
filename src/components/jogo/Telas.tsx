@@ -1,5 +1,6 @@
 'use client';
 import { REAIS, ministroReal, realPorNome } from '@/engine/reais';
+import { identidadePolitica } from '@/engine/federacao';
 import { CorridaEleitoral } from './Eleicao';
 import { AgendaMandato, PulsoMandato } from './PainelMandato';
 import { useCallback, useMemo, useState } from 'react';
@@ -64,8 +65,8 @@ export function Gabinete({ s, onCatalogo, onEvento, onPronun, onEncerrar, irPara
           <h2 style={{ marginBottom: 10 }}>Despacho do mês</h2>
           {!m ? (
             <>
-              <p className="muted" style={{ marginBottom: 16 }}>Uma assinatura por mês. Projetos passam pela Câmara, pelo Senado e voltam para a sua sanção; decretos e medidas provisórias valem na hora.{emRecesso(s.mes) ? ' Em janeiro o Congresso está em recesso.' : ''}</p>
-              <button className="btn gold wide" onClick={onCatalogo}>Escolher a medida do mês</button>
+              <p className="muted" style={{ marginBottom: 16 }}>Sua agenda permite múltiplos despachos. Projetos continuam em tramitação entre rodadas e voltam para a sua sanção; decretos e medidas provisórias valem na hora.{emRecesso(s.mes) ? ' Em janeiro o Congresso está em recesso.' : ''}</p>
+              <button className="btn gold wide" onClick={onCatalogo}>Preparar despacho</button>
             </>
           ) : s.medida!.st === 'gaveta' ? (
             <div className="stack" style={{ gap: 10 }}>
@@ -134,7 +135,7 @@ export function Gabinete({ s, onCatalogo, onEvento, onPronun, onEncerrar, irPara
         )}
 
         <section className="card">
-          <div className="head" style={{ marginBottom: 0 }}><h3>Sem gastar a assinatura</h3></div>
+          <div className="head" style={{ marginBottom: 0 }}><h3>Outras atribuições do governo</h3></div>
           <div className="opts">
             <button className="opt" onClick={() => irPara('economia')}><b>Decretos econômicos e Banco Central</b><small>IPI, IOF, Imposto de Importação, orçamento, Selic e reservas, com prévia do efeito.</small></button>
             <button className="opt" onClick={() => irPara('congresso')}><b>Emendas e ministérios</b><small>Compre apoio no Congresso com capital político.</small></button>
@@ -310,7 +311,7 @@ export function Pais({ s, ultimaExplicacao }: { s: EstadoJogo; ultimaExplicacao:
           {gs.map((g) => { const v = s.op.ag[g.id]; const h = s.agHist[g.id]; const dv = h.length > 1 ? v - h[h.length - 2] : 0; return (
             <div className="grupo" key={g.id}>
               <div><b style={{ fontSize: 14 }}>{g.nome}</b><div className="muted" style={{ fontSize: 11 }}>{Math.round(g.peso * 100)}% do eleitorado</div></div>
-              <div className="bar"><i style={{ width: `${v}%`, background: v >= 50 ? 'var(--verde)' : v >= 35 ? 'var(--ouro)' : 'var(--red)' }} /></div>
+              <div className="bar"><i style={{ width: `${v}%`, background: identidadePolitica(s).governo }} /></div>
               <div className="num" style={{ textAlign: 'right', fontWeight: 700 }}>{Math.round(v)}%<div className={dv > 0.4 ? 'up' : dv < -0.4 ? 'down' : 'muted'} style={{ fontSize: 10.5 }}>{dv >= 0 ? '+' : '−'}{f(Math.abs(dv), 0)}</div></div>
             </div>
           ); })}

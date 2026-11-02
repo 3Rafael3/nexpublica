@@ -10,6 +10,7 @@ export interface Parlamentar { nome: string; p: string; uf: string; noise: numbe
 export type Voto = 's' | 'n' | 'a' | 'x'; // sim, não, abstenção, ausente
 
 export interface ContextoVoto {
+  apoioUF?: Record<string, number>;
   rel: Record<string, number>;
   aprov: number;
   /** Mês do mandato: no primeiro ano o Congresso dá apoio extra a reformas. */
@@ -43,7 +44,7 @@ export const CONTRA_GOVERNO: TipoVotacao[] = ['IMP', 'IMPS', 'VETO', 'PDL', 'DEN
 /** Probabilidade de um parlamentar votar a favor do governo numa medida de ideologia `ideoM`. */
 export function probSim(d: Parlamentar, ideoM: number, tipo: TipoVotacao, c: ContextoVoto): number {
   const p = P[d.p];
-  let x = (c.rel[p.id] - 50) / 13 + (1 - Math.abs(ideoM - p.ideo) * 0.7 * (1 - p.fis * 0.5)) + (c.aprov - 40) / 30 + d.noise;
+  let x = (c.rel[p.id] - 50) / 13 + (1 - Math.abs(ideoM - p.ideo) * 0.7 * (1 - p.fis * 0.5)) + (c.aprov - 40) / 30 + d.noise + (c.apoioUF?.[d.uf] ?? 0);
   if (tipo === 'PEC') x -= 0.35;
   if (tipo === 'PLP') x -= 0.15;
   if ((tipo === 'PEC' || tipo === 'PLP') && c.mes != null) x += 0.7 * Math.max(0, 1 - c.mes / 12);

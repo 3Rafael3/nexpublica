@@ -6,6 +6,9 @@ import { Num } from '@/components/ui/anima';
 import FundoVideo from '@/components/ui/FundoVideo';
 import { AcessoCinema, CinemaPresidencial } from './CinemaPresidencial';
 import type { MomentoPresidencial } from '@/lib/cenas-presidenciais';
+import FederacaoPainel from './FederacaoPainel';
+import { ProjetosEmCurso, RotinaPresidencial } from './GestaoPainel';
+import { conversarGovernador, despachar, movimentarProjeto, vagasAgenda } from '@/engine/gestao';
 import EconomiaPainel from './EconomiaPainel';
 import { Congresso, Gabinete, Imprensa, Pais } from './Telas';
 import { Poderes } from './Poderes';
@@ -48,7 +51,7 @@ const ICO: Record<string, JSX.Element> = {
 };
 /** Ilustração e frase de abertura de cada aba (imagens geradas no OpenArt, em public/arte). */
 const CENAS: Record<string, { img: string; t: string; sub: string; video?: string }> = {
-  gabinete: { img: '/arte/gabinete.webp', video: '/arte/video/gabinete.mp4', t: 'Gabinete', sub: 'Uma assinatura por mês. O resto é articulação.' },
+  gabinete: { img: '/arte/gabinete.webp', video: '/arte/video/gabinete.mp4', t: 'Gabinete', sub: 'Defina prioridades, distribua a agenda e acompanhe as consequências.' },
   economia: { img: '/arte/economia.webp', t: 'Economia', sub: 'Cada decisão aparece nos números, mais cedo ou mais tarde.' },
   congresso: { img: '/arte/congresso.webp', video: '/arte/video/congresso.mp4', t: 'Congresso', sub: '513 deputados e 81 senadores. Nenhum voto é de graça.' },
   poderes: { img: '/arte/poderes.webp', t: 'Poderes', sub: 'Supremo, TCU e PGR também governam.' },
@@ -150,6 +153,7 @@ export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario
   const [modal, setModal] = useState<ModalJogo>(null);
   const [salvo, setSalvo] = useState<StatusSalvamento>('salvo');
   const [erro, setErro] = useState('');
+  const [avisoGestao, setAvisoGestao] = useState('');
   const [explic, setExplic] = useState<FechamentoMes['explicacao'] | null>(null);
   const [lido, setLido] = useState(0);
   const [virada, setVirada] = useState<string | null>(null);
@@ -211,10 +215,10 @@ export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario
 
   const assinarMedida = (id: string, base: EstadoJogo | null = s) => {
     if (!base) return;
-    const r = assinar(base, id);
-    if (!r.precisaVotar) { atualiza(r.s); setModal(null); return; }
-    atualiza(r.s);
-    setModal({ k: 'articula', id });
+    const r = despachar(base, id);
+    if (r.erro) { setAvisoGestao(r.erro); return; }
+    setAvisoGestao(''); atualiza(r.s); setModal(null);
+    if (['PL','PLP','PEC'].includes(M[id].tipo)) { setTab('congresso'); window.scrollTo(0,0); }
   };
   const levarAoPlenario = async (id: string) => {
     if (!s) return;
@@ -390,6 +394,7 @@ export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario
           ? 'Este mandato foi salvo em outra aba ou aparelho. Para abrir a versão mais recente, recarregue a página. As alterações desta aba ainda não foram salvas.'
           : 'Não foi possível salvar. Estamos tentando novamente; mantenha esta página aberta até aparecer “Salvo”.'}</p>}
         <Cena id={tab} mes={s.mes} acao={<button className="btn ghost encerrar-desktop" onClick={pedirFechamento} disabled={encerrando}>{pode ? `Encerrar ${MESES[s.mes % 12]}` : 'Responder acontecimento'} <span aria-hidden="true">→</span></button>} />
+        {tab === 'gabinete' && <RotinaPresidencial s={s} onMedidas={() => setModal({ k: 'catalogo' })} onEstados={() => irTab('pais')} onCongresso={() => irTab('congresso')} />}
         {tab === 'gabinete' && <AcessoCinema s={s} onAbrir={() => setModal({ k: 'cinema', momento: 'gabinete' })} />}
         {tab === 'gabinete' && <Gabinete s={s} onCatalogo={() => setModal({ k: 'catalogo' })} onEvento={(i) => atualiza(resolverEvento(s, i))} onPronun={() => {
           const n = pronunciamento(s); atualiza(n);
@@ -401,8 +406,12 @@ export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario
           onSancao={(n) => setModal({ k: 'sancao', n })} onIndicacao={(cargo) => setModal({ k: 'indicacao', cargo })} onVotarMP={votarMPAgora} />}
         {tab === 'poderes' && <Poderes s={s} onCatalogo={(area) => setModal({ k: 'catalogo', area })} onAGU={(n) => atualiza(reforcarAGU(s, n))} onAjuizar={(i) => atualiza(ajuizar(s, i))} onSancao={(n) => setModal({ k: 'sancao', n })} onIndicacao={(cargo) => setModal({ k: 'indicacao', cargo })} onVotarMP={votarMPAgora} />}
         {tab === 'economia' && <EconomiaPainel s={s} acoes={{ aliquota: (k, v) => atualiza(ajustarAliquota(s, k, v)), dotacao: (k, v) => atualiza(ajustarDotacao(s, k, v)), selic: (v) => atualiza(pedirSelic(s, v)), reservas: (v) => atualiza(sugerirReservas(s, v)) }} />}
-        {tab === 'congresso' && <Congresso s={s} onEmenda={(p) => atualiza(emendas(s, p))} onMin={(pa, p) => atualiza(trocaMin(s, pa, p))} />}
-        {tab === 'pais' && <Pais s={s} ultimaExplicacao={explic} />}
+        {tab === 'congresso' && <><ProjetosEmCurso s={s} onSancao={n=>setModal({k:'sancao',n})} onAcao={async(id,acao)=>{
+          const r=movimentarProjeto(s,id,acao);if(r.erro)return r.erro;
+          if(r.t)await mostraVotacao(M[s.gestao!.projetos.find(p=>p.id===id)!.medida].n,r.t,s,'Etapa do projeto · resultado simulado');
+          atualiza(r.s);return undefined;
+        }}/><Congresso s={s} onEmenda={(p) => atualiza(emendas(s, p))} onMin={(pa, p) => atualiza(trocaMin(s, pa, p))} /></>}
+        {tab === 'pais' && <><FederacaoPainel s={s} onAcao={(uf,acao,tema,id)=>{const r=conversarGovernador(s,uf,acao,tema,id);if(!r.erro)atualiza(r.s);return r.erro;}}/><Pais s={s} ultimaExplicacao={explic} /></>}
         {tab === 'imprensa' && <Imprensa s={s} />}
       </main>
 
@@ -415,15 +424,15 @@ export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario
         <span className="lbl">Antes de avançar</span><h2>Encerrar {MESES[s.mes % 12]}?</h2>
         <p className="muted">A economia, as votações pendentes e os acontecimentos serão processados. Você verá um resumo do que mudou.</p>
         <div className="revisao-mes">
-          <div><span>Medida do mês</span><b>{s.medida ? M[s.medida.id]?.n : 'Nenhuma medida escolhida'}</b></div>
+          <div><span>Agenda estratégica</span><b>{3-vagasAgenda(s)} de 3 compromissos utilizados</b></div>
           <div><span>Acontecimento</span><b>{s.ev ? s.evRes != null ? 'Resposta registrada' : 'Aguarda resposta' : 'Sem resposta pendente'}</b></div>
           <div><span>Sanções e indicações</span><b>{s.autografos.length + s.indicacoes.length} pendentes</b></div>
         </div>
-        {!s.medida && <p className="muted">Você pode avançar sem assinar uma medida, mas perde a assinatura deste mês.</p>}
+        {vagasAgenda(s)>0 && <p className="muted">Há {vagasAgenda(s)} compromissos livres. Você pode avançar, mas a capacidade não se acumula. Projetos e acordos continuam na próxima rodada.</p>}
         <button className="btn gold wide" onClick={() => { setModal(null); void encerrarMes(); }}>Confirmar encerramento</button>
         <button className="btn ghost wide" onClick={() => setModal(null)}>Continuar neste mês</button>
       </Modal>}
-      {modal?.k === 'catalogo' && <Catalogo s={s} onFechar={() => setModal(null)} onAssinar={assinarMedida} areaInicial={modal.area} onCriar={(cfg) => { const r = criarPropria(s, cfg); atualiza(r.s); assinarMedida(r.id, r.s); }} />}
+      {modal?.k === 'catalogo' && <Catalogo s={s} erroGestao={avisoGestao} onFechar={() => {setModal(null);setAvisoGestao('');}} onAssinar={assinarMedida} areaInicial={modal.area} onCriar={(cfg) => { const r = criarPropria(s, cfg); assinarMedida(r.id, r.s); }} />}
       {modal?.k === 'articula' && <Articulacao s={s} id={modal.id} onEmenda={(p) => atualiza(emendas(s, p))} onVotar={() => levarAoPlenario(modal.id)} onRetirar={() => setModal(null)} />}
       {modal?.k === 'votacao' && <Votacao s={modal.base} titulo={modal.titulo} sub={modal.sub} t={modal.t} onFim={() => { const r = modal.resolve; setModal(null); r(); }} />}
       {modal?.k === 'sancao' && (() => { const a = s.autografos.find((x) => x.n === modal.n); return a ? <Sancao s={s} a={a} onDepois={() => setModal(null)} onDecidir={(v, total, motivo) => { atualiza(sancionar(s, a.n, v, total, motivo)); setModal(null); }} /> : null; })()}

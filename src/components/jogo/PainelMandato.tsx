@@ -1,4 +1,6 @@
 'use client';
+import { identidadePolitica } from '@/engine/federacao';
+import { vagasAgenda } from '@/engine/gestao';
 import { Spark } from '@/components/ui/basicos';
 import { f, type EstadoJogo } from '@/engine/jogo';
 
@@ -17,7 +19,7 @@ export function PulsoMandato({ s, irPara }: { s: EstadoJogo; irPara: (aba: strin
       const classe = delta === null || Math.abs(delta) < 0.05 ? 'muted' : delta * k.bom > 0 ? 'up' : 'down';
       return <button className="pulso-card" key={k.nome} onClick={() => irPara(k.aba)}>
         <span className="lbl">{k.nome}</span>
-        <span className="pulso-valor"><b className="num">{f(k.valor)}</b><small>{k.unidade}</small></span>
+        <span className="pulso-valor" style={k.nome==='Aprovação'?{color:identidadePolitica(s).governo}:undefined}><b className="num">{f(k.valor)}</b><small>{k.unidade}</small></span>
         <span className={`pulso-delta ${classe}`}>{delta === null ? 'Ponto de partida' : Math.abs(delta) < 0.05 ? 'Sem variação no mês' : `${delta > 0 ? '+' : delta < 0 ? '−' : ''}${f(Math.abs(delta))} p.p. no mês`}</span>
         <Spark dados={k.hist} />
         <span className="pulso-link">Entender o indicador <span aria-hidden="true">↗</span></span>
@@ -29,18 +31,18 @@ export function PulsoMandato({ s, irPara }: { s: EstadoJogo; irPara: (aba: strin
 export function AgendaMandato({ s, onCatalogo, irPara }: { s: EstadoJogo; onCatalogo: () => void; irPara: (aba: string) => void }) {
   const crise = !!s.ev && s.evRes == null;
   const pendencias = s.autografos.length + s.indicacoes.length;
-  const assinou = !!s.medida;
+  const assinou = (s.gestao?.despachos.some(d=>d.mes===s.mes)??false) || !!s.medida;
   const focar = (id: string) => {
     const el = document.getElementById(id);
     if (el) { el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }); el.focus({ preventScroll: true }); }
   };
   const passos = [
     { n: '01', t: 'Acontecimentos', d: crise ? 'Sua resposta é necessária' : s.ev ? 'Resposta registrada' : 'Nenhuma resposta pendente', feito: !crise, acao: () => focar('decisao-crise') },
-    { n: '02', t: 'Medida do mês', d: assinou ? 'Acompanhe a tramitação' : 'Escolha sua prioridade', feito: assinou, acao: assinou ? () => focar('despacho-mes') : onCatalogo },
+    { n: '02', t: 'Despachos', d: assinou ? 'Acompanhe a tramitação' : 'Escolha sua prioridade', feito: assinou, acao: vagasAgenda(s)>0?onCatalogo:()=>irPara('congresso') },
     { n: '03', t: 'Na sua mesa', d: pendencias ? `${pendencias} ${pendencias === 1 ? 'decisão pendente' : 'decisões pendentes'}` : 'Nenhuma decisão pendente', feito: !pendencias, acao: () => focar('mesa-presidente') },
     { n: '04', t: 'Resultados', d: 'Veja como o país reage', feito: false, acao: () => irPara('pais') },
   ];
-  const titulo = crise ? 'O país espera sua resposta.' : pendencias ? 'Há decisões na sua mesa.' : !assinou ? 'Qual será a prioridade deste mês?' : 'Sua medida está encaminhada.';
+  const titulo = crise ? 'O país espera sua resposta.' : pendencias ? 'Há decisões na sua mesa.' : !assinou ? 'Qual será a prioridade deste mês?' : 'Sua agenda está em andamento.';
   const descricao = crise ? s.ev!.t : pendencias ? 'Confira os projetos e as indicações antes de avançar.' : !assinou ? 'Compare os efeitos, articule o apoio e escolha o que assinar.' : 'Acompanhe a tramitação e revise os indicadores antes de encerrar o mês.';
   const acao = crise ? () => focar('decisao-crise') : pendencias ? () => focar('mesa-presidente') : !assinou ? onCatalogo : () => irPara('pais');
   return <section className="agenda-mandato" aria-labelledby="agenda-titulo">

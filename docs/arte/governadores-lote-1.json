@@ -1,0 +1,107 @@
+{
+  "projeto": "República",
+  "projectId": "LwIltvmPAk5kVeW49kss",
+  "data": "2026-11-02",
+  "modelo": "byte-plus-seedream-4-5",
+  "modo": "image2image",
+  "configuracao": {
+    "resolution": "4K",
+    "aspectRatio": "3:4",
+    "imageCount": 1,
+    "autoEnhancePrompt": false
+  },
+  "creditosEstimados": 15,
+  "estado": "planejado",
+  "prompt": "Create one professional 3D animated feature-film caricature contact sheet for the Brazilian political simulation game República. Exactly SIX separate portraits in an exact TWO COLUMNS by THREE ROWS grid, equal rectangular cells, no overlap between cells. Read left to right, top to bottom. Cell 1 TOP LEFT: Jerônimo Rodrigues, identity from image 1. Cell 2 TOP RIGHT: Raquel Lyra, identity from image 2. Cell 3 MIDDLE LEFT: Cleitinho Azevedo, identity from image 3. Cell 4 MIDDLE RIGHT: Sergio Moro, identity from image 4. Cell 5 BOTTOM LEFT: Omar Aziz, identity from image 5. Cell 6 BOTTOM RIGHT: Marcos Rogério, identity from image 6. One head-and-shoulders portrait in each cell, centered straight toward camera, identical framing and scale, complete head and hair with generous space around head for later circular crop. Respect the specific reference face and natural skin tone of EACH person; never swap, merge, duplicate or invent identities. Friendly respectful Pixar-style 3D caricatures, expressive eyes, gently enlarged heads, sculpted polished materials, soft studio key lighting, warm gold rim lighting, dark navy formal clothes, no props. Use a uniform plain deep midnight teal background in every cell. No text, letters, numbers, names, captions, borders, flags, logos, watermarks or campaign messages. Six cells only, no extra people. This is a stylized illustration, not a real photograph or endorsement.",
+  "ordemCelulas": [
+    "BA",
+    "PE",
+    "MG",
+    "PR",
+    "AM",
+    "RO"
+  ],
+  "referencias": [
+    {
+      "type": "image",
+      "id": "https://www.ba.gov.br/comunicacao/sites/site-comunicacao/files/2025-03/FOTO-OFICIAL-JERONIMO-RODRIGUES-682x1024.jpeg",
+      "url": "https://www.ba.gov.br/comunicacao/sites/site-comunicacao/files/2025-03/FOTO-OFICIAL-JERONIMO-RODRIGUES-682x1024.jpeg",
+      "label": "image 1"
+    },
+    {
+      "type": "image",
+      "id": "https://cpiis.saude.pe.gov.br/wp-content/uploads/2023/08/Raquel-lyra-governadora-foto1.jpeg",
+      "url": "https://cpiis.saude.pe.gov.br/wp-content/uploads/2023/08/Raquel-lyra-governadora-foto1.jpeg",
+      "label": "image 2"
+    },
+    {
+      "type": "image",
+      "id": "https://www.senado.leg.br/senadores/img/fotos-oficiais/senador6337.jpg",
+      "url": "https://www.senado.leg.br/senadores/img/fotos-oficiais/senador6337.jpg",
+      "label": "image 3"
+    },
+    {
+      "type": "image",
+      "id": "https://www.senado.leg.br/senadores/img/fotos-oficiais/senador6331.jpg",
+      "url": "https://www.senado.leg.br/senadores/img/fotos-oficiais/senador6331.jpg",
+      "label": "image 4"
+    },
+    {
+      "type": "image",
+      "id": "https://www.senado.leg.br/senadores/img/fotos-oficiais/senador5525.jpg",
+      "url": "https://www.senado.leg.br/senadores/img/fotos-oficiais/senador5525.jpg",
+      "label": "image 5"
+    },
+    {
+      "type": "image",
+      "id": "https://www.senado.leg.br/senadores/img/fotos-oficiais/senador5422.jpg",
+      "url": "https://www.senado.leg.br/senadores/img/fotos-oficiais/senador5422.jpg",
+      "label": "image 6"
+    }
+  ],
+  "fontes": [
+    {
+      "uf": "BA",
+      "nome": "Jerônimo Rodrigues",
+      "url": "https://www.ba.gov.br/comunicacao/sites/site-comunicacao/files/2025-03/FOTO-OFICIAL-JERONIMO-RODRIGUES-682x1024.jpeg",
+      "origem": "https://www.ba.gov.br/comunicacao/equipe-de-governo",
+      "verificacao": 200
+    },
+    {
+      "uf": "PE",
+      "nome": "Raquel Lyra",
+      "url": "https://cpiis.saude.pe.gov.br/wp-content/uploads/2023/08/Raquel-lyra-governadora-foto1.jpeg",
+      "origem": "https://cpiis.saude.pe.gov.br/governo/",
+      "verificacao": 200
+    },
+    {
+      "uf": "MG",
+      "nome": "Cleitinho Azevedo",
+      "url": "https://www.senado.leg.br/senadores/img/fotos-oficiais/senador6337.jpg",
+      "origem": "https://legis.senado.leg.br/dadosabertos/senador/lista/atual.json",
+      "verificacao": 200
+    },
+    {
+      "uf": "PR",
+      "nome": "Sergio Moro",
+      "url": "https://www.senado.leg.br/senadores/img/fotos-oficiais/senador6331.jpg",
+      "origem": "https://legis.senado.leg.br/dadosabertos/senador/lista/atual.json",
+      "verificacao": 200
+    },
+    {
+      "uf": "AM",
+      "nome": "Omar Aziz",
+      "url": "https://www.senado.leg.br/senadores/img/fotos-oficiais/senador5525.jpg",
+      "origem": "https://legis.senado.leg.br/dadosabertos/senador/lista/atual.json",
+      "verificacao": 200
+    },
+    {
+      "uf": "RO",
+      "nome": "Marcos Rogério",
+      "url": "https://www.senado.leg.br/senadores/img/fotos-oficiais/senador5422.jpg",
+      "origem": "https://legis.senado.leg.br/dadosabertos/senador/lista/atual.json",
+      "verificacao": 200
+    }
+  ],
+  "revisao": "Não recortar, integrar ou marcar retratos como aplicados até conferir visualmente a posição, identidade e tom de pele de cada célula."
+}

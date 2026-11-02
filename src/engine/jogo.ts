@@ -3,6 +3,8 @@
  * Todas as funções recebem o estado e devolvem um estado novo (o original não é alterado).
  */
 import { deputadoReal } from './reais';
+import type { Gestao } from './gestao-tipos';
+import { apoioGovernadores, impactoFederativo } from './federacao';
 import { REFORMA_INICIAL, eventoReforma, type EstadoReforma } from './reforma';
 import { candidatos, desvioRegional, ladoDoGoverno, votoPorUF } from './eleicao';
 import { JUSTICA_INICIAL, situacao, type EstadoJustica, type Situacao } from './justica';
@@ -65,6 +67,8 @@ export interface Contestavel { k: 'item' | 'pdl'; titulo: string; risco: number;
 export interface MPEmTramite { id: string; ed: number; vota: number; tranca: number }
 
 export interface EstadoJogo {
+  /** Agenda, cooperação por UF e projetos persistentes; ausente em saves anteriores. */
+  gestao?: Gestao;
   v: number;
   rng: number;
   seedParlamento: number;
@@ -187,12 +191,12 @@ export function parlamento(s: EstadoJogo) {
   if (!c) { c = { dep: geraDeputados(s.seedParlamento), sen: geraSenadores(s.seedParlamento) }; cache.set(s.seedParlamento, c); }
   return c;
 }
-export const ctx = (s: EstadoJogo): ContextoVoto => ({ rel: s.rel, aprov: s.op.aprov, mes: s.mes });
+export const ctx = (s: EstadoJogo): ContextoVoto => ({ rel: s.rel, aprov: s.op.aprov, mes: s.mes, apoioUF: s.gestao ? apoioGovernadores(s) : undefined });
 export const dataMes = (i: number) => `${MESES[i % 12]} de ${2027 + Math.floor(i / 12)}`;
 export const dataCurta = (i: number) => `${MESES[i % 12].slice(0, 3)}/${27 + Math.floor(i / 12)}`;
 export const f = (n: number, d = 1) => n.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
 const clone = <T,>(x: T): T => structuredClone(x);
-function comRng<T>(s: EstadoJogo, fn: (r: Rng) => T): T { const r = new Rng(s.rng); const out = fn(r); s.rng = r.s; return out; }
+export function comRng<T>(s: EstadoJogo, fn: (r: Rng) => T): T { const r = new Rng(s.rng); const out = fn(r); s.rng = r.s; return out; }
 const registraDecisao = (s: EstadoJogo, tipo: string, descricao: string, dados?: Record<string, unknown>) => s.log.push({ mes: s.mes, tipo, descricao, dados });
 const emVigor = (s: EstadoJogo, id: string) => s.vig.some((v) => v.id === id);
 
@@ -281,7 +285,14 @@ function registra(s: EstadoJogo) {
   GRUPOS.forEach((g) => s.agHist[g.id].push(s.op.ag[g.id]));
 }
 const humorTotal = (s: EstadoJogo) => Object.fromEntries(GRUPOS.map((g) => [g.id, s.mood[g.id] + s.moodNeg[g.id]])) as Record<GrupoId, number>;
-const recalcula = (s: EstadoJogo) => { s.op = calcOpiniao(s.econ, s.ideo, humorTotal(s), s.lua); };
+export const recalcula = (s: EstadoJogo) => {
+  s.op = calcOpiniao(s.econ, s.ideo, humorTotal(s), s.lua);
+  if (s.gestao) {
+    const delta = impactoFederativo(s);
+    for (const g of GRUPOS) s.op.ag[g.id] = clamp(s.op.ag[g.id] + delta, 3, 96);
+    s.op.aprov = GRUPOS.reduce((a,g) => a + s.op.ag[g.id]*g.peso,0);
+  }
+};
 
 /* ---------- efeitos ---------- */
 function proximoJaneiro(mes: number) { return (Math.floor(mes / 12) + 1) * 12; }
@@ -393,6 +404,7 @@ export const mpTrancando = (s: EstadoJogo) => (congressoVotando(s) ? s.mps.find(
 /** Motivo pelo qual a medida não pode ser assinada agora, ou null. */
 export function impedimento(s: EstadoJogo, id: string): string | null {
   const m = M[id];
+  if (s.gestao?.projetos.some(p=>p.medida===id && p.fase!=='encerrado')) return 'Este projeto já está em tramitação. Acompanhe-o no Congresso.';
   if (emVigor(s, id)) return 'Já está em vigor.';
   if (s.mps.some((x) => x.id === id)) return 'A medida provisória ainda tramita no Congresso.';
   if (s.autografos.some((a) => a.medida === id)) return 'Aprovada, aguarda a sua sanção.';

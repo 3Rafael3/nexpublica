@@ -1543,3 +1543,45 @@ button:disabled { cursor: not-allowed }
  .cinema-identidade { inset:16px 12px 80px; }
  .ritos-mandato { padding:12px; }
 }
+
+/* GESTÃO E FEDERAÇÃO — cartões fluidos, rótulos completos, controles de toque. */
+.rotina-presidencial,.federacao-painel,.projetos-curso { margin-bottom:22px; min-width:0; }
+.rotina-presidencial .head,.projetos-curso .head,.federacao-painel .head { flex-wrap:wrap; }
+.agenda-capacidade { display:flex; gap:8px; margin:18px 0; }
+.agenda-capacidade span { height:8px; flex:1; border-radius:8px; background:var(--verde); }
+.agenda-capacidade .ocupado { background:var(--line2); }
+.rotina-acoes,.projeto-acoes { display:flex; gap:10px; flex-wrap:wrap; }
+.rotina-acoes .btn,.projeto-acoes .btn { white-space:normal; min-height:44px; }
+.rotina-presidencial ol { padding-left:22px; margin-top:14px; font-size:13px; }
+.estado-explicacao { border-top:1px solid var(--line); margin-top:16px; padding-top:20px; }
+.estado-explicacao h3 { margin:12px 0; }
+.fatores-uf { margin:18px 0; }
+.fatores-uf > div { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:16px; border-bottom:1px solid var(--line); padding:9px 0; font-size:13px; }
+.fatores-uf dt { overflow-wrap:anywhere; }
+.fatores-uf dd { margin:0; font-family:var(--mono); font-variant-numeric:tabular-nums; }
+.dicas-uf { padding-left:22px; font-size:14px; }
+.dicas-uf li { margin:9px 0; }
+.governador-ficha { display:flex; gap:16px; align-items:center; padding:22px 0 16px; margin-top:24px; border-top:1px solid var(--line); }
+.governador-ficha > div { min-width:0; }
+.governador-ficha h3 { overflow-wrap:anywhere; font-size:20px; margin:3px 0; }
+.governador-ficha .dim { font-size:12px; margin:5px 0 0; }
+.dialogo-governador { background:var(--panel2); border-left:3px solid var(--cor-governo); border-radius:0 12px 12px 0; padding:16px; }
+.dialogo-governador p { margin:7px 0 0; }
+.acoes-governador { display:flex; flex-wrap:wrap; align-items:flex-end; gap:10px; margin:18px 0; }
+.acoes-governador label { display:flex; flex-direction:column; gap:5px; flex:1 1 220px; font-size:12px; }
+.acoes-governador select { width:100%; min-height:44px; }
+.acoes-governador .btn { white-space:normal; min-height:44px; flex:1 1 180px; }
+.acordo-uf { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; border:1px solid var(--line2); border-radius:12px; padding:14px; margin:10px 0; }
+.acordo-uf small { display:block; color:var(--muted); }
+.projeto-persistente { border:1px solid var(--line2); border-radius:14px; padding:20px; margin-top:18px; }
+.projeto-persistente h3 { overflow-wrap:anywhere; font-size:16px; }
+.projeto-persistente ol { padding-left:22px; font-size:13px; }
+.projeto-persistente li { margin-top:12px; }
+@media(max-width:600px) {
+ .governador-ficha { gap:10px; align-items:flex-start; }
+ .governador-ficha h3 { font-size:17px; }
+ .fatores-uf > div { grid-template-columns:minmax(0,1fr) auto; gap:8px; font-size:12px; }
+ .projeto-persistente { padding:14px; }
+ .rotina-acoes .btn,.projeto-acoes .btn { flex:1 1 100%; }
+ .acordo-uf .btn { width:100%; white-space:normal; }
+}

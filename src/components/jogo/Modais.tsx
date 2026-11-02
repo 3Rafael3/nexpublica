@@ -74,7 +74,7 @@ function CriarProposta({ s, onCriar }: { s: EstadoJogo; onCriar: (cfg: ConfigPro
   );
 }
 
-export function Catalogo({ s, onFechar, onAssinar, onCriar, areaInicial = 'Todas' }: { s: EstadoJogo; onFechar: () => void; onAssinar: (id: string) => void; onCriar?: (cfg: ConfigPropria) => void; areaInicial?: string }) {
+export function Catalogo({ s, onFechar, onAssinar, onCriar, areaInicial = 'Todas', erroGestao }: { s: EstadoJogo; onFechar: () => void; onAssinar: (id: string) => void; onCriar?: (cfg: ConfigPropria) => void; areaInicial?: string; erroGestao?:string }) {
   const [area, setArea] = useState<string>(areaInicial);
   const [sel, setSel] = useState<string | null>(null);
   const [busca, setBusca] = useState('');
@@ -89,12 +89,13 @@ export function Catalogo({ s, onFechar, onAssinar, onCriar, areaInicial = 'Todas
     && (!somenteDisponiveis || impedimento(s, m.id) == null));
   const previa = useMemo(() => (sel ? previaMedida(s, sel) : null), [s, sel]);
   return (
-    <Modal onFechar={onFechar} rotulo="Escolher a medida do mês">
+    <Modal onFechar={onFechar} rotulo="Preparar despacho presidencial">
       <div className="between" style={{ alignItems: 'flex-start' }}>
-        <div><div className="lbl">Medida do mês · {dataMes(s.mes)}</div><h2 style={{ marginTop: 6 }}>O que o governo assina?</h2></div>
+        <div><div className="lbl">Despacho presidencial · {dataMes(s.mes)}</div><h2 style={{ marginTop: 6 }}>O que o governo assina?</h2></div>
         <button className="xbtn" onClick={onFechar} aria-label="Fechar">✕</button>
       </div>
       <p className="muted catalogo-intro">Explore as propostas e revise custo, apoio e consequências antes de assinar.</p>
+      {erroGestao&&<p role="alert" className="erro">{erroGestao}</p>}
       <div className="catalogo-busca"><div className="campo-f"><label htmlFor="buscar-medida">Buscar proposta</label><input id="buscar-medida" type="search" placeholder="Ex.: saúde, imposto, segurança…" value={busca} onChange={(e) => { setBusca(e.target.value); setSel(null); setConfirmando(null); }} /></div><div className="campo-f"><label htmlFor="tipo-medida">Instrumento</label><select id="tipo-medida" value={instrumento} onChange={(e) => { setInstrumento(e.target.value); setSel(null); setConfirmando(null); }}><option>Todos</option>{Object.entries(INSTR).map(([id, m]) => <option key={id} value={id}>{m.nome}</option>)}</select></div></div>
       <div className="catalogo-contagem"><span aria-live="polite">{lista.length} {lista.length === 1 ? 'proposta encontrada' : 'propostas encontradas'}</span><label><input type="checkbox" checked={somenteDisponiveis} onChange={(e) => { setSomenteDisponiveis(e.target.checked); setSel(null); }} /> Disponíveis neste mês</label></div>
       <div className="fchips">{[...AREAS, ...(proprias.length ? ['Propostas próprias'] : [])].map((a) => <button key={a} className="fchip" aria-pressed={area === a} onClick={() => { setArea(a); setSel(null); setConfirmando(null); }}>{a}</button>)}</div>
@@ -144,7 +145,7 @@ export function Catalogo({ s, onFechar, onAssinar, onCriar, areaInicial = 'Todas
                   {(m.tipo === 'PEC' || m.tipo === 'PLP') && s.mes < 12 && <p className="up" style={{ fontSize: 13 }}>Lua de mel: até dezembro de 2027 o Congresso dá apoio extra a reformas.</p>}
                   {(chanceGaveta(s, m.tipo) > 0.1 || chanceGavetaSenado(s, m.tipo) > 0.1) && <p className="muted" style={{ fontSize: 13 }}>Chance de ficar sem pauta: <b className="num">{Math.round(chanceGaveta(s, m.tipo) * 100)}%</b> na Câmara ({s.presCamara.p}) e <b className="num">{Math.round(chanceGavetaSenado(s, m.tipo) * 100)}%</b> no Senado ({s.presSenado.p}).</p>}
                   <ChipsEfeito ef={m.ef} />
-                  {confirmando === m.id ? <div className="confirmacao-decisao"><span className="lbl">Revisão final</span><b>{m.n}</b><p>{m.tipo === 'Decreto' || m.tipo === 'MP' ? 'A assinatura aplica os efeitos previstos e usa a sua medida deste mês.' : 'A assinatura usa a sua medida deste mês. O próximo passo é articular os votos no Congresso.'}</p><button className="btn gold wide" onClick={() => onAssinar(m.id)}>Confirmar assinatura</button><button className="btn ghost wide" onClick={() => setConfirmando(null)}>Voltar à proposta</button></div>
+                  {confirmando === m.id ? <div className="confirmacao-decisao"><span className="lbl">Revisão final</span><b>{m.n}</b><p>{m.tipo === 'Decreto' || m.tipo === 'MP' ? 'A assinatura publica a medida e ocupa um compromisso da agenda estratégica.' : 'O protocolo ocupa um compromisso da agenda estratégica. O projeto continua no Congresso entre as rodadas; seus efeitos aguardam a conclusão do rito.'}</p><button className="btn gold wide" onClick={() => onAssinar(m.id)}>Confirmar assinatura</button><button className="btn ghost wide" onClick={() => setConfirmando(null)}>Voltar à proposta</button></div>
                     : <button className="btn gold wide" onClick={() => setConfirmando(m.id)}>Revisar e assinar {m.tipo === 'Decreto' ? 'decreto' : m.tipo === 'MP' ? 'medida provisória' : 'proposta'}</button>}
                 </>
               )}
@@ -261,7 +262,7 @@ function ContagemVotacao({ s, titulo, sub, t, r, nomeEtapa, passo, total, ultima
         </>
       )}
       <div className="row" style={{ justifyContent: 'flex-end' }}>
-        {!fim ? <button className="btn ghost" onClick={() => { cancelAnimationFrame(raf.current); setIdx(N); }}>Pular contagem</button> : <button className="btn gold" onClick={onContinuar}>{ultima ? 'Concluir tramitação' : `Acompanhar ${proxima}`}</button>}
+        {!fim ? <button className="btn ghost" onClick={() => { cancelAnimationFrame(raf.current); setIdx(N); }}>Pular contagem</button> : <button className="btn gold" onClick={onContinuar}>{ultima ? t.rotulo==='ETAPA APROVADA'?'Concluir etapa':'Concluir tramitação' : `Acompanhar ${proxima}`}</button>}
       </div>
     </Modal>
   );

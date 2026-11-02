@@ -3,6 +3,14 @@
 O que já foi feito, em ordem, e as decisões que não devem ser desfeitas sem conversar com o dono do projeto.
 Acrescente uma entrada no topo a cada entrega.
 
+## 2026-11-02 · Agenda, tramitação persistente e Federação
+- Base nominal dos 27 governadores eleitos em 2026, com partido real, código TSE, fonte e posse em6/1/2027.
+- Agenda de três compromissos estratégicos por rodada: múltiplos despachos, comissões, pauta e cooperação por UF. Saves antigos continuam compatíveis.
+- Projetos próprios do governo persistem entre meses. Votos são calculados somente na etapa executada, com pareceres condensados, pauta sujeita à relação com aMesa, Câmara, Senado, dois turnos de PEC, retorno de alterações e sanção separada.
+- Mapa de aprovação estadual desde o início, distinto do mapa eleitoral, com decomposição e sugestões. Média ponderada das UFs coincide com a aprovação nacional; pesos regionais são estimativas do modelo.
+- Diálogos ficcionais, acordos técnicos com prazo, cobrança por atraso e conclusão em rodada posterior. Governadores exercem influência limitada e não comandam votos.
+- Lula/PT em vermelho; Flávio/PL em azul. Retratos novos de governadores aguardam geração e conferência; avatares provisórios são identificados.
+
 ## 2026-11-02 · Cenas e ritos da Presidência
 - Área de cenas com identidade do jogador, reprodução voluntária, controles nativos e retorno imediato ao mandato.
 - A posse abre depois de salvar o mandato; pronunciamento abre somente após a ação aceita pelo motor. Rever cenas não repete efeitos.

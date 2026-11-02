@@ -327,7 +327,7 @@ export default function Landing({ links, logado }: { links: LinksLanding; logado
       </div></section>
 
       <section className="lp-claro lp-cap" id="como"><div className="wrap">
-        <div className="lp-cap-cab"><div data-rv=""><span className="lp-num-cap">01 / Como se joga</span><h2>Um mês no Planalto cabe em <span className="am">quatro movimentos.</span></h2></div><p data-rv="2">Nada de lista de botões mágicos. Cada mês tem uma assinatura, uma negociação, um imprevisto e uma conta que chega.</p></div>
+        <div className="lp-cap-cab"><div data-rv=""><span className="lp-num-cap">01 / Como se joga</span><h2>Um mês no Planalto cabe em <span className="am">quatro movimentos.</span></h2></div><p data-rv="2">Nada de lista de botões mágicos. Distribua a agenda entre despachos, negociações e estados. Resolva os imprevistos e acompanhe a conta que chega.</p></div>
         <div className="lp-passos">
           {[['Despacho', 'Escolha o que assinar: decreto, medida provisória, projeto de lei, lei complementar ou PEC. Antes, veja o custo e o efeito projetado em 12 meses.'],
             ['Articulação', 'Conte os votos, libere emendas, negocie a pauta ou peça urgência constitucional. Aprovado, o texto volta para você sancionar ou vetar.'],

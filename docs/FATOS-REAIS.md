@@ -68,3 +68,13 @@ Legenda: **ok** = conferido em fonte pública · **conferir** = provável, mas c
 - Pronunciamentos no período eleitoral: Lei 9.504/1997, art. 73, VI, c, admite exceção para matéria urgente/relevante reconhecida pela Justiça Eleitoral. A partida não simula esse reconhecimento excepcional e informa essa limitação. Fonte: https://www.planalto.gov.br/ccivil_03/leis/l9504.htm .
 - Custo de oito pontos, intervalo de quatro meses, assinatura mensal e efeitos de popularidade são regras do jogo, não exigências legais. Prazos em dias e comissões são condensados em rodadas mensais.
 - Todos os vídeos do mandato são ilustrações de acontecimentos ficcionais a partir de 2027, nunca prova de ato ou declaração real.
+
+## Federação, agenda e tramitação persistente
+
+- Governadores eleitos em 2026: `docs/dados/governadores-2026.json`,27 registros com códigos públicos, partido real, fonte e data de corte 02/11/2026. Fonte primária: consulta_cand_2026.zip do TSE, hash registrado. Posse:06/01/2027; não são descritos como ocupantes em novembro de2026.
+- Flávio Bolsonaro: PL, conforme perfil do Senado (https://www25.senado.leg.br/web/senadores/senador/-/perfil/5894). O PSL não é usado como filiação atual. Vermelho e azul são identidades visuais da partida, não uma pesquisa nem definição oficial para todas as siglas.
+- Aprovação por UF é simulada: pesos regionais estimados, afinidade histórica moderada, economia/opinião pública e cooperação local. Não se apresenta eleição anterior como aprovação. A média ponderada das 27 UFs reproduz o indicador nacional do motor. As contribuições são explicadas e arredondadas na tela.
+- Diálogos, relação institucional, prazos de acordos técnicos e influência em votos são ficcionais. Acordos não representam repasses ou obras executadas. Atraso reduz a avaliação local; conclusão exige outra ação em rodada posterior.
+- Três compromissos por mês e custo em CP são limites de jogabilidade; substituem a antiga única assinatura na interface atual. Crises, sanções, MP e controles conservam seus ritos.
+- Comissões são condensadas em um parecer simulado, sem votação nominal de comissão ou relatores fictícios apresentados como reais. Interstícios são aproximados por rodadas; projetos do governo passam a ser votados em etapas persistentes. Matérias autônomas já existentes do Congresso,MPs e processos especiais ainda usam o rito condensado anterior.
+- Caricaturas: Tarcísio já usa seu retrato3D; demais governadores exibem avatar provisório identificado até geração e revisão. Primeiro lote usa seis fotografias oficiais documentadas em `docs/arte/governadores-lote-1.json`.

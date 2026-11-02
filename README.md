@@ -6,6 +6,9 @@ Next.js 14 + Supabase (login, banco de dados e segurança) + motor de simulaçã
 
 ## O que já funciona
 
+- **Federação e gestão:** aprovação por UF com explicação e recomendações,27 governadores eleitos com fonteTSE e diálogos simulados, acordos técnicos com prazo e agenda de três compromissos estratégicos. Projetos do governo persistem entre rodadas, com votos por etapa e sanção separada. Retratos novos de governadores continuam em preparação; a interface identifica os provisórios.
+
+
 - **Interface orientada à partida**: agenda com a próxima ação, indicadores com variação mensal, navegação móvel com rótulos e revisão antes de responder crises, assinar medidas ou encerrar o mês. Catálogo com busca, instrumento e disponibilidade; mapa geográfico interativo por UF.
 - **Site de divulgação** nas cores do Brasil, com simulador econômico, opinião pública, crises e personagens interativos rodando o motor real.
 - **Contas de verdade**: login com Google, cadastro com confirmação de e-mail, login, recuperação de senha, captcha opcional (Cloudflare Turnstile), sair de um aparelho ou de todos.
