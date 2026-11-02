@@ -50,7 +50,7 @@ export function Gabinete({ s, onCatalogo, onEvento, onPronun, onEncerrar, irPara
           ) : s.medida!.st === 'gaveta' ? (
             <div className="stack" style={{ gap: 10 }}>
               <div className="row"><span className={`pill ${m.tipo}`}>{m.tipo}</span><span className="pill wait">Na gaveta</span></div>
-              <div style={{ fontFamily: 'var(--display)', fontSize: 20, fontWeight: 700, lineHeight: 1.2 }}>{m.n}</div>
+              <div className="medida-n">{m.n}</div>
               <div className="row" style={{ gap: 12, flexWrap: 'nowrap', alignItems: 'flex-start' }}>
                 <Caricatura semente={`dep:${s.presCamara.nome}`} fem={ehFeminino(s.presCamara.nome)} cor={P[s.presCamara.p].cor} humor={(s.rel[s.presCamara.p] - 50) / 30} tamanho={52} />
                 <p className="muted" style={{ fontSize: 14 }}>O presidente da Câmara, {s.presCamara.nome} ({s.presCamara.p}-{s.presCamara.uf}), não pautou o projeto. Sem pauta, não há votação.</p>
@@ -61,7 +61,7 @@ export function Gabinete({ s, onCatalogo, onEvento, onPronun, onEncerrar, irPara
           ) : (
             <div className="stack" style={{ gap: 8 }}>
               <div className="row"><span className={`pill ${m.tipo}`}>{m.tipo}</span>{s.medida!.st === 'ok' && <span className="pill ok">Em vigor</span>}{s.medida!.st === 'mp' && <span className="pill wait">Vale já · Congresso vota em até 120 dias</span>}{s.medida!.st === 'no' && <span className="pill no">Rejeitada</span>}{s.medida!.st === 'sancao' && <span className="pill wait">Aguarda sanção</span>}{s.medida!.st === 'vetada' && <span className="pill no">Vetada</span>}{s.medida!.st === 'retirada' && <span className="pill">Fora de pauta</span>}</div>
-              <div style={{ fontFamily: 'var(--display)', fontSize: 20, fontWeight: 700, lineHeight: 1.2 }}>{m.n}</div>
+              <div className="medida-n">{m.n}</div>
               <p className="muted">{m.d}</p>
               {s.medida!.placar && <p className="num" style={{ fontSize: 13 }}>{s.medida!.placar}</p>}
             </div>
@@ -97,7 +97,7 @@ export function Gabinete({ s, onCatalogo, onEvento, onPronun, onEncerrar, irPara
         {ev && (
           <section className="card crise">
             <div className="lbl tag">{['mesa', 'ldo'].includes(ev.id) ? 'Agenda institucional · exige decisão' : ev.id === 'tcu' ? 'Tribunal de Contas · exige resposta' : 'Crise · exige resposta'}</div>
-            <h2 style={{ fontSize: 21, marginTop: 6 }}>{ev.t}</h2>
+            <h2 className="crise-t">{ev.t}</h2>
             <p className="muted" style={{ marginTop: 8 }}>{ev.x}</p>
             {s.evRes == null ? (
               <div className="opts">{ev.o.map((o, i) => (
