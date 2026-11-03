@@ -1,6 +1,6 @@
 # Como gerar imagens e vídeos no mesmo estilo
 
-Todas as ilustrações saíram do OpenArt. Para manter o jogo coerente, use os mesmos modelos, formatos e textos-base.
+A coleção inicial de ilustrações e retratos foi criada no OpenArt. Para manter o jogo coerente, use os mesmos modelos, formatos e textos-base.
 
 ## Cenários e crises (`public/arte/*.webp`)
 - Modelo: **Seedream 4.5** (`byte-plus-seedream-4-5`), `text2image`, 2K, proporção **16:9** (cerca de 15 créditos).
@@ -50,3 +50,14 @@ Enquanto não houver clipe revisado, o reprodutor mostra o retrato correto sobre
 Posse e gabinete de Lula concluídos no OpenArt e revisados em cinco quadros por cena. Exportação reproduzível: `sh scripts/otimiza-cena-presidencial.sh entrada.mp4 public/arte/video/presidentes/id`. O script preserva a duração e a ordem dos gestos, sem reversão, remove áudio e gera pôster WebP. Registro de fontes, hashes e tamanhos no manifesto. Cenas estilizadas inspiradas em Brasília; não são reconstruções arquitetônicas nem registros de atos reais.
 
 Os próximos envios serão individuais para respeitar o limite de gerações simultâneas. Cada novo envio deve ser anotado no manifesto; um pedido recusado com `PARALLEL_LIMIT_EXCEEDED` e `submit-failed` não é um vídeo em geração.
+
+
+## Elenco ampliado em 3/11/2026
+
+Oito novos retratos: Erika Hilton, Sâmia Bomfim, Natália Boulos, Guilherme Cortez, Lucas Pavanato, Tabata Amaral, Duda Salabert e André Janones. Boulos e Nikolas já tinham retratos e foram preservados. A galeria passou a reunir 28 personagens.
+
+O OpenArt concluiu oito gerações Seedream4.5, text2image, 2K, 1:1 (15 créditos estimados por trabalho; 120 no lote). O download do CDN retornou 403 no executor e ERR_BLOCKED_BY_CLIENT no navegador. Essas imagens não foram aplicadas nem descritas como importadas. IDs, recursos, URLs e prompts permanecem no manifesto.
+
+Para concluir o projeto, os ativos aplicados foram criados com o gerador integrado image_gen, uma imagem por pessoa. Referências individuais: retratos oficiais da Câmara para eleitos de 2026; estilo: caricatura de Boulos já publicada. Os originais PNG locais foram revisados e exportados para WebP384×384, qualidade80/método6. Nenhum retrato anterior foi sobrescrito.
+
+`arte/elenco-ampliado-2026.json` distingue `estadoOpenArt` e `origemAplicada`, com prompts exatos, URLs das referências, hashes, enquadramentos, dimensões, tamanhos e revisão visual. Não substituir a procedência aplicada por OpenArt sem efetivamente importar e revisar aquela outra versão.

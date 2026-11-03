@@ -5,6 +5,7 @@ import { Caricatura } from '@/components/ui/Caricatura';
 import { Num } from '@/components/ui/anima';
 import {useNavegacaoMandato} from '@/components/ui/useNavegacaoMandato';
 import FundoVideo from '@/components/ui/FundoVideo';
+import {CenaPresidencial,MesaMinistros,RegistroDecisao,NotificacaoMandato,PreferenciasEfeitos} from './GovernoVivo';
 import { AcessoCinema, CinemaPresidencial } from './CinemaPresidencial';
 import type { MomentoPresidencial } from '@/lib/cenas-presidenciais';
 import FederacaoPainel from './FederacaoPainel';
@@ -36,6 +37,7 @@ export interface Usuario { id: string; nome: string; email: string }
 export interface ResumoMandato { id: string; nome_presidente: string; campo: string; dificuldade: string; mes: number; status: string; resultado: string | null; nota: number | null; letra: string | null; atualizado_em: string }
 
 type ModalJogo =
+  | { k: 'registro'; id:string }
   | { k: 'cinema'; momento: MomentoPresidencial }
   | { k: 'catalogo'; area?: string }
   | { k: 'articula'; id: string }
@@ -253,7 +255,7 @@ export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario
     if (!base) return;
     const r = despachar(base, id);
     if (r.erro) { setAvisoGestao(r.erro); return; }
-    setAvisoGestao(''); atualiza(r.s); setModal(null);
+    setAvisoGestao(''); atualiza(r.s); setModal({k:'registro',id});
     if (['PL','PLP','PEC'].includes(M[id].tipo)) { setTab('congresso'); window.scrollTo(0,0); }
   };
   const levarAoPlenario = async (id: string) => {
@@ -436,12 +438,13 @@ export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario
         {(salvo === 'erro' || salvo === 'conflito') && <p className="erro" role="alert">{salvo === 'conflito'
           ? 'Este mandato foi salvo em outra aba ou aparelho. Para abrir a versão mais recente, recarregue a página. As alterações desta aba ainda não foram salvas.'
           : 'Não foi possível salvar. Estamos tentando novamente; mantenha esta página aberta até aparecer “Salvo”.'}</p>}
-        <Cena id={tab} mes={s.mes} acao={<button className="btn ghost encerrar-desktop" onClick={pedirFechamento} disabled={encerrando}>{pode ? `Encerrar ${MESES[s.mes % 12]}` : 'Responder acontecimento'} <span aria-hidden="true">→</span></button>} />
+        {tab==='gabinete'?<CenaPresidencial s={s} onCena={()=>setModal({k:'cinema',momento:'gabinete'})} onEscrever={()=>setTab('gabinete','assessoria-presidencial')} onEncerrar={pedirFechamento}/>:<Cena id={tab} mes={s.mes} acao={<button className="btn ghost encerrar-desktop" onClick={pedirFechamento} disabled={encerrando}>{pode ? `Encerrar ${MESES[s.mes % 12]}` : 'Responder acontecimento'} <span aria-hidden="true">→</span></button>} />}
+        {tab==='gabinete'&&<MesaMinistros s={s} onEscrever={()=>setTab('gabinete','assessoria-presidencial')}/>}
         {tab === 'gabinete'&&s.ultimoBalanco&&<details className="card"><summary>Consequências da última rodada</summary><Consequencias b={s.ultimoBalanco}/></details>}
         {tab === 'gabinete' && <Observatorio s={s}/>}
         {tab === 'gabinete' && mid && <GabineteGenerativo key={mid} s={s} mandato={mid} local={local}
           onConsultar={(pedido,anterior)=>consultarGabinete(pedido,anterior)} onRecuperar={()=>consultarGabinete('',undefined,true)}
-          onEncaminhar={(id,indice)=>{const atual=sRef.current;if(!atual)return 'Mandato indisponível.';const r=encaminharMinuta(atual,id,indice);if(!r.erro)atualiza(r.s);return r.erro;}}
+          onEncaminhar={(id,indice)=>{const atual=sRef.current;if(!atual)return 'Mandato indisponível.';const r=encaminharMinuta(atual,id,indice);if(!r.erro){atualiza(r.s);const d=r.s.gestao?.despachos.at(-1);if(d)setModal({k:'registro',id:d.medida});}return r.erro;}}
           onArquivar={id=>{if(sRef.current)atualiza(arquivarConsulta(sRef.current,id));}}/>}
         {tab === 'gabinete' && <RotinaPresidencial s={s} onMedidas={() => setModal({ k: 'catalogo' })} onEstados={() => irTab('pais')} onCongresso={() => irTab('congresso')} />}
         {tab === 'gabinete' && <AcessoCinema s={s} onAbrir={() => setModal({ k: 'cinema', momento: 'gabinete' })} />}
@@ -469,6 +472,8 @@ export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario
         onEncerrar={pedirFechamento} onConta={() => setModal({ k: 'conta' })} mais={menuAberto} setMais={setMenuAberto}
         onProposta={()=>setModal({k:'catalogo'})} onIA={()=>setTab('gabinete','assessoria-presidencial')} onMandatos={()=>{void voltarLista();}} />
       {virada && <Virada txt={virada} />}
+      <NotificacaoMandato s={s}/>
+      {modal?.k==='registro'&&<RegistroDecisao s={s} id={modal.id} onFechar={()=>setModal(null)} onAcompanhar={()=>{const projeto=['PL','PLP','PEC'].includes(M[modal.id]?.tipo);setModal(null);if(projeto)irTab('congresso');}}/>}
       {modal?.k === 'cinema' && <CinemaPresidencial s={s} inicial={modal.momento} onFechar={() => setModal(null)} />}
 
       {modal?.k === 'fechamento' && <Modal onFechar={() => setModal(null)} rotulo="Revisar encerramento do mês" estreito>
@@ -526,6 +531,7 @@ function Dock({ tab, irTab, pode, encerrando, mes, novas, crise, onEncerrar, onC
         {ICO[id]}<span><b>{nome}</b><small>{DESCRICOES_SECOES[id]}</small></span><span aria-hidden="true">→</span>
       </button>)}</div><div className="atalhos-menu"><span className="lbl">Acesso direto</span><button className="btn gold" onClick={()=>{setMais(false);onProposta();}}>Preparar proposta</button><button className="btn ghost" onClick={()=>{setMais(false);onIA();}}>Conversar com o gabinete</button><button className="btn ghost" onClick={()=>{setMais(false);onMandatos();}}>Meus mandatos</button><button className="btn ghost" onClick={()=>{setMais(false);onConta();}}>Minha conta</button></div>
       <div className="between"><span className="muted">Aparência</span><TemaToggle /></div>
+      <PreferenciasEfeitos/>
     </Modal>}
   </>;
 }

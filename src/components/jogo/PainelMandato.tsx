@@ -1,4 +1,5 @@
 'use client';
+import {menosMovimento} from '@/components/ui/anima';
 import { boletim } from '@/engine/informacao';
 import { identidadePolitica } from '@/engine/federacao';
 import { vagasAgenda } from '@/engine/gestao';
@@ -35,7 +36,7 @@ export function AgendaMandato({ s, onCatalogo, irPara }: { s: EstadoJogo; onCata
   const assinou = (s.gestao?.despachos.some(d=>d.mes===s.mes)??false) || !!s.medida;
   const focar = (id: string) => {
     const el = document.getElementById(id);
-    if (el) { el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }); el.focus({ preventScroll: true }); }
+    if (el) { el.scrollIntoView({ behavior: menosMovimento() ? 'auto' : 'smooth', block: 'center' }); el.focus({ preventScroll: true }); }
   };
   const passos = [
     { n: '01', t: 'Acontecimentos', d: crise ? 'Sua resposta é necessária' : s.ev ? 'Resposta registrada' : 'Nenhuma resposta pendente', feito: !crise, acao: () => focar('decisao-crise') },

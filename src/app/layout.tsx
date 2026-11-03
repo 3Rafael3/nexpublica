@@ -16,7 +16,7 @@ export const viewport: Viewport = {
 };
 
 /** Aplica o tema salvo antes da primeira pintura, sem piscar. */
-const scriptTema = `try{var t=localStorage.getItem('rep-tema');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}`;
+const scriptTema = `try{var t=localStorage.getItem('rep-tema');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;document.documentElement.dataset.efeitos=localStorage.getItem('rep-efeitos')==='reduzidos'?'reduzidos':'completos'}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

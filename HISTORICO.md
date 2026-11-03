@@ -1,5 +1,14 @@
 # Histórico do projeto
 
+## 2026-11-03 · Governo vivo e elenco ampliado
+- Gabinete com presidente jogável, ambiente em vídeo opcional e acesso ao conselho: titulares vêm do mandato e não de nomes inventados na interface. Fichas de pasta não executam reuniões nem fazem chamadas de IA.
+- Recibo visual após despacho bem-sucedido, com assinatura ilustrativa, carimbo de protocolo/edição e caminho institucional. Não confunde projeto protocolado com lei aprovada nem repete efeitos.
+- Mapa com zoom animado na UF, prioridades e programas direcionados, atualização de governador e indicação explícita do que ainda está em tramitação. Não representa obras entregues.
+- Votação com progresso, últimos votos contados e resultado por etapa; ordem visual determinística sem sorteio adicional. Voto secreto não revela nomes ou votos individuais.
+- Imprensa editorial com filtros e galeria pesquisável de 28 retratos. Oito novos personagens verificados na Câmara em 2026; Boulos e Nikolas ficaram mais visíveis, sem duplicação cadastral. Siglas individuais preservadas dentro das federações usadas pelo motor.
+- Oito gerações concluídas no OpenArt (2K quadrado, estimativa de 120 créditos), mas o ambiente bloqueou sua importação. Ativos aplicados foram gerados localmente com image_gen e referências oficiais, revisados e exportados em WebP384. Histórico de ambas as origens preservado em docs/arte/elenco-ampliado-2026.json.
+- Preferência manual de efeitos persistida; sistema e economia de dados continuam respeitados. Notificações de rodada aguardam o fechamento das janelas para iniciar seu tempo de leitura.
+
 ## 2026-11-03 · Celular, navegação e movimento
 - Menu em grade com seis seções, resumo de aprovação/capital/base e atalhos para propostas, assessoria, mandatos e conta. Voltar/avançar por histórico de interface, preservando a leitura e painéis abertos, sem alterar o estado da simulação.
 - Cabeçalho das janelas com voltar por etapa e fechar, rolagem independente, foco recuperado e trava de fundo compartilhada. A votação continua sem saída antecipada durante seu processamento.

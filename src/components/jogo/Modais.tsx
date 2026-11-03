@@ -3,6 +3,7 @@ import Consequencias from './Consequencias';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Hemiciclo, Modal } from '@/components/ui/basicos';
 import { Caricatura } from '@/components/ui/Caricatura';
+import {menosMovimento} from '@/components/ui/anima';
 import FundoVideo from '@/components/ui/FundoVideo';
 import { ResultadoEleicao } from './Eleicao';
 import { ChipsEfeito } from './Telas';
@@ -223,12 +224,13 @@ function ContagemVotacao({ s, titulo, sub, t, r, nomeEtapa, passo, total, ultima
   const N = casa === 'camara' ? 513 : 81;
   const parl = casa === 'camara' ? parlamento(s).dep : parlamento(s).sen;
   const votos = r.votos;
-  const ordem = useMemo(() => votos.map((_, i) => i).sort(() => Math.random() - 0.5), [votos]);
+  // Ordem visual estável; os votos continuam sendo os já calculados pelo motor.
+  const ordem = useMemo(() => votos.map((_, i) => i).sort((a,b)=>(a*73%N)-(b*73%N)), [votos,N]);
   const [idx, setIdx] = useState(0);
   const [tip, setTip] = useState('');
   const raf = useRef(0);
   useEffect(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setIdx(N); return; }
+    if (menosMovimento()) { setIdx(N); return; }
     const inicio = setTimeout(() => {
       const passo = () => { setIdx((i) => { const n = Math.min(N, i + (N > 200 ? 7 : 2)); if (n < N) raf.current = requestAnimationFrame(passo); return n; }); };
       raf.current = requestAnimationFrame(passo);
@@ -245,8 +247,10 @@ function ContagemVotacao({ s, titulo, sub, t, r, nomeEtapa, passo, total, ultima
     <Modal rotulo={`Votação simulada · ${nomeEtapa}`}>
       <div className="votacao-progresso"><span className="pill">{casa === 'camara' ? 'Câmara dos Deputados · 513 cadeiras' : 'Senado Federal · 81 cadeiras'}</span><span className="num">Etapa {passo + 1} de {total}</span></div>
       <div><div className="lbl" style={{ color: 'var(--red)' }}>● {t.tipo === 'IMP' || t.tipo === 'DEN' ? 'Votação histórica' : 'Em votação'}</div><h2 style={{ marginTop: 6 }}>{titulo}</h2><div className="muted" style={{ fontSize: 13, marginTop: 4 }}>{sub ? `${sub} · ` : ''}{nomeEtapa} · {r.quorum.rotulo}</div></div>
+      <div className="apuracao-progresso"><div><span>{fim?'Contagem concluída':'Registrando os votos'}</span><b className="num">{idx} / {N}</b></div><div className="apuracao-trilho" role="progressbar" aria-label="Votos registrados" aria-valuenow={idx} aria-valuemin={0} aria-valuemax={N}><i style={{width:`${idx/N*100}%`}}/></div></div>
       <Hemiciclo n={N} cores={cores} rotulo={fim ? String(cont.s) : String(N - idx)} sub={fim ? 'votos sim' : 'faltam votar'} versao={idx} onToque={fim && !secreto ? (i) => { const d = parl[i]; setTip(`${d.nome} (${d.p}-${d.uf}) · ${NOME_VOTO[votos[i]]}`); } : undefined} />
       <div className="placar"><div className="s"><b>{cont.s}</b><span className="lbl">Sim</span></div><div className="n"><b>{cont.n}</b><span className="lbl">Não</span></div><div className="a"><b>{cont.a}</b><span className="lbl">Abst.</span></div><div><b>{cont.x}</b><span className="lbl">Ausentes</span></div></div>
+      {!secreto&&idx>0&&<ol className="votos-recentes" aria-label="Votos recém-contados" aria-live="off">{ordem.slice(Math.max(0,idx-3),idx).map(i=><li key={i}><span><b>{parl[i].nome}</b><small>{parl[i].p} · {parl[i].uf}</small></span><strong className={`voto-${votos[i]}`}>{NOME_VOTO[votos[i]]}</strong></li>)}</ol>}
       <div className="tip">{tip || (fim ? (secreto ? 'Votação secreta: os votos individuais não são divulgados.' : `Toque num${casa === 'camara' ? ' deputado' : ' senador'} para ver o voto.`) : `Faltam ${N - idx} ${casa === 'camara' ? 'deputados' : 'senadores'}.`)}</div>
       <p className="dim" style={{ fontSize: 12 }}>Votos simulados pelo jogo. Não representam votos, declarações ou compromissos reais dos parlamentares.</p>
       {fim && !ultima && <div className={`resultado resultado-etapa ${r.aprovada ? 'ok' : 'no'}`}>{r.aprovada ? 'Aprovada nesta etapa' : 'Rejeitada nesta etapa'} · {r.sim} sim / {r.nao} não</div>}

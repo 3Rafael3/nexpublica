@@ -11,11 +11,12 @@ export default function FundoVideo({ src, poster }: { src: string; poster: strin
   useEffect(() => {
     const conn = (navigator as Navigator & { connection?: EventTarget & { saveData?: boolean } }).connection;
     const movimento = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const atualizar = () => setOk(!movimento.matches && !conn?.saveData);
+    const atualizar = () => setOk(!movimento.matches && !conn?.saveData && document.documentElement.dataset.efeitos!=='reduzidos');
     atualizar();
     movimento.addEventListener('change', atualizar);
     conn?.addEventListener('change', atualizar);
-    return () => { movimento.removeEventListener('change', atualizar); conn?.removeEventListener('change', atualizar); };
+    window.addEventListener('republica-efeitos',atualizar);
+    return () => { movimento.removeEventListener('change', atualizar); conn?.removeEventListener('change', atualizar); window.removeEventListener('republica-efeitos',atualizar); };
   }, []);
   useEffect(() => {
     const video = ref.current;

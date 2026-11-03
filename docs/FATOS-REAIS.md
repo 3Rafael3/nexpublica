@@ -101,3 +101,27 @@ Negociações são hipotéticas e não atribuem exigências reais a pessoas nome
 - Titulares vêm da nomeação simulada e da base nominal já usada no jogo; a IA não escolhe nomes nem filiações. O histórico conserva o gabinete de cada reunião.
 - Os pareceres de ministros e AGU são inteiramente ficcionais, identificados na interface; não são declarações reais nem resultados de pesquisa. A AGU é consultiva e não promete julgamentos do STF.
 - Nenhuma nova estatística real é criada pela geração. Custos e conversões usam o PIB e as rubricas agregadas da partida; limitações de execução e de serviço são explícitas.
+
+
+## Ampliação de retratos — consulta em 3/11/2026
+
+Fonte primária: [Câmara dos Deputados, eleitos de 2026 para a posse de 2027](https://especial.camara.leg.br/posse2027/deputados-eleitos/). O cadastro nominal dos 513 deputados foi preservado. O elenco visual aponta para essas mesmas identidades.
+
+| Nome oficial | Sigla individual / UF | Referência |
+| --- | --- | --- |
+| Erika Hilton | PSOL / SP | Deputada federal reeleita |
+| Sâmia Bomfim | PSOL / SP | Deputada federal reeleita |
+| Natália Boulos | PSOL / SP | Eleita deputada federal; posse em fevereiro de 2027 |
+| Guilherme Cortez | PSOL / SP | Deputado estadual eleito federal; posse em fevereiro de 2027 |
+| Lucas Pavanato | PL / SP | Vereador eleito federal; posse em fevereiro de 2027 |
+| Tabata Amaral | PSB / SP | Deputada federal reeleita |
+| Duda Salabert | PSOL / MG | Deputada federal reeleita, filiação de 2026 |
+| André Janones | REDE / MG | Deputado federal reeleito, filiação de 2026 |
+
+Natália Boulos é Natalia Szermeta, conforme nome completo da base TSE já importada; não é Natália Bonavides. A grafia encontrada para o nome solicitado como “Guilherme Córtex” foi Guilherme Cortez. Busca aceita “Érika Hilton”, “Sâmia Bonfim” e “Lucas Pavannato”; a apresentação usa os nomes oficiais.
+
+PSOL e REDE continuam agregados em `PSOL-Rede` nas relações partidárias do motor; os oito novos cartões preservam a sigla individual da fonte. A galeria não altera filiações, cadeiras, votos ou ministérios do estado salvo.
+
+O [perfil da Secretaria-Geral](https://www.gov.br/secretariageral/pt-br/composicao/ministro/guilherme-castro-boulos) identifica Guilherme Boulos como ministro em 2026. Seu contexto foi corrigido na galeria. Desde janeiro de 2027, nomeações e falas continuam simuladas.
+
+Retratos são interpretações artísticas 3D geradas por IA a partir de fotos oficiais, não fotografias, endossos ou declarações. Fontes e rastreabilidade dos ativos: `arte/elenco-ampliado-2026.json`.

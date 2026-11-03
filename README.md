@@ -6,6 +6,8 @@ Next.js 14 + Supabase (login, banco de dados e segurança) + motor de simulaçã
 
 ## O que já funciona
 
+- **Governo vivo:** gabinete com presidente, conselho de ministros navegável, recibo animado de decisões já registradas, mapa com aproximação por UF, contagem de votos com progresso e registros recentes, imprensa com filtros e galeria pesquisável de 28 caricaturas. Efeitos respeitam movimento reduzido e podem ser reduzidos no menu.
+
 - **Celular e navegação:** seis seções em menu completo, atalhos, histórico de voltar/avançar com posição de leitura, janelas com comandos fixos, tabelas em cartões, campos e botões próprios para toque. Layout considera teclado, áreas seguras e paisagem; animações respeitam movimento reduzido. Verificação e limites em [Revisão de celular](docs/REVISAO-CELULAR.md).
 
 - **Gabinete generativo:** escreva uma proposta livre, receba pareceres dos 12 ministérios e da AGU, discuta ajustes e escolha cada minuta a encaminhar. Usa o gabinete e os números do mandato salvo, sem alterar a partida durante a análise. O motor valida os efeitos e o instrumento, mantém o rito legislativo e bloqueia análises desatualizadas. Custos e limites não modelados aparecem antes da decisão.
@@ -38,7 +40,7 @@ Next.js 14 + Supabase (login, banco de dados e segurança) + motor de simulaçã
 - **Propostas próprias** (`src/engine/propria.ts`): o jogador cria qualquer medida (instrumento, gasto, tributo e público). O motor calcula ideologia, efeitos e risco jurídico pelas regras de cada instrumento: decreto não cria despesa nem tributo, imposto novo exige lei complementar, ano eleitoral veda ampliar benefício. A proposta segue o rito como qualquer outra e fica salva no mandato.
 - **Jogabilidade com escolhas difíceis**: agradar o mesmo grupo de novo rende menos; a raiva do eleitor dura mais que a gratidão; reformas têm apoio extra no primeiro ano; em 2030 a lei eleitoral veda ampliar benefícios e, a partir de julho, pronunciamentos.
 - **Congresso com memória**: partidos que perdem ministério ou são recusados ficam ressentidos por meses; emendas viram fatura que o partido cobra; o presidente da Câmara pode engavetar projetos.
-- **Políticos reais em caricatura 3D** (`src/engine/reais.ts`, imagens em `public/rostos`): os 20 políticos mais conhecidos do país aparecem com nome, partido e caricatura no estilo de animação, gerada no OpenArt. Lula e Alckmin (ou Flávio Bolsonaro, no cenário hipotético) abrem o mandato; Hugo Motta e Davi Alcolumbre presidem Câmara e Senado até fevereiro de 2027; ministérios vão para políticos reais do partido que recebe a pasta; oito deles comentam o governo na Imprensa. Os 594 parlamentares têm nomes, partidos e UFs de fontes oficiais. Uma seleção editorial de 20 políticos tem caricaturas 3D; os demais usam rostos genéricos. Autoridades futuras do STF e da PGR continuam sendo personagens simulados, identificados como tal (`src/components/ui/Caricatura.tsx`).
+- **Políticos reais em caricatura 3D** (`src/engine/reais.ts`, imagens em `public/rostos`): uma seleção editorial de 28 políticos aparece com nome, partido e caricatura no estilo de animação, gerada no OpenArt. Lula e Alckmin (ou Flávio Bolsonaro, no cenário hipotético) abrem o mandato; Hugo Motta e Davi Alcolumbre presidem Câmara e Senado até fevereiro de 2027; ministérios vão para políticos reais do partido que recebe a pasta; oito deles comentam o governo na Imprensa. Os 594 parlamentares têm nomes, partidos e UFs de fontes oficiais. Uma seleção editorial de 28 políticos tem caricaturas 3D; os demais usam rostos genéricos. Autoridades futuras do STF e da PGR continuam sendo personagens simulados, identificados como tal (`src/components/ui/Caricatura.tsx`).
 - **Ilustrações** (`public/arte`): cena de cada aba, posse, eleição e uma imagem por tipo de crise, geradas no OpenArt, sem pessoas.
 - **Prévias**: antes de decretar ou assinar, o jogo projeta o efeito em 6 e 12 meses sobre IPCA, PIB, primário e dívida.
 
@@ -46,7 +48,7 @@ Next.js 14 + Supabase (login, banco de dados e segurança) + motor de simulaçã
 
 - **48 meses**: posse em 5 de janeiro de 2027 (EC 111/2021), eleição em 6 e 27 de outubro de 2030 e dois meses de transição.
 - **Três modos**: a chapa eleita em 2026 (segundo mandato seguido, então em 2030 o seu campo elege um sucessor), a chapa derrotada como hipótese, ou um personagem criado do zero com partido, vice e coligação.
-- **Congresso real**: bancadas eleitas em 2026 para a legislatura 2027–2031 (513 deputados e 81 senadores). Os 20 políticos mais conhecidos aparecem com nome real; tudo o que acontece no mandato é simulação.
+- **Congresso real**: bancadas eleitas em 2026 para a legislatura 2027–2031 (513 deputados e 81 senadores). Os personagens em destaque aparecem com nome real; tudo o que acontece no mandato é simulação.
 
 ## Segurança
 

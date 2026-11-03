@@ -1,4 +1,5 @@
 'use client';
+import {menosMovimento} from '@/components/ui/anima';
 import {useCallback,useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {moverNavegacao,navegacaoInicial,type SecaoGoverno} from '@/lib/navegacao';
 const rolagemAtual=()=>document.body.style.position==='fixed'?Math.max(0,-parseFloat(document.body.style.top||'0')):window.scrollY;
@@ -28,7 +29,7 @@ export function useNavegacaoMandato(mandato:string|null) {
       // Aguarda a liberação da trava do menu antes de posicionar a nova seção.
       const frame=requestAnimationFrame(()=>{
       const destino=alvo?document.getElementById(alvo):null;
-      if(destino){destino.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}
+      if(destino){destino.scrollIntoView({block:'start',behavior:menosMovimento()?'auto':'smooth'});}
       else window.scrollTo({top:historico.itens[historico.indice].rolagem,behavior:'instant' as ScrollBehavior});
       document.getElementById('conteudo-mandato')?.focus({preventScroll:true});
       });

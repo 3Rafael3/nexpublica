@@ -2,7 +2,7 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { GoogleG, Grafico, Hemiciclo, Simbolo, Modal } from '@/components/ui/basicos';
 import { Caricatura } from '@/components/ui/Caricatura';
-import { DESTAQUES_20 } from '@/engine/reais';
+import { ELENCO_POLITICO } from '@/engine/reais';
 import { ChipsEfeito } from '@/components/jogo/Telas';
 import { aplicarEfeito, f, novoJogo, projetarEstado, type EstadoJogo } from '@/engine/jogo';
 import { EVENTOS, GRUPOS, M, MEDIDAS, P, PARTIDOS, type OpcaoEvento } from '@/engine/dados';
@@ -13,7 +13,7 @@ export interface LinksLanding { entrar: string; cadastro: string; jogo: string }
 
 const ASSENTOS = (() => { const a: (typeof PARTIDOS)[number][] = []; [...PARTIDOS].sort((x, y) => x.ideo - y.ideo).forEach((p) => { for (let i = 0; i < p.cad; i++) a.push(p); }); return a; })();
 const SETA = <svg className="seta" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>;
-const reduzMovimento = () => typeof window !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduzMovimento = () => typeof window !== 'undefined' && (document.documentElement.dataset.efeitos==='reduzidos'||matchMedia('(prefers-reduced-motion: reduce)').matches);
 
 /* ---------- efeitos de rolagem ---------- */
 function useEfeitos(raiz: React.RefObject<HTMLDivElement>) {
@@ -225,11 +225,11 @@ function Crises() {
 /* ---------- personagens ---------- */
 function Personagens() {
   const [humor, setHumor] = useState(0.3);
-  const gente = useMemo(() => DESTAQUES_20.map((r) => ({ nome: r.nome, fem: r.fem, pa: PARTIDOS.find((p) => p.id === r.partido) ?? PARTIDOS[0], papel: r.papel })), []);
+  const gente = useMemo(() => ELENCO_POLITICO.map((r) => ({ nome: r.nome, fem: r.fem, pa: PARTIDOS.find((p) => p.id === r.partido) ?? PARTIDOS[0], papel: r.papel, sigla: r.sigla??r.partido })), []);
   return (
     <>
       <div className="lp-rostos">{gente.map((g, i) => (
-        <div className="lp-rosto" key={i} data-rv={String((i % 4) + 1)}><Caricatura semente={`vitrine:${g.nome}`} fem={g.fem} cor={g.pa.cor} humor={humor + ((i % 3) - 1) * 0.25} tamanho={108} /><b>{g.nome}</b><small>{g.papel} · {g.pa.id}</small></div>
+        <div className="lp-rosto" key={i} data-rv={String((i % 4) + 1)}><Caricatura semente={`vitrine:${g.nome}`} fem={g.fem} cor={g.pa.cor} humor={humor + ((i % 3) - 1) * 0.25} tamanho={108} /><b>{g.nome}</b><small>{g.papel} · {g.sigla}</small></div>
       ))}</div>
       <div className="lp-ctl" style={{ maxWidth: 560, margin: '48px auto 0', borderBottom: 0 }}>
         <label htmlFor="humor"><span>Relação com o seu governo</span><span style={{ color: 'var(--am)' }}>{humor < -0.3 ? 'Rompidos' : humor > 0.4 ? 'Aliados' : 'Desconfiados'}</span></label>

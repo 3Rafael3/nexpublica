@@ -346,17 +346,6 @@ export function Pais({ s, ultimaExplicacao }: { s: EstadoJogo; ultimaExplicacao:
 }
 
 /* ===================== IMPRENSA ===================== */
-export function Imprensa({ s }: { s: EstadoJogo }) {
-  return (
-    <section className="card">
-      <div className="head"><h2>Imprensa e redes</h2><span className="pill sim">falas simuladas · não são declarações reais</span></div>
-      <div className="feed">{s.feed.map((it, i) => it.k === 'p' ? (
-        <div className="item" key={i}><div className="post"><Caricatura semente={`voz:${it.autor}`} fem={ehFeminino(it.autor ?? '')} cor="#8FA59B" humor={0} tamanho={36} /><div><div style={{ fontSize: 13.5, fontWeight: 700 }}>{it.autor} <span className="muted" style={{ fontWeight: 400 }}>{it.h} · {dataCurta(it.mes)}</span></div><div>{it.txt}</div></div></div></div>
-      ) : (
-        <div className="item" key={i}><span className="when">{dataCurta(it.mes)}</span>{it.k === 'm' ? <div className="manchete">{it.txt}</div> : <div className="muted">{it.txt}</div>}</div>
-      ))}</div>
-    </section>
-  );
-}
+export {default as Imprensa} from './ImprensaViva';
 
 export { bancadasDivididas };

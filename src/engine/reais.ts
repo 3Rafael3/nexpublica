@@ -12,6 +12,8 @@ export interface PoliticoReal {
   /** nomes pelos quais o jogo reconhece a pessoa (comparação sem acento e sem caixa) */
   apelidos?: string[];
   partido: string;
+  /** Sigla individual quando o jogo agrega partidos em uma federação. */
+  sigla?:string;
   uf: string;
   fem: boolean;
   /** cargo de referência em 2026, mostrado como contexto */
@@ -22,6 +24,8 @@ export interface PoliticoReal {
   deputado?: boolean;
   /** ministro do STF: fica fora do cartão de políticos */
   stf?: boolean;
+  /** Fonte do cargo/filiação do retrato, quando cadastrada individualmente. */
+  fonte?:string;
 }
 
 export const REAIS: PoliticoReal[] = [
@@ -40,12 +44,21 @@ export const REAIS: PoliticoReal[] = [
   { id: 'zema', nome: 'Romeu Zema', apelidos: ['Zema'], partido: 'Novo', uf: 'MG', fem: false, papel: 'Ex-governador de Minas Gerais', ministeriavel: true },
   { id: 'caiado', nome: 'Ronaldo Caiado', apelidos: ['Caiado'], partido: 'União-PP', uf: 'GO', fem: false, papel: 'Ex-governador de Goiás', ministeriavel: true },
   { id: 'nikolas', nome: 'Nikolas Ferreira', apelidos: ['Nikolas'], partido: 'PL', uf: 'MG', fem: false, papel: 'Deputado federal', ministeriavel: true, deputado: true },
-  { id: 'boulos', nome: 'Guilherme Boulos', apelidos: ['Boulos'], partido: 'PSOL-Rede', uf: 'SP', fem: false, papel: 'Ex-ministro da Secretaria-Geral', ministeriavel: true },
+  { id: 'boulos', nome: 'Guilherme Boulos', apelidos: ['Boulos'], partido: 'PSOL-Rede', uf: 'SP', fem: false, papel: 'Ministro da Secretaria-Geral em 2026', ministeriavel: true, fonte: 'https://www.gov.br/secretariageral/pt-br/composicao/ministro/guilherme-castro-boulos' },
   { id: 'gleisi', nome: 'Gleisi Hoffmann', apelidos: ['Gleisi'], partido: 'PT', uf: 'PR', fem: true, papel: 'Ex-ministra das Relações Institucionais', ministeriavel: true },
   { id: 'marina', nome: 'Marina Silva', apelidos: ['Marina'], partido: 'PSOL-Rede', uf: 'AC', fem: true, papel: 'Ex-ministra do Meio Ambiente', ministeriavel: true },
   { id: 'kassab', nome: 'Gilberto Kassab', apelidos: ['Kassab'], partido: 'PSD', uf: 'SP', fem: false, papel: 'Presidente do PSD', ministeriavel: true },
   { id: 'paes', nome: 'Eduardo Paes', apelidos: ['Paes'], partido: 'PSD', uf: 'RJ', fem: false, papel: 'Prefeito do Rio de Janeiro', ministeriavel: true },
   { id: 'eduardo-bolsonaro', nome: 'Eduardo Bolsonaro', partido: 'PL', uf: 'SP', fem: false, papel: 'Mudou-se para os EUA em 2025; denunciado pela PGR por coação', ministeriavel: false },
+  // Ampliação editorial: Câmara dos Deputados, eleitos de 2026, consulta em 3/11/2026.
+  {id:'erika-hilton',sigla:'PSOL',nome:'Erika Hilton',apelidos:['Érika Hilton'],partido:'PSOL-Rede',uf:'SP',fem:true,papel:'Deputada federal reeleita em 2026',ministeriavel:false,fonte:'https://especial.camara.leg.br/posse2027/deputados-eleitos/'},
+  {id:'samia-bomfim',sigla:'PSOL',nome:'Sâmia Bomfim',apelidos:['Samia Bomfim','Sâmia Bonfim'],partido:'PSOL-Rede',uf:'SP',fem:true,papel:'Deputada federal reeleita em 2026',ministeriavel:false,fonte:'https://especial.camara.leg.br/posse2027/deputados-eleitos/'},
+  {id:'natalia-boulos',sigla:'PSOL',nome:'Natália Boulos',apelidos:['Natalia Szermeta','Natália Szermeta'],partido:'PSOL-Rede',uf:'SP',fem:true,papel:'Eleita deputada federal em 2026; posse em fevereiro de 2027',ministeriavel:false,fonte:'https://especial.camara.leg.br/posse2027/deputados-eleitos/'},
+  {id:'guilherme-cortez',sigla:'PSOL',nome:'Guilherme Cortez',partido:'PSOL-Rede',uf:'SP',fem:false,papel:'Deputado estadual eleito deputado federal em 2026; posse em fevereiro de 2027',ministeriavel:false,fonte:'https://especial.camara.leg.br/posse2027/deputados-eleitos/'},
+  {id:'lucas-pavanato',sigla:'PL',nome:'Lucas Pavanato',apelidos:['Lucas Pavannato'],partido:'PL',uf:'SP',fem:false,papel:'Vereador eleito deputado federal em 2026; posse em fevereiro de 2027',ministeriavel:false,fonte:'https://especial.camara.leg.br/posse2027/deputados-eleitos/'},
+  {id:'tabata-amaral',sigla:'PSB',nome:'Tabata Amaral',apelidos:['Tábata Amaral'],partido:'PSB',uf:'SP',fem:true,papel:'Deputada federal reeleita em 2026',ministeriavel:false,fonte:'https://especial.camara.leg.br/posse2027/deputados-eleitos/'},
+  {id:'duda-salabert',sigla:'PSOL',nome:'Duda Salabert',partido:'PSOL-Rede',uf:'MG',fem:true,papel:'Deputada federal reeleita em 2026 pelo PSOL',ministeriavel:false,fonte:'https://especial.camara.leg.br/posse2027/deputados-eleitos/'},
+  {id:'andre-janones',sigla:'REDE',nome:'André Janones',apelidos:['Janones'],partido:'PSOL-Rede',uf:'MG',fem:false,papel:'Deputado federal reeleito em 2026 pela REDE',ministeriavel:false,fonte:'https://especial.camara.leg.br/posse2027/deputados-eleitos/'},
   // Supremo Tribunal Federal: composição no início de 2027 (justica.ts)
   { id: 'fachin', nome: 'Edson Fachin', apelidos: ['Fachin'], partido: 'Sem partido', uf: 'DF', fem: false, papel: 'Presidente do STF; indicado por Dilma Rousseff em 2015', ministeriavel: false, stf: true },
   { id: 'moraes', nome: 'Alexandre de Moraes', apelidos: ['Moraes'], partido: 'Sem partido', uf: 'DF', fem: false, papel: 'Ministro do STF; indicado por Michel Temer em 2017; relator dos processos do 8 de janeiro', ministeriavel: false, stf: true },
@@ -88,4 +101,6 @@ export const deputadoReal = (partido: string, excluir?: string) => REAIS.find((r
 
 /** Seleção editorial de 20 figuras conhecidas; não representa um ranking de popularidade. */
 export const DESTAQUES_20 = REAIS.filter((r) => !r.stf).slice(0, 20);
-export const TEM_CARICATURA_3D = new Set(DESTAQUES_20.map((r) => r.id));
+export const TEM_CARICATURA_3D = new Set([...DESTAQUES_20.map((r) => r.id),'erika-hilton','samia-bomfim','natalia-boulos','guilherme-cortez','lucas-pavanato','tabata-amaral','duda-salabert','andre-janones']);
+/** Elenco com retratos publicados; a galeria não muda as cadeiras do Congresso. */
+export const ELENCO_POLITICO = REAIS.filter(r=>!r.stf&&TEM_CARICATURA_3D.has(r.id));

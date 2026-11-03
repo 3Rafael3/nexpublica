@@ -1,5 +1,6 @@
 'use client';
-import { useId, useState } from 'react';
+import { useEffect,useRef,useId, useState } from 'react';
+import {menosMovimento,Num} from '@/components/ui/anima';
 import { MALHA_UF } from './malha-uf';
 import { Caricatura } from '@/components/ui/Caricatura';
 import GraficoPro from '@/components/ui/GraficoPro';
@@ -18,6 +19,8 @@ const corUF = (v: number, governo: string, oposicao: string, aprovacao: boolean)
 export function MapaUF({ uf, rotulo, historico = false, natureza = 'votos', governo = '#E34B51', oposicao = '#397CEB', estadoSelecionado, onSelecionar }: { uf: Record<string, number>; rotulo: string; historico?: boolean; natureza?: 'votos'|'aprovacao'; governo?:string; oposicao?:string; estadoSelecionado?:string; onSelecionar?:(uf:string)=>void }) {
   const id = useId();
   const [interna, setInterna] = useState('SP');
+  const [ampliado,setAmpliado]=useState(false);
+  const mapaRef=useRef<SVGSVGElement>(null);
   const selecionada=estadoSelecionado??interna;
   const setSelecionada=(uf:string)=>{setInterna(uf);onSelecionar?.(uf);};
   const aprovacao=natureza==='aprovacao';
@@ -25,13 +28,21 @@ export function MapaUF({ uf, rotulo, historico = false, natureza = 'votos', gove
   const valor = uf[selecionada];
   const ganha = SIGLAS_UF.filter((k) => uf[k] >= 50).length;
   const externas: Record<string, [number, number]> = { RN: [20,-7], PB: [28,0], PE: [35,7], AL: [26,5], SE: [24,13], ES: [20,0], RJ: [22,8], DF: [18,-8] };
+  useEffect(()=>{
+    const svg=mapaRef.current;if(!svg)return;
+    const vb=svg.viewBox.baseVal,origem=[vb.x,vb.y,vb.width,vb.height];let destino=[0,0,540,510];
+    if(ampliado){const path=svg.querySelector<SVGGraphicsElement>(`[data-uf="${selecionada}"]`),b=path?.getBBox();if(b){const w=Math.min(540,Math.max(150,b.width+55,(b.height+55)*540/510)),h=w*510/540;destino=[Math.max(0,Math.min(540-w,b.x+b.width/2-w/2)),Math.max(0,Math.min(510-h,b.y+b.height/2-h/2)),w,h];}}
+    if(menosMovimento()){svg.setAttribute('viewBox',destino.join(' '));return;}
+    let frame=0;const inicio=performance.now();const animar=(agora:number)=>{const p=Math.min(1,(agora-inicio)/480),k=1-(1-p)**3;svg.setAttribute('viewBox',origem.map((v,i)=>v+(destino[i]-v)*k).join(' '));if(p<1)frame=requestAnimationFrame(animar);};frame=requestAnimationFrame(animar);return()=>cancelAnimationFrame(frame);
+  },[selecionada,ampliado]);
   return <figure className="mapa-geografico" aria-labelledby={`${id}-titulo`}>
     <figcaption id={`${id}-titulo`}>{rotulo}</figcaption>
+    <div className="mapa-comandos"><span>Toque no mapa ou escolha uma UF</span><button className="btn ghost sm" aria-pressed={ampliado} onClick={()=>setAmpliado(v=>!v)}>{ampliado?'Ver Brasil inteiro':`Ampliar ${selecionada}`} <span aria-hidden="true">⌕</span></button></div>
     <div className="mapa-interativo">
-      <svg viewBox="0 0 540 510" className="mapa-brasil" role="group" aria-label="Mapa interativo dos 26 estados e do Distrito Federal">
+      <svg ref={mapaRef} viewBox="0 0 540 510" className={`mapa-brasil${ampliado?' mapa-ampliado':''}`} role="group" aria-label="Mapa interativo dos 26 estados e do Distrito Federal">
         {SIGLAS_UF.map((k) => {
           const m = MALHA_UF[k], estado = UF_DADOS[k];
-          return <path key={k} d={m.d} fill={corUF(uf[k],governo,oposicao,aprovacao)} fillRule="evenodd" role="button" tabIndex={0} aria-pressed={selecionada === k}
+          return <path key={k} data-uf={k} d={m.d} fill={corUF(uf[k],governo,oposicao,aprovacao)} fillRule="evenodd" role="button" tabIndex={0} aria-pressed={selecionada === k}
             aria-label={`${estado.nome}: ${f(uf[k])}% ${aprovacao?'de aprovação simulada':historico ? 'para Lula em 2026' : 'para o governo, simulado'}`}
             className={selecionada === k ? 'selecionado' : ''} onClick={() => setSelecionada(k)} onFocus={() => setSelecionada(k)}
             onPointerEnter={(e) => { if (e.pointerType === 'mouse' && !onSelecionar) setSelecionada(k); }}
@@ -47,7 +58,7 @@ export function MapaUF({ uf, rotulo, historico = false, natureza = 'votos', gove
       <div className="mapa-detalhe">
         <label htmlFor={`${id}-estado`} className="lbl">Explore um estado</label>
         <select id={`${id}-estado`} value={selecionada} onChange={(e) => setSelecionada(e.target.value)}>{SIGLAS_UF.map((k) => <option key={k} value={k}>{UF_DADOS[k].nome} · {k}</option>)}</select>
-        <div className="mapa-leitura" aria-live="polite"><span>{u.regiao}</span><h3>{u.nome}</h3><b className="num" style={{color:governo}}>{f(valor)}<small>%</small></b><p>{aprovacao?'Aprovação do governo nesta UF, calculada pela partida.':historico ? 'Votos válidos de Lula no 2º turno de 2026.' : 'Votos válidos projetados para o candidato do governo.'}</p>
+        <div className="mapa-leitura" aria-live="polite" key={selecionada}><span>{u.regiao}</span><h3>{u.nome}</h3><b className="num" style={{color:governo}}><Num v={valor} fmt={n=>f(n)}/><small>%</small></b><p>{aprovacao?'Aprovação do governo nesta UF, calculada pela partida.':historico ? 'Votos válidos de Lula no 2º turno de 2026.' : 'Votos válidos projetados para o candidato do governo.'}</p>
           <div className="mapa-barra"><i style={{ width: `${valor}%`,background:governo }} /></div>
           {!historico && <small>{aprovacao?'Aprovação não equivale a intenção de voto.':`${valor >= 50 ? 'Governo à frente' : 'Oposição à frente'} nesta simulação`}</small>}
         </div>
