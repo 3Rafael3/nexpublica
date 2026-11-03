@@ -1,8 +1,10 @@
+import { previaTexto,type MudancaTexto } from './negociacao';
+import { juridico } from './processo';
 import { contextoProjeto, temaDaMedida, perfilTerritorial } from './territorio';
 import { M, P, type Instrumento } from './dados';
 import { ACRESCIMOS, emRecesso } from './processo';
 import { votar } from './congresso';
-import { aplicarTramitacao, assinar, comRng, congressoVotando, ctx, impedimento, mpTrancando, parlamento, recalcula, type EstadoJogo, type Tramitacao } from './jogo';
+import { aplicarTramitacao, assinar, comRng, congressoVotando, ctx, impedimento, mpTrancando, parlamento, recalcula, registrarPropostas, type EstadoJogo, type Tramitacao } from './jogo';
 import { estadoFederativo, GOVERNADOR_UF, partidoCongresso, TEMAS_FEDERATIVOS } from './federacao';
 import type { Gestao, TemaFederativo } from './gestao-tipos';
 import { clamp } from './rng';
@@ -85,7 +87,7 @@ export function movimentarProjeto(s0:EstadoJogo,id:string,acao:'parecer'|'pauta'
   const parl=parlamento(s);
   const r=comRng(s,rng=>votar(p.casa,p.casa==='camara'?parl.dep:parl.sen,m.ideo,tipo,{...ctx(s),...contextoProjeto(s,p.id,m)},rng,p.substitutivo ? .1 : 0));
   const etapa={nome,casa:p.casa,ok:r.aprovada,r,mes:s.mes};p.historico.push(etapa);
-  if(p.substitutivo && tipo!=='PEC' && p.casa==='senado' && !p.acrescimos.length)p.acrescimos.push({...ACRESCIMOS[0]});
+  if(p.substitutivo && !p.textos?.length && tipo!=='PEC' && p.casa==='senado' && !p.acrescimos.length)p.acrescimos.push({...ACRESCIMOS[0]});
   let fim=!r.aprovada;
   if(r.aprovada) {
     if(tipo==='PEC'&&p.turno===1) {p.turno=2;p.prontoEm=s.mes+1;}
@@ -113,4 +115,20 @@ export function consultarBancada(s0:EstadoJogo,id:string,uf:string):AcaoGestao {
  if((p0.consultasUF?.length??0)>=3)return {s:s0,erro:'Limite de três consultas programáticas por projeto.'};
  const s=structuredClone(s0),p=preparar(s).projetos.find(p=>p.id===id)!;s.cp-=3;(p.consultasUF??=[]).push(uf);
  registrar(s,'articulacao',`Consulta programática à bancada de ${uf} sobre ${tema}; influência limitada, sem compromisso de voto ou repasse.`);return {s};
+}
+
+/** Uma renegociação substantiva por Casa, com custo e novo exame. */
+export function negociarTexto(s0:EstadoJogo,id:string,acao:MudancaTexto):AcaoGestao {
+ const erro=bloqueio(s0,4);if(erro)return {s:s0,erro};
+ const p0=s0.gestao?.projetos.find(p=>p.id===id);
+ if(!p0||p0.fase==='encerrado'||p0.retorno)return {s:s0,erro:'Texto indisponível para nova negociação.'};
+ if(p0.textos?.some(t=>t.casa===p0.casa))return {s:s0,erro:'Já houve renegociação nesta Casa. Conclua o exame.'};
+ const m=M[p0.medida],novo=previaTexto(m,acao);if(!novo)return {s:s0,erro:'Esta mudança não se aplica ao conteúdo do projeto.'};
+ const s=structuredClone(s0),p=preparar(s).projetos.find(p=>p.id===id)!;s.cp-=4;
+ p.origemMedida??=p.medida;(p.textos??=[]).push({mes:s.mes,casa:p.casa,acao,antes:m.d,depois:novo.d,idAnterior:p.medida});
+ novo.id=`${p.origemMedida}-texto-${p.textos.length}`;
+ (s.propostas??=[]).push({medida:novo,juridico:structuredClone(juridico(m.id)),avisos:['Texto negociado; depende de deliberação e sanção.']});registrarPropostas(s);
+ p.medida=novo.id;p.fase='comissao';p.pautado=false;p.prontoEm=s.mes+1;p.consultasUF=[];
+ if(p.casa==='senado'){p.substitutivo=true;p.revisado=true;}
+ registrar(s,'texto',`${novo.n}: ${novo.d} Retorna ao exame da comissão; não produz efeitos imediatos.`);return {s};
 }

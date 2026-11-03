@@ -3,6 +3,12 @@
 O que já foi feito, em ordem, e as decisões que não devem ser desfeitas sem conversar com o dono do projeto.
 Acrescente uma entrada no topo a cada entrega.
 
+## 2026-11-03 · Texto negociado, evidência estadual e balanço de consequências
+- Comparação de versões: alcance 25% menor, implantação alongada ou retirada de aumento de receita. Nova versão preserva original, custa4 CP/agenda, refaz comissão/pauta e retorna à Câmara se alterada no Senado. Uma mudança por Casa; sem apoio automático uniforme.
+- Recortes oficiais das27UFs do Censo2022: alfabetização (SIDRA9543) e esgotamento em rede (6805), com respostas originais, hash, importador e data. Índices de prioridade são derivados explicitamente; saúde/capacidade sem medição permanecem neutras.
+- Balanço persistente da última rodada: comparação antes/depois do processamento, decisões, vigências, pressões do modelo e pendências, com limites de inferência causal. Disponível no resumo e Gabinete após recarregar.
+- Equilíbrio: limite de três programas de desenvolvimento vigentes (regra de jogo), reserva de cortes futuros, teto de três pontos na resposta territorial e consultas/renegociações não repetíveis. Testes verificam troca entre atividade e dívida e passagem do texto negociado até sanção.
+
 ## 2026-11-03 · Financiamento misto e implantação em etapas
 - Composição de sete rubricas de receita, recuperação estimada de base tributável em seis rubricas e cortes de custeio/investimento. Painel distingue custo bruto, cobertura potencial e saldo sem cobertura.
 - Recuperação de benefícios é aproximação agregada, não inventário de renúncias reais. Ambos os componentes de arrecadação afetam os grupos contribuintes; limites e defasagens do motor continuam valendo.

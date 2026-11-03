@@ -6,6 +6,8 @@ Next.js 14 + Supabase (login, banco de dados e segurança) + motor de simulaçã
 
 ## O que já funciona
 
+- **Negociação e evidências:** versões comparáveis de projetos com custos e novo rito,27UFs com alfabetização e esgotamento em rede do Censo2022/IBGE, índices derivados explícitos e balanço persistente das consequências. Capacidade administrativa e saúde clínica não são inferidas dessas bases. Travas e testes limitam repetição de concessões e reutilização de cortes comprometidos.
+
 - **Financiamento misto:** combinação de tributos, revisão agregada de benefícios e remanejamento entre custeio/investimento, saldo sem cobertura e implantação em dois estágios. Cobertura é estimativa estática; arrecadação, aprovação e espaço fiscal não são garantidos.
 
 - **Financiamento e informação:** programas com corte de custeio, proposta de IR ou déficit, consultas programáticas por bancada, condições territoriais de cenário e observatório que distingue avaliação do governo, pesquisa eleitoral e confiança retrospectiva. Divulgação macroeconômica com atrasos e revisão fictícia; diagnóstico completo opcional.

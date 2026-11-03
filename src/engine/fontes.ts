@@ -51,3 +51,6 @@ export const MARCOS_LEGAIS = {
   pisosSaudeEducacao: 'Constituição, arts. 198 e 212: pisos mínimos de gasto em saúde e educação.',
   quoruns: 'Constituição, arts. 47, 60, 69 e 86: maioria simples (lei), maioria absoluta (lei complementar), três quintos em dois turnos (PEC), dois terços (impeachment).',
 } as const;
+
+/** Recortes históricos de referência; índices derivados continuam sendo simulação. */
+export {default as BASE_TERRITORIAL} from '../../docs/dados/indicadores-uf.json';

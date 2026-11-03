@@ -1,4 +1,5 @@
 'use client';
+import Consequencias from './Consequencias';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Hemiciclo, Modal } from '@/components/ui/basicos';
 import { Caricatura } from '@/components/ui/Caricatura';
@@ -348,6 +349,7 @@ export function Resumo({ s, fech, onFechar }: { s: EstadoJogo; fech: FechamentoM
     <Modal>
       <div><div className="lbl">Fechamento do mês</div><h2 style={{ marginTop: 6 }}>{dataMes(fech.fechado).replace(/^./, (c) => c.toUpperCase())}</h2></div>
       <div className="deltas">{L.map(([n, d, c, b]) => <div key={n}><span>{n}</span><b className={`num ${cor(d, b)}`}>{sinal(d, c)}</b></div>)}</div>
+      {s.ultimoBalanco?.mes===fech.fechado&&<details className="help"><summary>Entender resultados, decisões e defasagens</summary><Consequencias b={s.ultimoBalanco}/></details>}
       {fech.explicacao.length > 0 && <div><div className="lbl" style={{ marginBottom: 6 }}>Por que a aprovação mudou</div><div className="chips-row">{fech.explicacao.slice(0, 4).map((x) => <span key={x.fator} className={`chipg ${x.delta > 0 ? 'g' : 'p'}`}>{sinal(x.delta, 1)} {x.nome}</span>)}</div></div>}
       {mov.length > 0 && <div><div className="lbl" style={{ marginBottom: 6 }}>Quem sentiu</div><div className="chips-row">{mov.map((x) => <span key={x.g.id} className={`chipg ${x.d > 0 ? 'g' : 'p'}`}>{sinal(x.d, 0)} {x.g.nome}</span>)}</div></div>}
       {fech.copom && <p>Copom: Selic {fech.copom.para < fech.copom.de ? 'cai para' : fech.copom.para > fech.copom.de ? 'sobe para' : 'fica em'} <b className="num">{f(fech.copom.para, 2)}%</b>. {fech.copom.motivo}.</p>}

@@ -4,7 +4,7 @@ import { Caricatura } from '@/components/ui/Caricatura';
 import { realPorNome } from '@/engine/reais';
 import { RETRATOS_GOVERNADORES } from '@/engine/governadores-retratos';
 import { aprovacaoEstadual, estadoFederativo, identidadePolitica, TEMAS_FEDERATIVOS } from '@/engine/federacao';
-import { perfilTerritorial } from '@/engine/territorio';
+import { perfilTerritorial, dadosTerritoriais, FONTES_TERRITORIAIS } from '@/engine/territorio';
 import { UF_DADOS } from '@/engine/eleicao';
 import { vagasAgenda } from '@/engine/gestao';
 import { dataMes, f, type EstadoJogo } from '@/engine/jogo';
@@ -14,7 +14,7 @@ import { MapaUF } from './Eleicao';
 export type AcaoGovernador=(uf:string,acao:'ouvir'|'pactuar'|'concluir',tema:TemaFederativo,acordo?:number)=>string|undefined;
 export default function FederacaoPainel({s,onAcao}:{s:EstadoJogo;onAcao:AcaoGovernador}) {
   const [uf,setUf]=useState('SP'),[tema,setTema]=useState<TemaFederativo>('saude'),[aviso,setAviso]=useState('');
-  const perfil=perfilTerritorial(uf);const dados=useMemo(()=>aprovacaoEstadual(s),[s]);const d=dados[uf],gov=d.governador,e=estadoFederativo(s,uf),cor=identidadePolitica(s);
+  const perfil=perfilTerritorial(uf),observado=dadosTerritoriais(uf);const dados=useMemo(()=>aprovacaoEstadual(s),[s]);const d=dados[uf],gov=d.governador,e=estadoFederativo(s,uf),cor=identidadePolitica(s);
   const mapa=Object.fromEntries(Object.entries(dados).map(([k,v])=>[k,v.valor]));
   const agir=(acao:'ouvir'|'pactuar'|'concluir',id?:number)=>setAviso(onAcao(uf,acao,tema,id)??'Decisão registrada. Os efeitos e compromissos foram atualizados.');
   const semAgenda=vagasAgenda(s)<=0||!!s.fim;
@@ -28,7 +28,7 @@ export default function FederacaoPainel({s,onAcao}:{s:EstadoJogo;onAcao:AcaoGove
       <p className="muted">Base de 40 pontos, mais as contribuições abaixo. A média das 27 UFs, ponderada pelo eleitorado, coincide com a aprovação nacional.</p>
       <dl className="fatores-uf">{d.fatores.filter(x=>Math.abs(x.valor)>=.005).map(x=><div key={x.id}><dt>{x.nome}</dt><dd>{x.valor>=0?'+':'−'}{f(Math.abs(x.valor),2)} p.p.</dd></div>)}</dl>
       <p className="dim">Contribuições exibidas com arredondamento de duas casas decimais.</p>
-      <h3>Condições territoriais do cenário</h3><p>Capacidade de absorção: {perfil.capacidade}/100. Necessidades: saúde {perfil.necessidades.saude}/100, educação {perfil.necessidades.educacao}/100 e infraestrutura {perfil.necessidades.infraestrutura}/100. Parâmetros fictícios de cenário, não indicadores oficiais. Programas vigentes produzem resposta local gradual conforme necessidade, capacidade e destino.</p><h3>Como buscar uma melhora</h3><ul className="dicas-uf">{(d.dicas.length?d.dicas:['Mantenha os compromissos em dia e acompanhe emprego, preços e resultados das medidas.']).map(x=><li key={x}>{x}</li>)}</ul>
+      <h3>Base estadual observada · Censo 2022</h3><dl className="fatores-uf"><div><dt>Pessoas de 15 anos ou mais alfabetizadas</dt><dd>{f(observado.alfabetizacao,2)}%</dd></div><div><dt>Domicílios com rede geral, pluvial ou fossa ligada à rede</dt><dd>{f(observado.esgotoRede,2)}%</dd></div></dl><p><a href={FONTES_TERRITORIAIS.alfabetizacao.url} target="_blank" rel="noreferrer">IBGE / SIDRA 9543 ↗</a> · <a href={FONTES_TERRITORIAIS.esgotoRede.url} target="_blank" rel="noreferrer">IBGE / SIDRA 6805 ↗</a></p><p className="muted">Referência 2022, consulta em 3/11/2026. São bases históricas, não retratos atualizados do estado durante o mandato. Ausência de ligação à rede não prova inadequação de fossas individuais nem informa tratamento de esgoto.</p><h3>Como os dados entram no cenário</h3><p>Prioridade educacional: {f(perfil.necessidades.educacao)}/100 = 35 + 3 × taxa de não alfabetização. Infraestrutura: {f(perfil.necessidades.infraestrutura)}/100 = 30 + 0,65 × proporção sem ligação à rede. Índices limitados a 20–90 são escolhas do modelo, não indicadores oficiais.</p><p className="dim">Saúde mantém prioridade neutra 60/100 e capacidade de execução mantém parâmetro neutro 65/100. Estas bases não mensuram saúde clínica ou capacidade administrativa; retiramos a variação arbitrária por UF. Resposta local a programas é limitada a três pontos e não significa obra entregue.</p><h3>Como buscar uma melhora</h3><ul className="dicas-uf">{(d.dicas.length?d.dicas:['Mantenha os compromissos em dia e acompanhe emprego, preços e resultados das medidas.']).map(x=><li key={x}>{x}</li>)}</ul>
       <p className="dim">Recomendações do modelo. Nenhuma ação garante aumento de aprovação ou vitória eleitoral.</p>
     </div>
     <div className="governador-ficha" id="conversa-governador-uf">

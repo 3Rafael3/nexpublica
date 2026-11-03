@@ -1,0 +1,9 @@
+'use client';
+import {useState} from 'react';
+import {previaTexto,custoTexto,type MudancaTexto} from '@/engine/negociacao';
+import {RECEITAS,NOME_RECEITA} from '@/engine/economia';
+import type {Medida} from '@/engine/dados';
+export default function NegociacaoTexto({m,disabled,onAceitar}:{m:Medida;disabled:boolean;onAceitar:(a:MudancaTexto)=>void}) {
+ const [acao,setAcao]=useState<MudancaTexto>('escopo');const p=previaTexto(m,acao);
+ return <details className="help negociacao-texto"><summary>Negociar o conteúdo do projeto</summary><p>Mudar o texto custa 4 CP e um compromisso da agenda. Exige novo exame em comissão, outra pauta e votação; alteração aceita no Senado retorna à Câmara. Uma negociação por Casa, sem votos garantidos.</p><label>Concessão proposta<select value={acao} onChange={e=>setAcao(e.target.value as MudancaTexto)}><option value="escopo">Reduzir alcance e financiamento em 25%</option><option value="prazo">Adiar parte da implantação</option>{RECEITAS.filter(k=>(m.ef.aliquota?.[k]??1)>1).map(k=><option key={k} value={`setor:${k}`}>Retirar aumento de {NOME_RECEITA[k]}</option>)}</select></label>{p?<><div className="texto-comparacao"><article><small>Texto atual</small><p>{m.d}</p><b>Despesa líquida anual final: {custoTexto(m).toLocaleString('pt-BR',{maximumFractionDigits:2})}% do PIB</b></article><article><small>Texto negociado</small><p>{p.d}</p><b>Despesa líquida anual final: {custoTexto(p).toLocaleString('pt-BR',{maximumFractionDigits:2})}% do PIB</b></article></div><p className="muted">Retirar uma fonte de receita preserva o gasto e reduz sua cobertura. A mudança só valerá se o texto concluir o rito.</p><button className="btn ghost" disabled={disabled} onClick={()=>onAceitar(acao)}>Aceitar este texto · 4 CP</button></>:<p>Esta alteração não se aplica ao conteúdo do projeto.</p>}</details>;
+}

@@ -6,6 +6,7 @@ import { deputadoReal } from './reais';
 import type { Gestao } from './gestao-tipos';
 import { apoioGovernadores, impactoFederativo } from './federacao';
 import { REFORMA_INICIAL, eventoReforma, type EstadoReforma } from './reforma';
+import { explicarRodada,type BalancoRodada } from './consequencias';
 import { candidatos, desvioRegional, ladoDoGoverno, votoPorUF } from './eleicao';
 import { JUSTICA_INICIAL, situacao, type EstadoJustica, type Situacao } from './justica';
 import { montarPropria, type ConfigPropria, type Proposta } from './propria';
@@ -69,6 +70,7 @@ export interface MPEmTramite { id: string; ed: number; vota: number; tranca: num
 export interface EstadoJogo {
   /** Agenda, cooperação por UF e projetos persistentes; ausente em saves anteriores. */
   gestao?: Gestao;
+  ultimoBalanco?:BalancoRodada;
   v: number;
   rng: number;
   seedParlamento: number;
@@ -417,7 +419,9 @@ export const mpTrancando = (s: EstadoJogo) => (congressoVotando(s) ? s.mps.find(
 export function impedimento(s: EstadoJogo, id: string): string | null {
   const m = M[id];
   if(!m)return 'Medida não encontrada.';
-  if(Object.entries(m.ef.despesa??{}).some(([k,v])=>s.econ.despesa[k as keyof typeof s.econ.despesa]+(v??0)+(m.ef.depois?.despesa?.[k as DespesaId]??0)<0))return 'A compensação ultrapassa a despesa disponível na rubrica.';
+  const propria=s.propostas?.find(p=>p.medida.id===id)?.medida;
+  if(propria?.desenvolvimento&&!s.vig.some(v=>v.id===id)&&s.vig.filter(v=>s.propostas?.some(p=>p.medida.id===v.id&&p.medida.desenvolvimento)).length>=3)return 'Capacidade de gestão: há três programas de desenvolvimento vigentes. Revogue um antes de ampliar a carteira; regra de jogabilidade, não limite legal.';
+  if(Object.entries(m.ef.despesa??{}).some(([k,v])=>s.econ.despesaEstrutural[k as DespesaId]+s.pend.reduce((a,p)=>a+Math.min(0,p.ef.despesa?.[k as DespesaId]??0),0)+(v??0)+(m.ef.depois?.despesa?.[k as DespesaId]??0)<-1e-9))return 'A compensação ultrapassa a despesa disponível na rubrica.';
   if(Object.values(m.ef.aliquota??{}).some(v=>!Number.isFinite(v)||v!>1.6||v!<=0))return 'A proposta tributária excede os limites de carga do modelo.';
   if(s.propostas?.some(p=>p.medida.id===id)&&Object.entries(m.ef.aliquota??{}).some(([k,v])=>s.pol.aliquota[k as ReceitaId]*(v??1)>1.6+1e-9||s.pol.aliquota[k as ReceitaId]*(v??1)<.5-1e-9))return 'A carga resultante ultrapassa os limites do modelo. Reduza esta fonte de financiamento.';
   const alvo=(m as Medida & {revoga?:string}).revoga;
@@ -428,7 +432,7 @@ export function impedimento(s: EstadoJogo, id: string): string | null {
     if(original.tipo!=='Decreto'&&!['PL','PLP'].includes(m.tipo))return 'Revogar uma lei exige nova lei aprovada pelo Congresso.';
     if(original.tipo==='PLP'&&m.tipo!=='PLP')return 'A matéria complementar precisa de projeto de lei complementar.';
   }
-  if (s.gestao?.projetos.some(p=>p.medida===id && p.fase!=='encerrado')) return 'Este projeto já está em tramitação. Acompanhe-o no Congresso.';
+  if (s.gestao?.projetos.some(p=>(p.medida===id||p.origemMedida===id) && p.fase!=='encerrado')) return 'Este projeto já está em tramitação. Acompanhe-o no Congresso.';
   if (emVigor(s, id)) return 'Já está em vigor.';
   if (s.mps.some((x) => x.id === id)) return 'A medida provisória ainda tramita no Congresso.';
   if (s.autografos.some((a) => a.medida === id)) return 'Aprovada, aguarda a sua sanção.';
@@ -1411,6 +1415,7 @@ export function avancarMes(s0: EstadoJogo): { s: EstadoJogo; fech: FechamentoMes
   s.alavancasMes = [];
   s.medida = null;
   if (s.convocado != null && s.convocado < s.mes) s.convocado = null;
+  s.ultimoBalanco=explicarRodada(s0,s);
   return { s, fech: { fechado, antes, copom: res.copom, avisos, muni, explicacao: explicarVariacao(antes.fatores, s.op.fatores), pedeImpeachment, pedeDenuncia } };
 }
 

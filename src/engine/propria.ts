@@ -58,7 +58,7 @@ const TRIBUTO: Record<ReceitaId, { g: Partial<Record<GrupoId, number>>; indireto
 const DECRETO_PODE: ReceitaId[] = ['ipi', 'iof', 'importacao'];
 const DISTRIBUI: DespesaId[] = ['bolsa', 'assistencia'];
 
-export interface Proposta { medida: Medida & { distribui?: boolean; revoga?:string; ufAlvo?:string; financiamento?:Financiamento }; juridico: Juridico; avisos: string[] }
+export interface Proposta { medida: Medida & { distribui?: boolean; revoga?:string; ufAlvo?:string; financiamento?:Financiamento; desenvolvimento?:boolean }; juridico: Juridico; avisos: string[] }
 
 /** Traduz a proposta em medida do catálogo, com efeitos, ideologia e risco jurídico. */
 export function montarPropria(cfg: ConfigPropria, id: string): Proposta {
@@ -176,10 +176,10 @@ export function montarPropria(cfg: ConfigPropria, id: string): Proposta {
       avisos.push(`Implantação em dois estágios: ${plano.inicio*100}% da despesa líquida agora e restante após ${plano.meses} meses de vigência. Tributos seguem os próprios prazos, e custos de manutenção são anuais.`);
     }
   }
-  const medida: Medida & { distribui?: boolean; revoga?:string; ufAlvo?:string; financiamento?:Financiamento } = {
+  const medida: Medida & { distribui?: boolean; revoga?:string; ufAlvo?:string; financiamento?:Financiamento; desenvolvimento?:boolean } = {
     id, a: 'Propostas próprias', n: titulo, tipo: cfg.tipo, ideo: Math.round(clamp(ideo, -1.8, 1.8) * 10) / 10,
     d: partes.length ? `Proposta do governo: ${partes.join(' e ')}.` : 'Proposta do governo, sem efeito fiscal direto.',
-    base: motivo, ef, distribui, ...(cfg.revoga?{revoga:cfg.revoga}:{}), ...(cfg.ufAlvo?{ufAlvo:cfg.ufAlvo}:{}),...(cfg.financiamento?{financiamento:structuredClone(cfg.financiamento)}:{}),
+    base: motivo, ef, distribui, ...(cfg.revoga?{revoga:cfg.revoga}:{}), ...(cfg.ufAlvo?{ufAlvo:cfg.ufAlvo}:{}),...(cfg.financiamento?{financiamento:structuredClone(cfg.financiamento)}:{}),...(cfg.desenvolvimento?{desenvolvimento:true}:{}),
   };
   return { medida, juridico: { risco, motivo, pdl }, avisos };
 }
