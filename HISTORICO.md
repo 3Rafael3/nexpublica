@@ -3,6 +3,10 @@
 O que já foi feito, em ordem, e as decisões que não devem ser desfeitas sem conversar com o dono do projeto.
 Acrescente uma entrada no topo a cada entrega.
 
+## 2026-11-02 · Direção editorial da interface
+- Central de mandatos com composição tipográfica, ilustração arquitetônica existente e contraste entre marfim e verde. Laboratório econômico com superfícies planas, linhas estruturais e controles sem brilhos.
+- Mantidos os fluxos, cálculos, temas e preferências de movimento. A revisão visual desta segunda direção aguarda disponibilidade do navegador conectado.
+
 ## 2026-11-02 · Central de comando e desenvolvimento nacional
 - Nova hierarquia visual dos mandatos, progresso de 48 meses, ações principais e laboratório econômico responsivo.
 - Valores monetários passam a usar a unidade correspondente ao montante; percentuais e eixos de gráficos mantêm unidades próprias.
