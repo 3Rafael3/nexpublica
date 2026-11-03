@@ -1,0 +1,24 @@
+import {NextRequest} from 'next/server';
+import {afterEach,beforeEach,describe,it,expect,vi} from 'vitest';
+import {novoJogo} from '@/engine/jogo';
+import {analiseTeste} from '@/engine/gabinete-ia.fixture';
+import {contextoGabinete} from '@/engine/gabinete-ia';
+const mocks=vi.hoisted(()=>({auth:vi.fn(),from:vi.fn(),rpc:vi.fn(),analisar:vi.fn()}));
+vi.mock('@/lib/supabase/server',()=>({criaClienteServidor:()=>({auth:{getUser:mocks.auth},from:mocks.from,rpc:mocks.rpc})}));
+vi.mock('@/lib/ia/gabinete-servidor',async original=>({...await original<typeof import('@/lib/ia/gabinete-servidor')>(),analisarComIA:mocks.analisar}));
+import {POST,GET} from './route';
+const mid='33333333-3333-4333-8333-333333333333',op='44444444-4444-4444-8444-444444444444';
+const req=(extra:Record<string,unknown>={},origin='https://jogo.teste')=>new NextRequest('https://jogo.teste/api/gabinete',{method:'POST',headers:{origin,'Content-Type':'application/json'},body:JSON.stringify({mandato:mid,operacao:op,pedido:'Quero ampliar a educação',...extra})});
+let retorno:{data:unknown;error:unknown};
+beforeEach(()=>{vi.clearAllMocks();vi.stubEnv('OPENAI_API_KEY','chave-ficticia-de-teste');vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL','https://teste.supabase.co');vi.stubEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY','anon-de-teste');const s=novoJogo({nome:'Teste',esp:'centro',dif:'normal',comp:['inflacao','pib','divida']},7);retorno={data:{estado:s,revisao:0,status:'ativo'},error:null};mocks.auth.mockResolvedValue({data:{user:{id:'dono',is_anonymous:false}},error:null});mocks.rpc.mockResolvedValue({data:{nova:true},error:null});mocks.analisar.mockResolvedValue({analise:analiseTeste(),modelo:'gpt-6-astra',contexto:contextoGabinete(s)});mocks.from.mockImplementation(()=>{const chain:Record<string,unknown>={};for(const k of ['select','eq','order','limit','update'])chain[k]=vi.fn(()=>chain);chain.maybeSingle=vi.fn(async()=>retorno);chain.then=(resolve:(x:unknown)=>unknown)=>Promise.resolve({error:null}).then(resolve);return chain;});});
+afterEach(()=>vi.unstubAllEnvs());
+describe('limites da rota antes de gastar créditos',()=>{
+ it('bloqueia origem externa e corpo inválido antes de autenticar ou gerar',async()=>{expect((await POST(req({},'https://outro.teste'))).status).toBe(403);expect((await POST(req({pedido:'curto'}))).status).toBe(400);expect(mocks.auth).not.toHaveBeenCalled();expect(mocks.analisar).not.toHaveBeenCalled();});
+ it('recusa corpo longo mesmo sem Content-Length',async()=>{expect((await POST(req({pedido:'x'.repeat(20000)}))).status).toBe(413);expect(mocks.analisar).not.toHaveBeenCalled();});
+ it('exige sessão validada e exclui login anônimo',async()=>{mocks.auth.mockResolvedValue({data:{user:null},error:null});expect((await POST(req())).status).toBe(401);mocks.auth.mockResolvedValue({data:{user:{id:'x',is_anonymous:true}},error:null});expect((await POST(req())).status).toBe(401);expect(mocks.rpc).not.toHaveBeenCalled();expect(mocks.analisar).not.toHaveBeenCalled();});
+ it('não chama a IA em mandato alheio, indisponível ou encerrado',async()=>{retorno.data=null;expect((await POST(req())).status).toBe(404);retorno.data={estado:{},status:'encerrado'};expect((await POST(req())).status).toBe(404);expect(mocks.analisar).not.toHaveBeenCalled();});
+ it('recusa cota excedida e alteração concorrente antes da chamada',async()=>{mocks.rpc.mockResolvedValue({data:null,error:{message:'LIMITE_DIARIO_USUARIO'}});expect((await POST(req())).status).toBe(429);mocks.rpc.mockResolvedValue({data:null,error:{message:'MANDATO_ALTERADO'}});expect((await POST(req())).status).toBe(409);expect(mocks.analisar).not.toHaveBeenCalled();});
+ it('não repete análise quando a mesma operação ainda está processando',async()=>{mocks.rpc.mockResolvedValue({data:{nova:false,estado:'processando'},error:null});expect((await POST(req())).status).toBe(409);expect(mocks.analisar).not.toHaveBeenCalled();});
+ it('usa estado salvo, ignora modelo e estado enviados pelo navegador e não publica a chave',async()=>{const res=await POST(req({modelo:'inventado',estado:{cp:999}})),body=await res.json();expect(res.status).toBe(200);expect(mocks.analisar.mock.calls[0][0].cp).not.toBe(999);expect(body.consulta.modelo).toBe('gpt-6-astra');expect(body.consulta.titulares).toHaveLength(12);expect(JSON.stringify(body)).not.toContain('chave-ficticia-de-teste');expect(res.headers.get('cache-control')).toContain('no-store');});
+ it('não recupera resultados de outra conta sem sessão',async()=>{mocks.auth.mockResolvedValue({data:{user:null}});expect((await GET(new NextRequest(`https://jogo.teste/api/gabinete?mandato=${mid}`))).status).toBe(401);expect(mocks.from).not.toHaveBeenCalled();});
+});

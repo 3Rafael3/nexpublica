@@ -68,6 +68,8 @@ export interface Contestavel { k: 'item' | 'pdl'; titulo: string; risco: number;
 export interface MPEmTramite { id: string; ed: number; vota: number; tranca: number }
 
 export interface EstadoJogo {
+  /** Pareceres ficcionais de IA, sem efeitos até uma decisão explícita. */
+  gabineteIA?: import('./gabinete-ia').ConsultaGabinete[];
   /** Agenda, cooperação por UF e projetos persistentes; ausente em saves anteriores. */
   gestao?: Gestao;
   ultimoBalanco?:BalancoRodada;

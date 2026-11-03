@@ -1,5 +1,15 @@
 # Histórico do projeto
 
+## 2026-11-03 · Gabinete generativo e decisão presidencial
+- Proposta livre por texto, discussão de ajustes e 13 pareceres distintos: 12 ministérios do mandato e AGU. Nomes e partidos vêm do estado salvo, não de invenção do modelo. As falas são ficcionais e a AGU é consultiva.
+- Responses API com GPT-6 Astra, schema fechado, validação de rubricas e unidades, limites de escala e revisão determinística do instrumento. Acesso confirmado pela API da conta e análise real conferida, sem gravar credenciais no repositório.
+- O jogador revisa e confirma uma minuta por vez. PL/PLP/PEC entram na tramitação persistente; decretos e MPs mantêm regras próprias. Parecer não dá bônus de aprovação, não aplica gasto, não garante votos e não ocupa agenda.
+- Alterações no estado tornam pareceres antigos indisponíveis para encaminhamento até nova análise. Histórico preserva os titulares da reunião; recuperação não reabre decisão já encaminhada.
+- Autenticação no servidor, autorização do mandato, estado lido no banco, validação de origem, tamanho máximo do pedido e cotas duráveis (30 por conta/dia; 300 no conjunto, America/Sao_Paulo). Idempotência evita gerar novamente a mesma operação.
+- Consulta concluída fica disponível para recuperação após perda de conexão, assinada e vinculada à conta/mandato. Sem repetição automática de chamada paga. Saves antigos seguem compatíveis, com histórico limitado por tamanho.
+- Migração `20261103141744_gabinete_generativo.sql` aplicada e verificada no Supabase República. Cotas privadas não podem ser apagadas pelo cliente nem liberadas ao excluir um mandato.
+- Limite explícito: efeitos fiscais são agregados; construir escolas, prestar serviços específicos, executar contratos e simular todos os detalhes administrativos ainda exige as próximas etapas. Ideias sem efeitos implementados permanecem discutíveis, sem um botão que finja executá-las.
+
 O que já foi feito, em ordem, e as decisões que não devem ser desfeitas sem conversar com o dono do projeto.
 Acrescente uma entrada no topo a cada entrega.
 

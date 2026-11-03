@@ -11,6 +11,8 @@ import { ProjetosEmCurso, RotinaPresidencial } from './GestaoPainel';
 import { consultarBancada, negociarTexto, conversarGovernador, despachar, movimentarProjeto, vagasAgenda } from '@/engine/gestao';
 import EconomiaPainel from './EconomiaPainel';
 import Consequencias from './Consequencias';
+import GabineteGenerativo from './GabineteGenerativo';
+import { arquivarConsulta, encaminharMinuta, guardarConsulta, validarAnalise, type ConsultaGabinete } from '@/engine/gabinete-ia';
 import type {MudancaTexto} from '@/engine/negociacao';
 import Observatorio from './Observatorio';
 import LaboratorioEconomico from './LaboratorioEconomico';
@@ -166,6 +168,8 @@ export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario
   const filaRef = useRef<FilaSalvamento<EstadoJogo, Decisao> | null>(null);
   const sRef = useRef<EstadoJogo | null>(null);
   sRef.current = s;
+  const midRef=useRef(mid);midRef.current=mid;
+  const gabineteEmCurso=useRef(false);
 
   useEffect(() => {
     if (!mid) return;
@@ -178,7 +182,7 @@ export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario
   /** Toda mudança de estado passa por aqui: separa o log de decisões e agenda o salvamento. */
   const atualiza = useCallback((novo: EstadoJogo) => {
     if (novo.log.length) { logPend.current.push(...novo.log); novo = { ...novo, log: [] }; }
-    setS(novo);
+    sRef.current=novo;setS(novo);
   }, []);
 
   const salvarAgora = useCallback(async () => {
@@ -214,6 +218,23 @@ export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario
   }, [salvarAgora]);
 
   /* ---------- fluxos com votação ---------- */
+  const consultarGabinete=async(pedido:string,anterior?:string,recuperar=false):Promise<string|undefined>=>{
+    if(local||!mid)return 'Entre na sua conta e abra um mandato salvo para consultar a IA.';
+    if(gabineteEmCurso.current)return 'Aguarde a análise que já está em andamento.';
+    gabineteEmCurso.current=true;
+    const mandato=mid;
+    try{
+      if(!await salvarAgora())return 'Salve as alterações do mandato antes de reunir o gabinete.';
+      const res=await fetch(recuperar?`/api/gabinete?mandato=${mandato}`:'/api/gabinete',recuperar?{cache:'no-store',signal:AbortSignal.timeout(180000)}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mandato,operacao:crypto.randomUUID(),pedido,anterior}),signal:AbortSignal.timeout(180000)});
+      const r=await res.json();
+      if(!res.ok)return r.erro??'A assessoria não conseguiu concluir o pedido.';
+      const consulta=r.consulta as ConsultaGabinete;validarAnalise(consulta.analise);
+      if(midRef.current!==mandato||!sRef.current)return 'A análise foi salva na nuvem. Abra o mandato original e use “Recuperar última análise”.';
+      atualiza(guardarConsulta(sRef.current,consulta));
+      return r.aviso;
+    }catch{return 'A conexão foi interrompida. Seu pedido foi preservado. Use “Recuperar última análise” antes de gerar novamente.';}
+    finally{gabineteEmCurso.current=false;}
+  };
   const mostraVotacao = (titulo: string, t: Tramitacao, base: EstadoJogo, sub?: string) =>
     new Promise<void>((resolve) => setModal({ k: 'votacao', titulo, sub, t, base, resolve }));
 
@@ -400,6 +421,10 @@ export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario
         <Cena id={tab} mes={s.mes} acao={<button className="btn ghost encerrar-desktop" onClick={pedirFechamento} disabled={encerrando}>{pode ? `Encerrar ${MESES[s.mes % 12]}` : 'Responder acontecimento'} <span aria-hidden="true">→</span></button>} />
         {tab === 'gabinete'&&s.ultimoBalanco&&<details className="card"><summary>Consequências da última rodada</summary><Consequencias b={s.ultimoBalanco}/></details>}
         {tab === 'gabinete' && <Observatorio s={s}/>}
+        {tab === 'gabinete' && mid && <GabineteGenerativo key={mid} s={s} mandato={mid} local={local}
+          onConsultar={(pedido,anterior)=>consultarGabinete(pedido,anterior)} onRecuperar={()=>consultarGabinete('',undefined,true)}
+          onEncaminhar={(id,indice)=>{const atual=sRef.current;if(!atual)return 'Mandato indisponível.';const r=encaminharMinuta(atual,id,indice);if(!r.erro)atualiza(r.s);return r.erro;}}
+          onArquivar={id=>{if(sRef.current)atualiza(arquivarConsulta(sRef.current,id));}}/>}
         {tab === 'gabinete' && <RotinaPresidencial s={s} onMedidas={() => setModal({ k: 'catalogo' })} onEstados={() => irTab('pais')} onCongresso={() => irTab('congresso')} />}
         {tab === 'gabinete' && <AcessoCinema s={s} onAbrir={() => setModal({ k: 'cinema', momento: 'gabinete' })} />}
         {tab === 'gabinete' && <Gabinete s={s} onCatalogo={() => setModal({ k: 'catalogo' })} onEvento={(i) => atualiza(resolverEvento(s, i))} onPronun={() => {

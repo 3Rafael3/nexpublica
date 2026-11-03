@@ -17,6 +17,8 @@ import { resumoFinanciamento, type Financiamento } from './financiamento';
 import type { Juridico } from './processo';
 
 export interface ConfigPropria {
+  /** Variações percentuais relativas à base atual, não alíquotas nominais. */
+  tributos?: Partial<Record<ReceitaId, number>>;
   ufAlvo?: string;
   financiamento?: Financiamento;
   gastos?: Partial<Record<DespesaId,number>>;
@@ -90,6 +92,16 @@ export function montarPropria(cfg: ConfigPropria, id: string): Proposta {
     ideo += -Math.sign(delta) * Math.min(1.2, Math.abs(delta) / 12);
     if (info.indireto) ef.oferta = Math.round((delta / 100) * 0.8 * 100) / 100;
     ef.risco = Math.round((ef.risco ?? 0) - delta * 0.6);
+  }
+  if(cfg.tributos) for(const [chave,delta] of Object.entries(cfg.tributos)) {
+    if(!(chave in TRIBUTO)||!Number.isFinite(delta)||!delta)continue;
+    const k=chave as ReceitaId;
+    const parte=montarPropria({titulo:cfg.titulo,tipo:cfg.tipo,tributo:{k,delta}},id+'-tributo');
+    ef.aliquota={...ef.aliquota,[k]:(ef.aliquota?.[k]??1)*(parte.medida.ef.aliquota?.[k]??1)};
+    ef.oferta=(ef.oferta??0)+(parte.medida.ef.oferta??0);
+    ef.risco=(ef.risco??0)+(parte.medida.ef.risco??0);
+    ideo+=parte.medida.ideo;
+    for(const [gr,v]of Object.entries(parte.medida.ef.g??{}))soma(gr as GrupoId,v??0);
   }
   if (cfg.publico) soma(cfg.publico, 3);
 
@@ -165,7 +177,7 @@ export function montarPropria(cfg: ConfigPropria, id: string): Proposta {
   const titulo = cfg.titulo.trim().slice(0, 90) || 'Proposta do governo';
   const partes: string[] = [];
   if (ef.despesa) for(const [k,v] of Object.entries(ef.despesa)) if(v) partes.push(`${v > 0 ? 'mais' : 'menos'} ${Math.abs(v).toLocaleString('pt-BR')}% do PIB por ano em ${k}`);
-  if (ef.aliquota) { const [k, v] = Object.entries(ef.aliquota)[0]; partes.push(`${(v ?? 1) > 1 ? 'alta' : 'corte'} de ${Math.round(Math.abs((v ?? 1) - 1) * 100)}% em ${k}`); }
+  if (ef.aliquota) for(const [k,v] of Object.entries(ef.aliquota))if(Math.abs((v??1)-1)>1e-9)partes.push(`${(v ?? 1) > 1 ? 'alta' : 'corte'} de ${Math.round(Math.abs((v ?? 1) - 1) * 100)}% em ${k}`);
   if(cfg.desenvolvimento && cfg.financiamento?.modo==='misto') {
     const plano=resumoFinanciamento(0,cfg.financiamento);
     if(plano.inicio<1){

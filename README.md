@@ -6,6 +6,8 @@ Next.js 14 + Supabase (login, banco de dados e segurança) + motor de simulaçã
 
 ## O que já funciona
 
+- **Gabinete generativo:** escreva uma proposta livre, receba pareceres dos 12 ministérios e da AGU, discuta ajustes e escolha cada minuta a encaminhar. Usa o gabinete e os números do mandato salvo, sem alterar a partida durante a análise. O motor valida os efeitos e o instrumento, mantém o rito legislativo e bloqueia análises desatualizadas. Custos e limites não modelados aparecem antes da decisão.
+
 - **Negociação e evidências:** versões comparáveis de projetos com custos e novo rito,27UFs com alfabetização e esgotamento em rede do Censo2022/IBGE, índices derivados explícitos e balanço persistente das consequências. Capacidade administrativa e saúde clínica não são inferidas dessas bases. Travas e testes limitam repetição de concessões e reutilização de cortes comprometidos.
 
 - **Financiamento misto:** combinação de tributos, revisão agregada de benefícios e remanejamento entre custeio/investimento, saldo sem cobertura e implantação em dois estágios. Cobertura é estimativa estática; arrecadação, aprovação e espaço fiscal não são garantidos.
@@ -114,6 +116,14 @@ As regras seguem a Constituição, a Resolução 1/2002 do Congresso e os regime
 4. Clique em **Deploy**. Depois, aponte seu domínio em **Settings → Domains**.
 
 ## Rodar no seu computador
+
+### Assessoria de IA
+
+Configure `OPENAI_API_KEY` apenas no servidor (arquivo ignorado `.env.local` no desenvolvimento; variável protegida no ambiente publicado). `OPENAI_MODEL` é opcional e usa `gpt-6-astra` por padrão. O cliente não recebe credenciais nem escolhe o modelo. A API exige login real e um mandato salvo na nuvem; `/dev/jogo` não inicia chamadas pagas.
+
+Aplique `supabase/migrations/20261103141744_gabinete_generativo.sql` antes de habilitar o endpoint. Cada consulta reserva uma operação no banco: máximo de 30 por conta e 300 no total por dia em São Paulo, incluindo tentativas que já iniciaram a chamada. Recuperar a consulta concluída não gera novamente. O limite global é de proteção de uso; não representa franquia ou preço da OpenAI. Uma consulta interrompida deve ser recuperada antes de uma nova tentativa.
+
+O histórico no save guarda até oito reuniões, com limite de tamanho; o banco conserva as consultas do mandato. Ritos e efeitos são os implementados no motor, não uma execução irrestrita do texto da IA. Veja [docs/GABINETE-IA.md](docs/GABINETE-IA.md).
 
 ```bash
 npm install

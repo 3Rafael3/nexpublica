@@ -95,3 +95,9 @@ Recuperação de base por revisão de benefícios é uma aproximação de simula
 ## Base estadual fundamentada e limites (2026-11-03)
 Substitui a variação arbitrária anterior de educação/infraestrutura:54 observações do Censo2022 para27UFs, tabelas9543 (alfabetização, variável2513, totais de sexo/cor/idade) e6805 (percentual de domicílios, variável1000381, classificação11558/categoria46290). Metadados e consultas de origem constam de `docs/dados/indicadores-uf.json`, respostas originais em `docs/dados/ibge` e importação em `scripts/importa-indicadores-uf.py`. Não são dados de2026 ou observações durante o mandato. Ausência de ligação à rede não equivale a esgoto inadequado, nem informa tratamento. Prioridade educacional=35+3×nãoalfabetização, infraestrutura=30+0,65×semrede, ambas limitadas a20–90: transformações de jogabilidade. Capacidade de execução65 e prioridade de saúde60 são parâmetros neutros, não medições oficiais. Índices não significam capacidade inferior real de um governo ou escolha declarada de parlamentar.
 Negociações são hipotéticas e não atribuem exigências reais a pessoas nomeadas. A limitação de três programas é administrativa do jogo, não regra legal. O balanço explica componentes do modelo sem identificar efeito causal de cada decisão ou prometer resultados.
+
+## Gabinete generativo · 03/11/2026
+
+- Titulares vêm da nomeação simulada e da base nominal já usada no jogo; a IA não escolhe nomes nem filiações. O histórico conserva o gabinete de cada reunião.
+- Os pareceres de ministros e AGU são inteiramente ficcionais, identificados na interface; não são declarações reais nem resultados de pesquisa. A AGU é consultiva e não promete julgamentos do STF.
+- Nenhuma nova estatística real é criada pela geração. Custos e conversões usam o PIB e as rubricas agregadas da partida; limitações de execução e de serviço são explícitas.
