@@ -69,7 +69,7 @@ for (const [nome, opt] of [['320px', { ...devices['iPhone SE'], viewport: { widt
       if (nome === 'computador') await p.getByRole('tab', { name: aba, exact: true }).click();
       else if (['Poderes', 'Imprensa'].includes(aba)) {
         await p.getByRole('button', { name: 'Mais seções', exact: true }).click();
-        await p.getByRole('dialog', { name: 'Mais seções do governo' }).getByRole('button', { name: new RegExp(`^${aba}`) }).click();
+        await p.getByRole('dialog', { name: 'Menu do governo' }).getByRole('button', { name: new RegExp(`^${aba}`) }).click();
       } else await p.getByRole('navigation', { name: 'Seções do jogo' }).getByRole('button', { name: aba, exact: true }).click();
     }
     await p.waitForTimeout(1300);

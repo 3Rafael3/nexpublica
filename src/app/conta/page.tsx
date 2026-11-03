@@ -22,7 +22,7 @@ export default async function Page() {
   return (
     <>
       <header className="apptop"><div className="wrap"><Logo /><div style={{ marginLeft: 'auto', display: 'flex', gap: 8 }}><TemaToggle /><a className="btn gold sm" href="/jogo">Voltar ao jogo</a></div></div></header>
-      <main className="wrap app">
+      <main className="wrap app conta-pagina">
         <section className="card">
           <div className="head"><div><h2>{perfil?.nome ?? user.email}</h2><p className="muted" style={{ fontSize: 13 }}>{user.email} · conta criada em {new Date(perfil?.criado_em ?? user.created_at).toLocaleDateString('pt-BR')}</p></div></div>
           <div className="deltas d4">

@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import {travarFundoDoDialogo} from './rolagemDialogo';
 
 /** Símbolo da República: torres do Congresso, cúpula e faixa presidencial formando um R. */
 export function Simbolo({ className, style, cor = 'var(--ink)', faixa = 'var(--ouro)', titulo }: { className?: string; style?: React.CSSProperties; cor?: string; faixa?: string; titulo?: string }) {
@@ -160,14 +161,13 @@ export function Hemiciclo({ cores, rotulo, sub, onToque, versao, corTexto, n = 5
   return <div className="hc-box">{canvas}<div className="hc-sub" style={corTexto ? { color: 'rgba(255,255,255,.75)' } : undefined}>{sub}</div></div>;
 }
 
-export function Modal({ children, onFechar, estreito, rotulo = 'Detalhes do jogo' }: { children: React.ReactNode; onFechar?: () => void; estreito?: boolean; rotulo?: string }) {
+export function Modal({ children, onFechar, onVoltar, estreito, rotulo = 'Detalhes do jogo' }: { children: React.ReactNode; onFechar?: () => void; onVoltar?:()=>void; estreito?: boolean; rotulo?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const fechar = useRef(onFechar);
   fechar.current = onFechar;
   useEffect(() => {
     const anterior = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const liberarRolagem=travarFundoDoDialogo();
     const focaveis = () => Array.from(ref.current?.querySelectorAll<HTMLElement>('button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),textarea:not(:disabled),summary,video[controls],[tabindex="0"]') ?? []).filter((el) => el.getClientRects().length > 0);
     if (!ref.current?.contains(document.activeElement)) (focaveis()[0] ?? ref.current)?.focus();
     const k = (e: KeyboardEvent) => {
@@ -179,11 +179,14 @@ export function Modal({ children, onFechar, estreito, rotulo = 'Detalhes do jogo
       else if (!e.shiftKey && document.activeElement === ultimo) { e.preventDefault(); primeiro.focus(); }
     };
     window.addEventListener('keydown', k);
-    return () => { document.body.style.overflow = overflow; window.removeEventListener('keydown', k); if (anterior?.isConnected) anterior.focus({ preventScroll: true }); };
+    return () => { liberarRolagem(); window.removeEventListener('keydown', k); if (anterior?.isConnected) anterior.focus({ preventScroll: true }); };
   }, []);
   return (
     <div className="ov" onClick={(e) => { if (e.target === e.currentTarget && onFechar) onFechar(); }}>
-      <div ref={ref} tabIndex={-1} className={`md${estreito ? ' estreito' : ''}`} role="dialog" aria-modal="true" aria-label={rotulo}>{children}</div>
+      <div ref={ref} tabIndex={-1} className={`md${estreito ? ' estreito' : ''}`} role="dialog" aria-modal="true" aria-label={rotulo}>
+        {onFechar&&<nav className="modal-navegacao" aria-label="Navegação desta janela"><button onClick={onVoltar??onFechar} aria-label={onVoltar?'Voltar à etapa anterior':'Voltar à página anterior'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m14 5-7 7 7 7M7 12h14"/></svg><span>Voltar</span></button><span>{rotulo}</span><button onClick={onFechar} aria-label="Fechar janela"><span>Fechar</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></nav>}
+        <div className="modal-conteudo">{children}</div>
+      </div>
     </div>
   );
 }

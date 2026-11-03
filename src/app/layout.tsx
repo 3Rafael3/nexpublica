@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
+import ExperienciaMobile from '@/components/ui/ExperienciaMobile';
 
 export const metadata: Metadata = {
   title: { default: 'República — Simulador da Presidência do Brasil', template: '%s · República' },
@@ -27,7 +28,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" />
         <script dangerouslySetInnerHTML={{ __html: scriptTema }} />
       </head>
-      <body>{children}</body>
+      <body>{children}<ExperienciaMobile /></body>
     </html>
   );
 }

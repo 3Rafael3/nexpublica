@@ -90,7 +90,7 @@ export function Catalogo({ s, onFechar, onAssinar, onCriar, areaInicial = 'Todas
     && (!somenteDisponiveis || impedimento(s, m.id) == null));
   const previa = useMemo(() => (sel ? previaMedida(s, sel) : null), [s, sel]);
   return (
-    <Modal onFechar={onFechar} rotulo="Preparar despacho presidencial">
+    <Modal onFechar={onFechar} onVoltar={confirmando?()=>setConfirmando(null):sel?()=>setSel(null):undefined} rotulo="Preparar despacho presidencial">
       <div className="between" style={{ alignItems: 'flex-start' }}>
         <div><div className="lbl">Despacho presidencial · {dataMes(s.mes)}</div><h2 style={{ marginTop: 6 }}>O que o governo assina?</h2></div>
         <button className="xbtn" onClick={onFechar} aria-label="Fechar">✕</button>
@@ -159,7 +159,7 @@ export function Catalogo({ s, onFechar, onAssinar, onCriar, areaInicial = 'Todas
 }
 
 /* ===================== ARTICULAÇÃO ===================== */
-export function Articulacao({ s, id, onEmenda, onVotar, onRetirar }: { s: EstadoJogo; id: string; onEmenda: (p: string) => void; onVotar: () => void; onRetirar: () => void }) {
+export function Articulacao({ s, id, onEmenda, onVotar, onRetirar, onFechar }: { s: EstadoJogo; id: string; onEmenda: (p: string) => void; onVotar: () => void; onRetirar: () => void; onFechar?:()=>void }) {
   const m = M[id];
   const tipo = m.tipo as Instrumento;
   const prev = previsao(s, m.ideo, tipo);
@@ -169,7 +169,7 @@ export function Articulacao({ s, id, onEmenda, onVotar, onRetirar }: { s: Estado
   const cores = useCallback((i: number) => (probs[i] > 0.62 ? 'var(--sim)' : probs[i] < 0.38 ? 'var(--nao)' : 'var(--abst)'), [probs]);
   const chance = prev.camara.chance * prev.senado.chance;
   return (
-    <Modal>
+    <Modal onFechar={onFechar} rotulo="Articulação do projeto">
       <div className="between" style={{ alignItems: 'flex-start' }}>
         <div><div className="lbl">Articulação · antes do plenário</div><h2 style={{ marginTop: 6 }}>{m.n}</h2></div>
         <span className={`pill ${m.tipo}`}>{m.tipo}</span>
@@ -277,7 +277,7 @@ export function Sancao({ s, a, onDecidir, onDepois }: { s: EstadoJogo; a: Autogr
   const origem = a.origem === 'governo' ? 'Projeto do governo' : a.origem === 'mp' ? 'Projeto de lei de conversão de MP' : 'Projeto de iniciativa do Congresso';
   const toggle = (id: string) => setVet((v) => (v.includes(id) ? v.filter((x) => x !== id) : [...v, id]));
   return (
-    <Modal>
+    <Modal onFechar={onDepois} rotulo="Sanção ou veto">
       <div><div className="lbl">Sanção ou veto · art. 66</div><h2 style={{ marginTop: 6 }}>{a.titulo}</h2><div className="muted" style={{ fontSize: 13, marginTop: 4 }}>{origem} · prazo de 15 dias úteis, até {prazo}. Sem decisão, vale a sanção tácita.</div></div>
       <p className="muted" style={{ fontSize: 14 }}>{a.d}</p>
       {a.ef && <ChipsEfeito ef={a.ef} pibNominal={s.econ.pibNominal} />}
@@ -346,7 +346,7 @@ export function Resumo({ s, fech, onFechar }: { s: EstadoJogo; fech: FechamentoM
   const mov = GRUPOS.map((g) => ({ g, d: s.op.ag[g.id] - fech.antes.ag[g.id] })).filter((x) => Math.abs(x.d) >= 1).sort((p, q) => Math.abs(q.d) - Math.abs(p.d)).slice(0, 4);
   const news = s.feed.filter((i) => i.mes === fech.fechado && i.k === 'm').slice(0, 3);
   return (
-    <Modal>
+    <Modal onFechar={onFechar} rotulo="Resumo da rodada">
       <div><div className="lbl">Fechamento do mês</div><h2 style={{ marginTop: 6 }}>{dataMes(fech.fechado).replace(/^./, (c) => c.toUpperCase())}</h2></div>
       <div className="deltas">{L.map(([n, d, c, b]) => <div key={n}><span>{n}</span><b className={`num ${cor(d, b)}`}>{sinal(d, c)}</b></div>)}</div>
       {s.ultimoBalanco?.mes===fech.fechado&&<details className="help"><summary>Entender resultados, decisões e defasagens</summary><Consequencias b={s.ultimoBalanco}/></details>}
@@ -372,7 +372,7 @@ export function Final({ s, onNovo, onLista }: { s: EstadoJogo; onNovo: () => voi
     : u?.sucessor ? (u.venceu ? `Seu sucessor venceu${turno}, com ${f(s.fim!.pct!)}%` : `Seu campo perdeu${turno}: ${f(s.fim!.pct!)}%`)
     : s.fim!.tipo === 'eleito' ? `Reeleito${turno} com ${f(s.fim!.pct!)}% dos votos válidos` : `Derrotado${turno}: ${f(s.fim!.pct!)}% dos votos válidos`;
   return (
-    <Modal>
+    <Modal onFechar={onLista} rotulo="Resultado do mandato">
       <div className="final-img" style={{ ['--img' as string]: `url(/arte/${s.fim!.tipo === 'impeachment' ? 'congresso' : 'eleicao'}.webp)` }} aria-hidden="true">
         <FundoVideo src={`/arte/video/${s.fim!.tipo === 'impeachment' ? 'congresso' : 'eleicao'}.mp4`} poster={`/arte/${s.fim!.tipo === 'impeachment' ? 'congresso' : 'eleicao'}.webp`} />
       </div>

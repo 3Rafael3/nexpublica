@@ -1,5 +1,12 @@
 # Histórico do projeto
 
+## 2026-11-03 · Celular, navegação e movimento
+- Menu em grade com seis seções, resumo de aprovação/capital/base e atalhos para propostas, assessoria, mandatos e conta. Voltar/avançar por histórico de interface, preservando a leitura e painéis abertos, sem alterar o estado da simulação.
+- Cabeçalho das janelas com voltar por etapa e fechar, rolagem independente, foco recuperado e trava de fundo compartilhada. A votação continua sem saída antecipada durante seu processamento.
+- Tabelas de orçamento, partidos, consequências e fontes viram cartões rotulados em telas pequenas. Indicadores econômicos em grade, nomes e valores com quebra de linha e alvos de toque maiores.
+- Altura útil do teclado por VisualViewport, áreas seguras, navegação compacta em paisagem, menu do site público e botão de retorno ao topo. Transições de seção, janela e botões respeitam movimento reduzido.
+- Seis testes do histórico de navegação; revisão visual com dados sintéticos nos componentes reais em 320/390/768/1366 px e paisagem 844×390. Limites da verificação em `docs/REVISAO-CELULAR.md`.
+
 ## 2026-11-03 · Gabinete generativo e decisão presidencial
 - Proposta livre por texto, discussão de ajustes e 13 pareceres distintos: 12 ministérios do mandato e AGU. Nomes e partidos vêm do estado salvo, não de invenção do modelo. As falas são ficcionais e a AGU é consultiva.
 - Responses API com GPT-6 Astra, schema fechado, validação de rubricas e unidades, limites de escala e revisão determinística do instrumento. Acesso confirmado pela API da conta e análise real conferida, sem gravar credenciais no repositório.

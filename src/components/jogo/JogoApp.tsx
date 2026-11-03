@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Anel, Logo, Modal, Simbolo, TemaToggle, iniciais } from '@/components/ui/basicos';
 import { Caricatura } from '@/components/ui/Caricatura';
 import { Num } from '@/components/ui/anima';
+import {useNavegacaoMandato} from '@/components/ui/useNavegacaoMandato';
 import FundoVideo from '@/components/ui/FundoVideo';
 import { AcessoCinema, CinemaPresidencial } from './CinemaPresidencial';
 import type { MomentoPresidencial } from '@/lib/cenas-presidenciais';
@@ -21,7 +22,7 @@ import { Poderes } from './Poderes';
 import { Articulacao, Catalogo, Final, IndicacaoModal, Resumo, Sancao, Votacao } from './Modais';
 import {
   agendaCongresso, ajuizar, ajustarAliquota, ajustarDotacao, aplicarDenuncia, aplicarImpeachment, aplicarMP, aplicarPDL, aplicarSabatina, aplicarTramitacao, aplicarVeto,
-  assinar, avancarMes, criarPropria, convocarCongresso, dataMes, deveTerminar, desistirDaGaveta, eleicao, emendas, migrar, negociarPauta, notaFinal, novoJogo, pedirUrgencia,
+  assinar, avancarMes, criarPropria, convocarCongresso, dataMes, deveTerminar, desistirDaGaveta, eleicao, emendas, f, migrar, negociarPauta, notaFinal, novoJogo, pedirUrgencia,
   prepararMes, previsao, pronunciamento, pedirSelic, reforcarAGU, resolverEvento, sancionar, sugerirReservas,
   tramitar, tramitarEspecial, trocaMin, PARTIDOS_ESCOLHA, VERSAO_ESTADO, type ConfigPosse, type Decisao, type EstadoJogo, type FechamentoMes, type Tramitacao,
 } from '@/engine/jogo';
@@ -81,6 +82,7 @@ function Cena({ id, mes, acao }: { id: string; mes: number; acao?: React.ReactNo
 }
 
 const TABS: [string, string][] = [['gabinete', 'Gabinete'], ['economia', 'Economia'], ['congresso', 'Congresso'], ['poderes', 'Poderes'], ['pais', 'País'], ['imprensa', 'Imprensa']];
+const DESCRICOES_SECOES:Record<string,string>={gabinete:'Decisões, crises e assessoria',economia:'Tributos, orçamento e desenvolvimento',congresso:'Projetos, votos, partidos e ministros',poderes:'STF, AGU, PGR, TCU e vetos',pais:'Estados, governadores e aprovação',imprensa:'Manchetes e reações dos políticos'};
 
 /* ---------- persistência ---------- */
 interface Persistencia {
@@ -155,7 +157,10 @@ export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario
   const [lista, setLista] = useState(mandatos);
   const [mid, setMid] = useState<string | null>(null);
   const [s, setS] = useState<EstadoJogo | null>(null);
-  const [tab, setTab] = useState('gabinete');
+  const navegacao=useNavegacaoMandato(mid);
+  const {tab,ir:setTab}=navegacao;
+  const [menuAberto,setMenuAberto]=useState(false);
+  const topoRef=useRef<HTMLElement>(null);
   const [modal, setModal] = useState<ModalJogo>(null);
   const [salvo, setSalvo] = useState<StatusSalvamento>('salvo');
   const [erro, setErro] = useState('');
@@ -170,6 +175,12 @@ export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario
   sRef.current = s;
   const midRef=useRef(mid);midRef.current=mid;
   const gabineteEmCurso=useRef(false);
+  useEffect(()=>{
+    const el=topoRef.current;if(!el)return;
+    const medir=()=>document.documentElement.style.setProperty('--altura-topo',`${el.getBoundingClientRect().height}px`);
+    const observer=new ResizeObserver(medir);observer.observe(el);medir();
+    return()=>{observer.disconnect();document.documentElement.style.removeProperty('--altura-topo');};
+  },[tela,mid]);
 
   useEffect(() => {
     if (!mid) return;
@@ -380,11 +391,12 @@ export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario
     }
     setModal({ k: 'fechamento' });
   };
-  const irTab = (t: string) => { setTab(t); if (t === 'imprensa') setLido(s.mes + 1); window.scrollTo(0, 0); };
+  const irTab = (t: string) => { setTab(t); if (t === 'imprensa') setLido(s.mes + 1); };
+  const nomeSecao=(id?:string)=>TABS.find(([k])=>k===id)?.[1]??'';
 
   return (
     <>
-      <header className="apptop">
+      <header className="apptop" ref={topoRef}>
         <div className="wrap">
           <Logo href={local ? '#' : '/'} curto />
           <div className="quando"><b>{dataMes(s.mes).replace(/^./, (c) => c.toUpperCase())}</b><span>Mês {s.mes + 1} de {TOTAL_MESES} · {s.urna ? 'transição até 5 de janeiro de 2031' : s.mes === ELEICAO_MES ? 'eleição neste mês' : `eleição em ${ELEICAO_MES - s.mes} meses`}</span></div>
@@ -393,7 +405,8 @@ export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario
             <div className="med-i mcp" title="Capital político"><Anel v={s.cp} cor="var(--ouro)" /><div><b><Num v={s.cp} fmt={(n) => `${Math.round(n)}`} bom={1} /></b><span>Capital</span></div></div>
             <div className="med-i" title="Votos com o governo na Câmara"><Anel v={base / 5.13} cor={base >= 308 ? 'var(--verde)' : base >= 257 ? 'var(--ouro)' : 'var(--red)'} /><div><b><Num v={base} fmt={(n) => `${Math.round(n)}`} bom={1} /></b><span>Base</span></div></div>
           </div>
-          <span className="salvo" aria-live="polite">{salvo === 'salvando' ? 'Salvando…' : salvo === 'erro' ? 'Falha ao salvar' : salvo === 'conflito' ? 'Conflito de versão' : 'Salvo'}</span>
+          <span className="salvo" data-status={salvo} aria-live="polite">{salvo === 'salvando' ? 'Salvando…' : salvo === 'erro' ? 'Falha ao salvar' : salvo === 'conflito' ? 'Conflito de versão' : 'Salvo'}</span>
+          <button className="abrir-menu-app" aria-label="Abrir navegação do governo" aria-expanded={menuAberto} aria-haspopup="dialog" onClick={()=>setMenuAberto(true)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
           <button onClick={() => setModal({ k: 'conta' })} aria-label="Sua conta" style={{ borderRadius: '50%', overflow: 'hidden' }}><Caricatura semente={`pres:${s.nome}`} fem={s.avatar.fem} variacao={s.avatar.variacao} cor="#F2C14E" humor={(s.op.aprov - 40) / 20} tamanho={36} /></button>
         </div>
         <div className="mandato-prog" aria-hidden="true"><i style={{ width: `${((s.mes + 1) / TOTAL_MESES) * 100}%` }} /></div>
@@ -413,7 +426,12 @@ export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario
         </nav></div></div>
       </header>
       <div className="aurora" aria-hidden="true" />
-      <main className="wrap app" key={tab} role="tabpanel" id={`painel-${tab}`} aria-labelledby={`aba-${tab}`}>
+      <main className="wrap app pagina-mandato" key={tab} role="tabpanel" id={`painel-${tab}`} aria-labelledby={`aba-${tab}`} data-direcao={navegacao.direcao}>
+        <div className="navegacao-contexto" id="conteudo-mandato" tabIndex={-1}>
+          <nav aria-label="Ir e voltar no mandato"><button disabled={!navegacao.anterior} onClick={navegacao.voltar} aria-label={navegacao.anterior?`Voltar para ${nomeSecao(navegacao.anterior)}`:'Voltar: você está no início'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m14 5-7 7 7 7M7 12h14"/></svg><span>Voltar</span></button><button disabled={!navegacao.proxima} onClick={navegacao.avancar} aria-label={navegacao.proxima?`Avançar para ${nomeSecao(navegacao.proxima)}`:'Avançar: sem seção posterior'}><span>Avançar</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m10 5 7 7-7 7M17 12H3"/></svg></button></nav>
+          <span className="local-atual" aria-live="polite"><small>Seu mandato</small><b>{nomeSecao(tab)}</b></span>
+          <button className="btn ghost sm" onClick={()=>setMenuAberto(true)} aria-haspopup="dialog" aria-expanded={menuAberto}>Menu</button>
+        </div>
         {erro && <p className="erro" role="alert">{erro}</p>}
         {(salvo === 'erro' || salvo === 'conflito') && <p className="erro" role="alert">{salvo === 'conflito'
           ? 'Este mandato foi salvo em outra aba ou aparelho. Para abrir a versão mais recente, recarregue a página. As alterações desta aba ainda não foram salvas.'
@@ -447,7 +465,9 @@ export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario
       </main>
 
       <Dock tab={tab} irTab={irTab} pode={pode} encerrando={encerrando} mes={s.mes} novas={novas} crise={!!(s.ev && s.evRes == null)}
-        onEncerrar={pedirFechamento} onConta={() => setModal({ k: 'conta' })} />
+        indicadores={{aprov:s.op.aprov,cp:s.cp,base}}
+        onEncerrar={pedirFechamento} onConta={() => setModal({ k: 'conta' })} mais={menuAberto} setMais={setMenuAberto}
+        onProposta={()=>setModal({k:'catalogo'})} onIA={()=>setTab('gabinete','assessoria-presidencial')} onMandatos={()=>{void voltarLista();}} />
       {virada && <Virada txt={virada} />}
       {modal?.k === 'cinema' && <CinemaPresidencial s={s} inicial={modal.momento} onFechar={() => setModal(null)} />}
 
@@ -464,7 +484,7 @@ export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario
         <button className="btn ghost wide" onClick={() => setModal(null)}>Continuar neste mês</button>
       </Modal>}
       {modal?.k === 'catalogo' && <Catalogo s={s} erroGestao={avisoGestao} onFechar={() => {setModal(null);setAvisoGestao('');}} onAssinar={assinarMedida} areaInicial={modal.area} onCriar={(cfg) => { const r = criarPropria(s, cfg); assinarMedida(r.id, r.s); }} />}
-      {modal?.k === 'articula' && <Articulacao s={s} id={modal.id} onEmenda={(p) => atualiza(emendas(s, p))} onVotar={() => levarAoPlenario(modal.id)} onRetirar={() => setModal(null)} />}
+      {modal?.k === 'articula' && <Articulacao s={s} id={modal.id} onFechar={()=>setModal(null)} onEmenda={(p) => atualiza(emendas(s, p))} onVotar={() => levarAoPlenario(modal.id)} onRetirar={() => setModal(null)} />}
       {modal?.k === 'votacao' && <Votacao s={modal.base} titulo={modal.titulo} sub={modal.sub} t={modal.t} onFim={() => { const r = modal.resolve; setModal(null); r(); }} />}
       {modal?.k === 'sancao' && (() => { const a = s.autografos.find((x) => x.n === modal.n); return a ? <Sancao s={s} a={a} onDepois={() => setModal(null)} onDecidir={(v, total, motivo) => { atualiza(sancionar(s, a.n, v, total, motivo)); setModal(null); }} /> : null; })()}
       {modal?.k === 'indicacao' && (() => { const ind = s.indicacoes.find((x) => x.cargo === modal.cargo); return ind ? <IndicacaoModal s={s} ind={ind} onFechar={() => setModal(null)} onIndicar={(i) => indicar(modal.cargo, i)} /> : null; })()}
@@ -478,29 +498,33 @@ export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario
 /* ===================== peças ===================== */
 
 /** Quatro destinos frequentes e um menu complementar, com a passagem de mês separada. */
-function Dock({ tab, irTab, pode, encerrando, mes, novas, crise, onEncerrar, onConta }: {
+function Dock({ tab, irTab, pode, encerrando, mes, novas, crise, onEncerrar, onConta, mais,setMais,onProposta,onIA,onMandatos,indicadores }: {
   tab: string; irTab: (t: string) => void; pode: boolean; encerrando: boolean; mes: number;
   novas: boolean; crise: boolean; onEncerrar: () => void; onConta: () => void;
+  mais:boolean;setMais:(v:boolean)=>void;onProposta:()=>void;onIA:()=>void;onMandatos:()=>void;
+  indicadores:{aprov:number;cp:number;base:number};
 }) {
-  const [mais, setMais] = useState(false);
+  const dockRef=useRef<HTMLDivElement>(null);
+  useEffect(()=>{const el=dockRef.current;if(!el)return;const medir=()=>document.documentElement.style.setProperty('--altura-navegacao',`${el.getBoundingClientRect().height}px`);const ro=new ResizeObserver(medir);ro.observe(el);medir();return()=>{ro.disconnect();document.documentElement.style.removeProperty('--altura-navegacao');};},[]);
   const primarias = ['gabinete', 'economia', 'congresso', 'pais'];
   return <>
-    <div className="navegacao-mobile">
+    <div className="navegacao-mobile" ref={dockRef}>
       <div className="avanco-mobile"><span>{mes + 1}<small> / 48 meses</small></span><button onClick={onEncerrar} disabled={encerrando} className={pode ? 'pronto' : 'pendente'}>{encerrando ? 'Encerrando…' : pode ? `Encerrar ${MESES[mes % 12]}` : 'Responder acontecimento'}<span aria-hidden="true">→</span></button></div>
       <nav className="menu-mobile" aria-label="Seções do jogo">
         {TABS.filter(([id]) => primarias.includes(id)).map(([id, nome]) => <button key={id} aria-current={tab === id ? 'page' : undefined} onClick={() => irTab(id)}>
           {ICO[id]}<span>{nome}</span>{id === 'gabinete' && crise && <i className="badge" />}
         </button>)}
         <button aria-expanded={mais} aria-haspopup="dialog" aria-label="Mais seções" aria-current={!primarias.includes(tab) ? 'page' : undefined} onClick={() => setMais(true)}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg><span>Mais</span>{novas && <i className="badge" />}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg><span>Menu</span>{novas && <i className="badge" />}
         </button>
       </nav>
     </div>
-    {mais && <Modal onFechar={() => setMais(false)} rotulo="Mais seções do governo" estreito>
-      <div className="between"><div><span className="lbl">Explore seu mandato</span><h2>Mais seções</h2></div><button className="xbtn" onClick={() => setMais(false)} aria-label="Fechar menu">✕</button></div>
-      <div className="menu-complementar">{TABS.filter(([id]) => !primarias.includes(id)).map(([id,nome]) => <button key={id} onClick={() => { irTab(id); setMais(false); }}>
-        {ICO[id]}<span><b>{nome}</b><small>{id === 'poderes' ? 'STF, AGU, PGR, TCU e vetos' : 'Manchetes e reações dos políticos'}</small></span><span aria-hidden="true">→</span>
-      </button>)}<button onClick={() => { setMais(false); onConta(); }}><span><b>Sua conta</b><small>Mandatos, perfil e preferências</small></span><span aria-hidden="true">→</span></button></div>
+    {mais && <Modal onFechar={() => setMais(false)} rotulo="Menu do governo" estreito>
+      <header className="menu-mandato-cabecalho"><span className="lbl">Presidência · {dataMes(mes)}</span><h2>Seu governo, à mão.</h2></header>
+      <dl className="menu-indicadores" aria-label="Situação do mandato"><div><dt>Aprovação</dt><dd>{f(indicadores.aprov,0)}<small>%</small></dd></div><div><dt>Capital político</dt><dd>{f(indicadores.cp,0)}<small> / 100</small></dd></div><div><dt>Base na Câmara</dt><dd>{f(indicadores.base,0)}<small> / 513</small></dd></div></dl>
+      <div className="menu-complementar">{TABS.map(([id,nome]) => <button key={id} aria-current={tab===id?'page':undefined} onClick={() => { irTab(id); setMais(false); }}>
+        {ICO[id]}<span><b>{nome}</b><small>{DESCRICOES_SECOES[id]}</small></span><span aria-hidden="true">→</span>
+      </button>)}</div><div className="atalhos-menu"><span className="lbl">Acesso direto</span><button className="btn gold" onClick={()=>{setMais(false);onProposta();}}>Preparar proposta</button><button className="btn ghost" onClick={()=>{setMais(false);onIA();}}>Conversar com o gabinete</button><button className="btn ghost" onClick={()=>{setMais(false);onMandatos();}}>Meus mandatos</button><button className="btn ghost" onClick={()=>{setMais(false);onConta();}}>Minha conta</button></div>
       <div className="between"><span className="muted">Aparência</span><TemaToggle /></div>
     </Modal>}
   </>;
@@ -521,7 +545,7 @@ function TopoSimples({ usuario, onConta, local }: { usuario: Usuario; onConta: (
   return (
     <header className="apptop"><div className="wrap">
       <Logo href={local ? '#' : '/'} />
-      <div style={{ marginLeft: 'auto', display: 'flex', gap: 10, alignItems: 'center' }}>
+      <div className="topo-identidade" style={{ marginLeft: 'auto', display: 'flex', gap: 10, alignItems: 'center' }}>
         <TemaToggle />
         <span className="muted" style={{ fontSize: 13 }}>{usuario.nome}</span>
         <button className="avatar" onClick={onConta} aria-label="Sua conta">{iniciais(usuario.nome)}</button>
@@ -546,6 +570,7 @@ export function ListaMandatos({ lista, onAbrir, onNovo, onAbandonar }: { lista: 
             <div><span className="lbl">Presidência da República</span><h3>{m.nome_presidente}</h3><div className="mandato-progresso" aria-label={`Mês ${m.mes+1} de 48`}><i style={{width:`${Math.min(100,(m.mes+1)/48*100)}%`}}/></div><div className="muted" style={{ fontSize: 13 }}>{campo(m.campo)} · {DIFS[m.dificuldade as DifId]?.nome} · {dataMes(m.mes)}</div></div>
             <div className="row">
               <button className="btn ghost sm" style={{ color: 'var(--red)' }} onClick={() => (confirma === m.id ? onAbandonar(m.id) : setConfirma(m.id))}>{confirma === m.id ? 'Confirmar abandono' : 'Abandonar'}</button>
+              {confirma===m.id&&<button className="btn ghost sm" onClick={()=>setConfirma(null)}>Cancelar abandono</button>}
               <button className="btn gold sm" onClick={() => onAbrir(m.id)}>Retomar governo →</button>
             </div>
           </div>

@@ -331,18 +331,18 @@ export default function EconomiaPainel({ s, acoes }: { s: EstadoJogo; acoes: Aco
           <Composicao titulo="Despesas da União" total={D} cores={CORES_DESP} itens={DESPESAS.map((k) => ({ nome: NOME_DESPESA[k], v: e.despesa[k], rs: emReais(e, e.despesa[k]) }))} />
           <div className={`saldo ${R - D >= 0 ? 'up' : 'down'}`}><span>Receita menos despesa da União</span><b className="num"><Num v={R - D} fmt={(n) => `${sinal(n, 2)}% do PIB`} bom={1} /></b></div>
           <details className="help"><summary>Ver a tabela completa</summary>
-          <div className="tblwrap"><table>
+          <div className="tblwrap"><table className="tabela-movel">
             <thead><tr><th>Receita da União</th><th className="r">% PIB</th><th className="r">Valor anual</th></tr></thead>
             <tbody>
-              {RECEITAS.map((k) => <tr key={k}><td>{NOME_RECEITA[k]}</td><td className="r num">{f(e.receita[k], 2)}</td><td className="r num">{moedaBilhoes(emReais(e, e.receita[k]))}</td></tr>)}
-              <tr className="total"><td>Total</td><td className="r num">{f(R, 2)}</td><td className="r num">{moedaBilhoes(emReais(e, R))}</td></tr>
+              {RECEITAS.map((k) => <tr key={k}><td data-coluna="Receita">{NOME_RECEITA[k]}</td><td data-coluna="% do PIB" className="r num">{f(e.receita[k], 2)}</td><td data-coluna="Valor anual" className="r num">{moedaBilhoes(emReais(e, e.receita[k]))}</td></tr>)}
+              <tr className="total"><td data-coluna="Consolidado">Total</td><td data-coluna="% do PIB" className="r num">{f(R, 2)}</td><td data-coluna="Valor anual" className="r num">{moedaBilhoes(emReais(e, R))}</td></tr>
             </tbody>
           </table></div>
-          <div className="tblwrap" style={{ marginTop: 14 }}><table>
+          <div className="tblwrap" style={{ marginTop: 14 }}><table className="tabela-movel">
             <thead><tr><th>Despesa da União</th><th className="r">% PIB</th><th className="r">Valor anual</th></tr></thead>
             <tbody>
-              {DESPESAS.map((k) => <tr key={k}><td>{NOME_DESPESA[k]}</td><td className="r num">{f(e.despesa[k], 2)}</td><td className="r num">{moedaBilhoes(emReais(e, e.despesa[k]))}</td></tr>)}
-              <tr className="total"><td>Total</td><td className="r num">{f(D, 2)}</td><td className="r num">{moedaBilhoes(emReais(e, D))}</td></tr>
+              {DESPESAS.map((k) => <tr key={k}><td data-coluna="Despesa">{NOME_DESPESA[k]}</td><td data-coluna="% do PIB" className="r num">{f(e.despesa[k], 2)}</td><td data-coluna="Valor anual" className="r num">{moedaBilhoes(emReais(e, e.despesa[k]))}</td></tr>)}
+              <tr className="total"><td data-coluna="Consolidado">Total</td><td data-coluna="% do PIB" className="r num">{f(D, 2)}</td><td data-coluna="Valor anual" className="r num">{moedaBilhoes(emReais(e, D))}</td></tr>
             </tbody>
           </table></div>
           </details>
@@ -407,10 +407,10 @@ export default function EconomiaPainel({ s, acoes }: { s: EstadoJogo; acoes: Aco
       <section className="card">
         <div className="head"><h2>Ponto de partida: dados oficiais</h2><span className="pill real">dado real</span></div>
         <p className="muted" style={{ fontSize: 13.5, marginBottom: 10 }}>O mandato começou com estes números. Tudo o que aparece acima a partir de janeiro de 2027 é simulação do motor do jogo.</p>
-        <div className="tblwrap"><table className="largo">
+        <div className="tblwrap"><table className="largo tabela-movel tabela-fontes">
           <thead><tr><th>Indicador</th><th className="r">Valor</th><th>Referência</th><th>Fonte</th></tr></thead>
           <tbody>{DADOS_REAIS.map((d) => (
-            <tr key={d.id}><td>{d.rotulo}{d.tipo === 'projecao' && <span className="pill wait" style={{ marginLeft: 6 }}>projeção</span>}</td><td className="r num">{d.unidade==='R$ bi'?moedaBilhoes(d.valor):d.unidade==='US$ bi'?moedaBilhoes(d.valor,'US$'):d.unidade==='R$'?moeda(d.valor):`${d.valor.toLocaleString('pt-BR')} ${d.unidade}`}</td><td className="muted">{d.referencia}</td><td className="muted" style={{ fontSize: 13 }}>{d.fonte}, divulgado em {d.divulgacao}</td></tr>
+            <tr key={d.id}><td data-coluna="Indicador">{d.rotulo}{d.tipo === 'projecao' && <span className="pill wait" style={{ marginLeft: 6 }}>projeção</span>}</td><td data-coluna="Valor" className="r num">{d.unidade==='R$ bi'?moedaBilhoes(d.valor):d.unidade==='US$ bi'?moedaBilhoes(d.valor,'US$'):d.unidade==='R$'?moeda(d.valor):`${d.valor.toLocaleString('pt-BR')} ${d.unidade}`}</td><td data-coluna="Referência" className="muted">{d.referencia}</td><td data-coluna="Fonte e divulgação" className="muted" style={{ fontSize: 13 }}>{d.fonte}, divulgado em {d.divulgacao}</td></tr>
           ))}</tbody>
         </table></div>
       </section>

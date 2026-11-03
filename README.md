@@ -6,6 +6,8 @@ Next.js 14 + Supabase (login, banco de dados e segurança) + motor de simulaçã
 
 ## O que já funciona
 
+- **Celular e navegação:** seis seções em menu completo, atalhos, histórico de voltar/avançar com posição de leitura, janelas com comandos fixos, tabelas em cartões, campos e botões próprios para toque. Layout considera teclado, áreas seguras e paisagem; animações respeitam movimento reduzido. Verificação e limites em [Revisão de celular](docs/REVISAO-CELULAR.md).
+
 - **Gabinete generativo:** escreva uma proposta livre, receba pareceres dos 12 ministérios e da AGU, discuta ajustes e escolha cada minuta a encaminhar. Usa o gabinete e os números do mandato salvo, sem alterar a partida durante a análise. O motor valida os efeitos e o instrumento, mantém o rito legislativo e bloqueia análises desatualizadas. Custos e limites não modelados aparecem antes da decisão.
 
 - **Negociação e evidências:** versões comparáveis de projetos com custos e novo rito,27UFs com alfabetização e esgotamento em rede do Censo2022/IBGE, índices derivados explícitos e balanço persistente das consequências. Capacidade administrativa e saúde clínica não são inferidas dessas bases. Travas e testes limitam repetição de concessões e reutilização de cortes comprometidos.

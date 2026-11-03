@@ -265,16 +265,16 @@ export function Congresso({ s, onEmenda, onMin }: { s: EstadoJogo; onEmenda: (p:
       </section>
       <section className="card">
         <div className="head"><h2>Partidos</h2><span className="muted" style={{ fontSize: 13 }}>Da esquerda para a direita</span></div>
-        <div className="tblwrap"><table className="largo">
+        <div className="tblwrap"><table className="largo tabela-movel tabela-partidos">
           <thead><tr><th>Partido</th><th className="r">Dep.</th><th className="r">Sen.</th><th>Relação</th><th className="r">Pastas</th><th /></tr></thead>
           <tbody>{[...PARTIDOS].sort((a, b) => a.ideo - b.ideo).map((p) => { const r = Math.round(s.rel[p.id]); const np = PASTAS.filter((pa) => s.min[pa.id] === p.id).length; return (
             <tr key={p.id}>
-              <td><span className="dot" style={{ background: p.cor }} /><b>{p.id}</b><span className="muted" style={{ display: 'block', fontSize: 12, lineHeight: 1.3 }}>{p.nome}</span></td>
-              <td className="r num">{p.cad}</td><td className="r num">{p.sen}</td>
-              <td style={{ minWidth: 120 }}><div className="bar"><i style={{ width: `${r}%`, background: r >= 60 ? 'var(--verde)' : r >= 40 ? 'var(--ouro)' : 'var(--red)' }} /></div><span className="num muted" style={{ fontSize: 11 }}>{r}{p.fis >= 0.8 ? ' · fisiológico' : ''}</span>
+              <td data-coluna="Partido"><span className="dot" style={{ background: p.cor }} /><b>{p.id}</b><span className="muted" style={{ display: 'block', fontSize: 12, lineHeight: 1.3 }}>{p.nome}</span></td>
+              <td data-coluna="Deputados" className="r num">{p.cad}</td><td data-coluna="Senadores" className="r num">{p.sen}</td>
+              <td data-coluna="Relação" style={{ minWidth: 120 }}><div className="bar"><i style={{ width: `${r}%`, background: r >= 60 ? 'var(--verde)' : r >= 40 ? 'var(--ouro)' : 'var(--red)' }} /></div><span className="num muted" style={{ fontSize: 11 }}>{r}{p.fis >= 0.8 ? ' · fisiológico' : ''}</span>
                 {((s.magoa[p.id] ?? 0) > 8 || (s.fatura[p.id] ?? 0) >= 1.5) && <div className="row" style={{ gap: 4, marginTop: 3 }}>{(s.magoa[p.id] ?? 0) > 8 && <span className="pill no">Ressentido</span>}{(s.fatura[p.id] ?? 0) >= 1.5 && <span className="pill wait">Cobra emendas</span>}</div>}</td>
-              <td className="r num">{np}</td>
-              <td className="r">{p.id === s.partido ? <span className="pill">Seu partido</span> : <button className="btn ghost sm" disabled={s.cp < 5} onClick={() => onEmenda(p.id)}>Emendas · 5 CP</button>}</td>
+              <td data-coluna="Ministérios" className="r num">{np}</td>
+              <td data-coluna="Articulação" className="r">{p.id === s.partido ? <span className="pill">Seu partido</span> : <button className="btn ghost sm" disabled={s.cp < 5} onClick={() => onEmenda(p.id)}>Emendas · 5 CP</button>}</td>
             </tr>
           ); })}</tbody>
         </table></div>

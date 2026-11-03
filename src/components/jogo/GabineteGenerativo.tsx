@@ -39,7 +39,7 @@ export default function GabineteGenerativo({s, mandato, local, onConsultar, onRe
   };
   const recuperar = async () => {setOcupado(true);setAviso('');try {const erro = await onRecuperar();if(erro)setAviso(erro);else setSelecionada(null);}catch{setAviso('Não foi possível recuperar. Verifique sua conexão.');}finally{setOcupado(false);}};
   const revisar = (c: ConsultaGabinete) => {setAnterior(c.id);escrever(`Reveja a proposta anterior considerando o estado atual do mandato. ${c.pedido}`);document.getElementById('pedido-gabinete')?.focus();};
-  return <section className="gabinete-generativo" aria-labelledby="titulo-gabinete-ia">
+  return <section className="gabinete-generativo" id="assessoria-presidencial" aria-labelledby="titulo-gabinete-ia">
     <header className="gg-abertura"><div><span className="lbl">Presidência da República · assessoria</span><h2 id="titulo-gabinete-ia">A sua ideia.<br/><em>À mesa do governo.</em></h2><p>Escreva o que você quer fazer. Ouça seu gabinete, ajuste o plano e decida o próximo passo.</p></div><span className="gg-selo" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor"><path d="M7 37h34M10 34V20h28v14M7 18h34M14 18a10 10 0 0 1 20 0M16 23v8M24 23v8M32 23v8M24 4v4"/></svg>CONSELHO<br/>DE GOVERNO</span></header>
     <div className="gg-passos" aria-label="Etapas"><span><b>01</b> Você propõe</span><span><b>02</b> O gabinete analisa</span><span><b>03</b> Você decide</span></div>
     <form onSubmit={consultar} className="gg-redacao" aria-busy={ocupado}>

@@ -1,6 +1,6 @@
 'use client';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
-import { GoogleG, Grafico, Hemiciclo, Simbolo } from '@/components/ui/basicos';
+import { GoogleG, Grafico, Hemiciclo, Simbolo, Modal } from '@/components/ui/basicos';
 import { Caricatura } from '@/components/ui/Caricatura';
 import { DESTAQUES_20 } from '@/engine/reais';
 import { ChipsEfeito } from '@/components/jogo/Telas';
@@ -270,6 +270,7 @@ export default function Landing({ links, logado }: { links: LinksLanding; logado
   const raiz = useRef<HTMLDivElement>(null);
   const formas = useRef<HTMLDivElement>(null);
   const [solido, setSolido] = useState(false);
+  const [menuAberto,setMenuAberto]=useState(false);
   useEfeitos(raiz);
   const rolar = useMemo(() => () => {
     setSolido(scrollY > 40);
@@ -288,7 +289,9 @@ export default function Landing({ links, logado }: { links: LinksLanding; logado
         <a className="logo" href="#topo"><Simbolo cor="#FFFFFF" faixa="#FFD514" />REPÚBLICA</a>
         <div className="lp-menu"><a href="#como">Como funciona</a><a href="#economia">O país</a><a href="#personagens">Personagens</a><a href="#perguntas">Perguntas</a></div>
         <div className="acts">{logado ? <a className="lp-btn am sm" href={links.jogo}>Ir para o gabinete</a> : <><a className="lp-btn lin sm" href={links.entrar}>Entrar</a><a className="lp-btn am sm" href={links.cadastro}>Criar conta</a></>}</div>
+        <button className="lp-menu-abrir" aria-label="Abrir menu do site" aria-expanded={menuAberto} aria-haspopup="dialog" onClick={()=>setMenuAberto(true)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button>
       </div></nav>
+      {menuAberto&&<Modal onFechar={()=>setMenuAberto(false)} rotulo="Menu do site" estreito><h2>Conheça o República</h2><div className="menu-site-movel">{[['como','Como funciona'],['economia','Economia'],['personagens','Personagens'],['congresso','Congresso'],['perguntas','Perguntas frequentes']].map(([id,n])=><a key={id} href={`#${id}`} onClick={()=>{setMenuAberto(false);requestAnimationFrame(()=>document.getElementById(id)?.scrollIntoView({block:'start',behavior:reduzMovimento()?'auto':'smooth'}));}}>{n}<span aria-hidden="true">→</span></a>)}</div><a className="btn gold wide" href={logado?links.jogo:links.cadastro}>{logado?'Ir para o gabinete':'Criar minha conta'}</a>{!logado&&<a className="btn ghost wide" href={links.entrar}>Já tenho conta · entrar</a>}</Modal>}
 
       <header className="lp-hero" id="topo">
         <div ref={formas} style={{ position: 'absolute', inset: 0 }} aria-hidden="true"><div className="forma grade" /><div className="forma esfera" /><div className="forma losango" /></div>
@@ -400,8 +403,8 @@ export default function Landing({ links, logado }: { links: LinksLanding; logado
 
       <section className="lp-azul lp-cap" id="dados"><div className="wrap">
         <div className="lp-cap-cab"><div data-rv=""><span className="lp-num-cap">09 / Ponto de partida</span><h2>Começa no Brasil real. <span className="am">O resto é com você.</span></h2></div><p data-rv="2">O mandato abre com os números mais recentes do IBGE e do Banco Central. Daí em diante, tudo é simulação, e o jogo sempre diz o que é dado oficial e o que é projeção do motor.</p></div>
-        <div className="tblwrap" data-rv=""><table className="lp-dados"><tbody>{DADOS_REAIS.filter((d) => destaque.includes(d.id)).map((d) => (
-          <tr key={d.id}><td>{d.rotulo}</td><td className="v">{fmt(d.valor, d.unidade)}{d.unidade.includes('PIB') ? ' do PIB' : ''}</td><td className="f">{d.fonte} · {d.referencia}</td></tr>
+        <div className="tblwrap" data-rv=""><table className="lp-dados tabela-movel tabela-fontes"><tbody>{DADOS_REAIS.filter((d) => destaque.includes(d.id)).map((d) => (
+          <tr key={d.id}><td data-coluna="Indicador">{d.rotulo}</td><td data-coluna="Valor" className="v">{fmt(d.valor, d.unidade)}{d.unidade.includes('PIB') ? ' do PIB' : ''}</td><td data-coluna="Fonte e referência" className="f">{d.fonte} · {d.referencia}</td></tr>
         ))}</tbody></table></div>
       </div></section>
 
