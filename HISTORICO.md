@@ -3,6 +3,14 @@
 O que já foi feito, em ordem, e as decisões que não devem ser desfeitas sem conversar com o dono do projeto.
 Acrescente uma entrada no topo a cada entrega.
 
+## 2026-11-03 · Financiamento, interesses e informação
+- Programa com cobertura estática por IR, corte de custeio ou déficit; compensações alteram efeitos reais do motor e passam por impedimentos e defasagens existentes.
+- Consultas programáticas a até três bancadas por projeto, com custo de CP/agenda e efeito limitado no voto. Tema, necessidade territorial e sensibilidade fiscal partidária pesam na deliberação.
+- Capacidades e necessidades estaduais são calibrações fictícias explícitas. Programas próprios vigentes têm resposta local gradual conforme destino, sem multiplicar o custo federal; média de aprovação permanece calibrada.
+- Observatório distingue aprovação corrente, pesquisa eleitoral datada e índice de confiança retrospectiva. Projeção eleitoral é marcada como estimativa interna.
+- Inflação publicada com uma rodada de atraso, PIB e emprego com duas. PIB preliminar e revisão fictícia da referência anterior sem alteração retroativa da economia. Diagnóstico técnico completo fica recolhido na Economia.
+- Campos de destino e consultas são opcionais; propostas e consultas continuam serializáveis nos saves existentes.
+
 ## 2026-11-02 · Direção editorial da interface
 - Central de mandatos com composição tipográfica, ilustração arquitetônica existente e contraste entre marfim e verde. Laboratório econômico com superfícies planas, linhas estruturais e controles sem brilhos.
 - Mantidos os fluxos, cálculos, temas e preferências de movimento. A revisão visual desta segunda direção aguarda disponibilidade do navegador conectado.

@@ -9,6 +9,7 @@ export interface ProjetoPersistente {
   fase: 'comissao' | 'plenario' | 'encerrado'; prontoEm: number; pautado: boolean;
   substitutivo: boolean; revisado: boolean; retorno: boolean;
   acrescimos: Dispositivo[]; historico: (Etapa & { mes: number })[];
+  consultasUF?: string[];
   desfecho?: 'aprovado' | 'rejeitado';
 }
 export interface Gestao {

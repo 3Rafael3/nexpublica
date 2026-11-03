@@ -1,3 +1,4 @@
+import { respostaTerritorial } from './territorio';
 import base from '../../docs/dados/governadores-2026.json';
 import { GRUPOS, P } from './dados';
 import { ESQ2026_NACIONAL, SIGLAS_UF, UF_DADOS, ladoDoGoverno, type Regiao } from './eleicao';
@@ -28,7 +29,7 @@ export function efeitoLocal(s: EstadoJogo, uf: string) {
   const e = estadoFederativo(s, uf);
   const dialogo = e.ultimaConversa == null ? 0 : Math.max(0, .6 - (s.mes - e.ultimaConversa) * .2);
   const entregas = e.acordos.reduce((a, c) => a + (c.concluido != null ? Math.max(0, 1.8 - (s.mes - c.concluido) * .15) : s.mes > c.prazo ? -2 : 0), 0);
-  return { dialogo, entregas, total: clamp(dialogo + entregas, -6, 6) };
+  return { dialogo, entregas, total: clamp(dialogo + entregas + respostaTerritorial(s,uf), -6, 6) };
 }
 export const impactoFederativo = (s: EstadoJogo) => SIGLAS_UF.reduce((a, uf) => a + efeitoLocal(s, uf).total * pesoUF(uf), 0);
 export function identidadePolitica(s: Pick<EstadoJogo,'nome'|'partido'>) {
@@ -56,6 +57,7 @@ export function aprovacaoEstadual(s: EstadoJogo) {
       {id:'perfil',nome:'Perfil regional estimado',valor:b.social},
       {id:'historico',nome:'Afinidade eleitoral histórica de 2026',valor:b.historico},
       {id:'dialogo',nome:'Diálogo federativo recente',valor:b.local.dialogo},
+      {id:'territorio',nome:'Resposta territorial aos programas vigentes',valor:respostaTerritorial(s,uf)},
       {id:'entregas',nome:'Cooperação concluída ou compromisso atrasado',valor:b.local.entregas},
       {id:'ajuste',nome:'Calibração para a média nacional',valor:ajuste},
     ];

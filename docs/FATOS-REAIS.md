@@ -82,3 +82,7 @@ Legenda: **ok** = conferido em fonte pública · **conferir** = provável, mas c
 
 ## Laboratório econômico e Brasil 2035 (2026-11-02)
 Brasil 2035 é um programa fictício do jogador, não uma política pública real. O custo em reais deriva do PIB nominal da partida; a autorização PPA/LDO/LOA é condensada no rito legislativo, sem simulação detalhada de licitações e execução orçamentária. O motor agrega sete receitas e oito despesas: as variações de carga efetiva não são alíquotas nominais legais de cada imposto. Ganhos defasados de produtividade são estimativas do modelo, sem meta implícita de IDH, saneamento ou renda de país rico. Revogar leis exige procedimento legislativo; decretos elegíveis podem ser revogados por decreto. Fontes para os limites: Constituição, arts. 150,153,154 e165, <https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm>.
+
+
+## Realismo de jogabilidade (2026-11-03)
+Necessidades e capacidade das UFs, interesses programáticos e sensibilidade partidária são parâmetros fictícios do cenário, não retratos estatísticos ou declarações dos políticos. Não foram acrescentadas novas estatísticas oficiais. Consultas não transferem recursos nem garantem votos. A resposta territorial mede percepção simulada, não obras executadas ou IDH. Financiamento tributário é cobertura estática, sujeita a anterioridade, limites e arrecadação posterior. Calendário de divulgação, margem de pesquisa e revisão de PIB são convenções fictícias; confiança no governo é um índice retrospectivo distinto de confiança empresarial, aprovação e voto.

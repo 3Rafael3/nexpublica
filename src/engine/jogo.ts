@@ -408,6 +408,8 @@ export const mpTrancando = (s: EstadoJogo) => (congressoVotando(s) ? s.mps.find(
 export function impedimento(s: EstadoJogo, id: string): string | null {
   const m = M[id];
   if(!m)return 'Medida não encontrada.';
+  if(Object.entries(m.ef.despesa??{}).some(([k,v])=>s.econ.despesa[k as keyof typeof s.econ.despesa]+(v??0)<0))return 'A compensação ultrapassa a despesa disponível na rubrica.';
+  if(Object.values(m.ef.aliquota??{}).some(v=>!Number.isFinite(v)||v!>1.6||v!<=0))return 'A proposta tributária excede os limites de carga do modelo.';
   const alvo=(m as Medida & {revoga?:string}).revoga;
   if(alvo){
     const original=M[alvo];

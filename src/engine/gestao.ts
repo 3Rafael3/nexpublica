@@ -1,3 +1,4 @@
+import { contextoProjeto, temaDaMedida, perfilTerritorial } from './territorio';
 import { M, P, type Instrumento } from './dados';
 import { ACRESCIMOS, emRecesso } from './processo';
 import { votar } from './congresso';
@@ -82,7 +83,7 @@ export function movimentarProjeto(s0:EstadoJogo,id:string,acao:'parecer'|'pauta'
   const tipo=m.tipo as 'PL'|'PLP'|'PEC';
   const nome=`${p.casa==='camara'?'Câmara':'Senado'}${tipo==='PEC'?` · ${p.turno}º turno`:''}${p.retorno?' · texto revisado':''}`;
   const parl=parlamento(s);
-  const r=comRng(s,rng=>votar(p.casa,p.casa==='camara'?parl.dep:parl.sen,m.ideo,tipo,ctx(s),rng,p.substitutivo ? .1 : 0));
+  const r=comRng(s,rng=>votar(p.casa,p.casa==='camara'?parl.dep:parl.sen,m.ideo,tipo,{...ctx(s),...contextoProjeto(s,p.id,m)},rng,p.substitutivo ? .1 : 0));
   const etapa={nome,casa:p.casa,ok:r.aprovada,r,mes:s.mes};p.historico.push(etapa);
   if(p.substitutivo && tipo!=='PEC' && p.casa==='senado' && !p.acrescimos.length)p.acrescimos.push({...ACRESCIMOS[0]});
   let fim=!r.aprovada;
@@ -100,4 +101,16 @@ export function movimentarProjeto(s0:EstadoJogo,id:string,acao:'parecer'|'pauta'
     const aplicado=aplicarTramitacao(s,p.medida,resultado);return {s:aplicado,t};
   }
   return {s,t};
+}
+
+/** Consulta programática à bancada, sem promessa de dinheiro ou garantia de voto. */
+export function consultarBancada(s0:EstadoJogo,id:string,uf:string):AcaoGestao {
+ const erro=bloqueio(s0,3);if(erro)return {s:s0,erro};
+ const p0=s0.gestao?.projetos.find(p=>p.id===id);
+ if(!GOVERNADOR_UF[uf]||!p0||p0.fase==='encerrado')return {s:s0,erro:'Projeto ou UF indisponível.'};
+ const tema=temaDaMedida(M[p0.medida]);if(!tema||perfilTerritorial(uf).necessidades[tema]<60)return {s:s0,erro:'O tema principal não corresponde à prioridade territorial desta bancada no cenário.'};
+ if(p0.consultasUF?.includes(uf))return {s:s0,erro:'Esta bancada já foi consultada neste projeto.'};
+ if((p0.consultasUF?.length??0)>=3)return {s:s0,erro:'Limite de três consultas programáticas por projeto.'};
+ const s=structuredClone(s0),p=preparar(s).projetos.find(p=>p.id===id)!;s.cp-=3;(p.consultasUF??=[]).push(uf);
+ registrar(s,'articulacao',`Consulta programática à bancada de ${uf} sobre ${tema}; influência limitada, sem compromisso de voto ou repasse.`);return {s};
 }

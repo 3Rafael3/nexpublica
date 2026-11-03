@@ -1740,3 +1740,13 @@ button:disabled { cursor: not-allowed }
  .lab-indices > div { border-right:0; border-bottom:1px solid var(--line2); }
  .lab-indices > div:last-child { border-bottom:0; }
 }
+
+/* Leitura pública e interesses programáticos. */
+.observatorio { margin-bottom:24px; }
+.observatorio h2 { margin:12px 0 22px; font-size:clamp(22px,3vw,34px); }
+.observatorio h3 { margin:24px 0 14px; font-size:18px; }
+.observatorio p { font-size:14px; line-height:1.65; margin:14px 0; }
+.observatorio .lab-indices span { line-height:1.55; }
+.projeto-persistente label { display:flex; flex-direction:column; gap:8px; margin:14px 0; }
+.projeto-persistente select { width:100%; max-width:100%; min-height:44px; color:var(--ink); background:var(--bg); border:1px solid var(--line2); padding:10px; }
+.observatorio strong { overflow-wrap:anywhere; }

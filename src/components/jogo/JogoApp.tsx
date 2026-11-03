@@ -8,8 +8,9 @@ import { AcessoCinema, CinemaPresidencial } from './CinemaPresidencial';
 import type { MomentoPresidencial } from '@/lib/cenas-presidenciais';
 import FederacaoPainel from './FederacaoPainel';
 import { ProjetosEmCurso, RotinaPresidencial } from './GestaoPainel';
-import { conversarGovernador, despachar, movimentarProjeto, vagasAgenda } from '@/engine/gestao';
+import { consultarBancada, conversarGovernador, despachar, movimentarProjeto, vagasAgenda } from '@/engine/gestao';
 import EconomiaPainel from './EconomiaPainel';
+import Observatorio from './Observatorio';
 import LaboratorioEconomico from './LaboratorioEconomico';
 import { Congresso, Gabinete, Imprensa, Pais } from './Telas';
 import { Poderes } from './Poderes';
@@ -395,6 +396,7 @@ export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario
           ? 'Este mandato foi salvo em outra aba ou aparelho. Para abrir a versão mais recente, recarregue a página. As alterações desta aba ainda não foram salvas.'
           : 'Não foi possível salvar. Estamos tentando novamente; mantenha esta página aberta até aparecer “Salvo”.'}</p>}
         <Cena id={tab} mes={s.mes} acao={<button className="btn ghost encerrar-desktop" onClick={pedirFechamento} disabled={encerrando}>{pode ? `Encerrar ${MESES[s.mes % 12]}` : 'Responder acontecimento'} <span aria-hidden="true">→</span></button>} />
+        {tab === 'gabinete' && <Observatorio s={s}/>}
         {tab === 'gabinete' && <RotinaPresidencial s={s} onMedidas={() => setModal({ k: 'catalogo' })} onEstados={() => irTab('pais')} onCongresso={() => irTab('congresso')} />}
         {tab === 'gabinete' && <AcessoCinema s={s} onAbrir={() => setModal({ k: 'cinema', momento: 'gabinete' })} />}
         {tab === 'gabinete' && <Gabinete s={s} onCatalogo={() => setModal({ k: 'catalogo' })} onEvento={(i) => atualiza(resolverEvento(s, i))} onPronun={() => {
@@ -406,9 +408,9 @@ export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario
           onDesistir={() => atualiza(desistirDaGaveta(s))} onConvocar={() => atualiza(convocarCongresso(s))}
           onSancao={(n) => setModal({ k: 'sancao', n })} onIndicacao={(cargo) => setModal({ k: 'indicacao', cargo })} onVotarMP={votarMPAgora} />}
         {tab === 'poderes' && <Poderes s={s} onCatalogo={(area) => setModal({ k: 'catalogo', area })} onAGU={(n) => atualiza(reforcarAGU(s, n))} onAjuizar={(i) => atualiza(ajuizar(s, i))} onSancao={(n) => setModal({ k: 'sancao', n })} onIndicacao={(cargo) => setModal({ k: 'indicacao', cargo })} onVotarMP={votarMPAgora} />}
-        {tab === 'economia' && <>{avisoGestao&&<p role="alert" className="erro">{avisoGestao}</p>}<LaboratorioEconomico s={s} onPropor={cfg=>{const r=criarPropria(s,cfg);assinarMedida(r.id,r.s);}}/><EconomiaPainel s={s} acoes={{ aliquota: (k, v) => atualiza(ajustarAliquota(s, k, v)), dotacao: (k, v) => atualiza(ajustarDotacao(s, k, v)), selic: (v) => atualiza(pedirSelic(s, v)), reservas: (v) => atualiza(sugerirReservas(s, v)) }} /></>}
+        {tab === 'economia' && <>{avisoGestao&&<p role="alert" className="erro">{avisoGestao}</p>}<LaboratorioEconomico s={s} onPropor={cfg=>{const r=criarPropria(s,cfg);assinarMedida(r.id,r.s);}}/><Observatorio s={s}/><details className="card"><summary>Painel detalhado e controles · inclui diagnóstico do motor sem atraso</summary><EconomiaPainel s={s} acoes={{ aliquota: (k, v) => atualiza(ajustarAliquota(s, k, v)), dotacao: (k, v) => atualiza(ajustarDotacao(s, k, v)), selic: (v) => atualiza(pedirSelic(s, v)), reservas: (v) => atualiza(sugerirReservas(s, v)) }} /></details></>}
         {tab === 'congresso' && <><ProjetosEmCurso s={s} onSancao={n=>setModal({k:'sancao',n})} onAcao={async(id,acao)=>{
-          const r=movimentarProjeto(s,id,acao);if(r.erro)return r.erro;
+          const r=acao.startsWith('consulta:')?consultarBancada(s,id,acao.slice(9)):movimentarProjeto(s,id,acao as 'parecer'|'pauta'|'substitutivo'|'votar');if(r.erro)return r.erro;
           if(r.t)await mostraVotacao(M[s.gestao!.projetos.find(p=>p.id===id)!.medida].n,r.t,s,'Etapa do projeto · resultado simulado');
           atualiza(r.s);return undefined;
         }}/><Congresso s={s} onEmenda={(p) => atualiza(emendas(s, p))} onMin={(pa, p) => atualiza(trocaMin(s, pa, p))} /></>}

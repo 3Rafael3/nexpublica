@@ -10,11 +10,14 @@
  * - Medida provisória precisa de relevância e urgência (art. 62).
  * - Em ano de eleição, a lei veda ampliar programas que distribuem benefícios (Lei 9.504/1997, art. 73, §10).
  */
+import { perfilTerritorial } from './territorio';
 import type { Efeito, GrupoId, Instrumento, Medida } from './dados';
 import type { DespesaId, ReceitaId } from './economia';
 import type { Juridico } from './processo';
 
 export interface ConfigPropria {
+  ufAlvo?: string;
+  financiamento?: {modo:"divida"|"corte"|"receita"; baseReceita?:number};
   gastos?: Partial<Record<DespesaId,number>>;
   desenvolvimento?: boolean;
   revoga?: string;
@@ -54,7 +57,7 @@ const TRIBUTO: Record<ReceitaId, { g: Partial<Record<GrupoId, number>>; indireto
 const DECRETO_PODE: ReceitaId[] = ['ipi', 'iof', 'importacao'];
 const DISTRIBUI: DespesaId[] = ['bolsa', 'assistencia'];
 
-export interface Proposta { medida: Medida & { distribui?: boolean; revoga?:string }; juridico: Juridico; avisos: string[] }
+export interface Proposta { medida: Medida & { distribui?: boolean; revoga?:string; ufAlvo?:string }; juridico: Juridico; avisos: string[] }
 
 /** Traduz a proposta em medida do catálogo, com efeitos, ideologia e risco jurídico. */
 export function montarPropria(cfg: ConfigPropria, id: string): Proposta {
@@ -98,9 +101,24 @@ export function montarPropria(cfg: ConfigPropria, id: string): Proposta {
     ef.risco=(ef.risco??0)+(parte.medida.ef.risco??0);
     for(const [gr,v]of Object.entries(parte.medida.ef.g??{}))soma(gr as GrupoId,clamp(v??0,-6,6));
   }
+  if(cfg.financiamento && cfg.desenvolvimento) {
+    const custo=Object.values(ef.despesa??{}).reduce((a,v)=>a+Math.max(0,v??0),0);
+    if(cfg.financiamento.modo==='corte') {
+      ef.despesa={...ef.despesa,outras:(ef.despesa?.outras??0)-custo};
+      ef.demanda=(ef.demanda??0)-custo*.6;ef.risco=(ef.risco??0)-custo*20;soma('serv',-Math.min(12,custo*18));
+      avisos.push('Financiamento por redução de custeio: desagrada serviços e servidores; não garante eficiência sem perdas.');
+    }
+    if(cfg.financiamento.modo==='receita') {
+      const base=cfg.financiamento.baseReceita;
+      if(base&&Number.isFinite(base)&&base>0){ef.aliquota={...ef.aliquota,ir:1+custo/base};ef.risco=(ef.risco??0)-custo*10;soma('media',-Math.min(12,custo*10));soma('empres',-Math.min(12,custo*8));}
+      avisos.push('Cobertura estática por IR: depende da arrecadação e da anterioridade. O gasto pode começar antes da receita; dívida e inflação continuam reagindo.');
+    }
+    if(cfg.financiamento.modo==='divida')avisos.push('Sem compensação: o déficit e os juros são absorvidos pela dinâmica da dívida, sem criar receita fictícia.');
+  }
   if(cfg.desenvolvimento) {
     const investimento=Math.max(0,ef.despesa?.investimento??0),educacao=Math.max(0,ef.despesa?.educacao??0);
-    ef.depois={meses:12,rotulo:'Maturação estimada do programa de desenvolvimento',potencial:Math.min(.25,investimento*.12+educacao*.08)};
+    const absorcao=cfg.ufAlvo?perfilTerritorial(cfg.ufAlvo).capacidade/100:1;
+    ef.depois={meses:12,rotulo:'Maturação estimada do programa de desenvolvimento',potencial:Math.min(.25,investimento*.12+educacao*.08)*absorcao};
     avisos.push('Programa fictício: metas de desenvolvimento não garantem convergência à renda de países ricos. Despesas exigem autorização orçamentária, capacidade de execução e espaço fiscal; ganhos de produtividade são estimados e defasados.');
   }
   // regras de cada instrumento
@@ -128,10 +146,10 @@ export function montarPropria(cfg: ConfigPropria, id: string): Proposta {
   const partes: string[] = [];
   if (ef.despesa) for(const [k,v] of Object.entries(ef.despesa)) if(v) partes.push(`${v > 0 ? 'mais' : 'menos'} ${Math.abs(v).toLocaleString('pt-BR')}% do PIB por ano em ${k}`);
   if (ef.aliquota) { const [k, v] = Object.entries(ef.aliquota)[0]; partes.push(`${(v ?? 1) > 1 ? 'alta' : 'corte'} de ${Math.round(Math.abs((v ?? 1) - 1) * 100)}% em ${k}`); }
-  const medida: Medida & { distribui?: boolean; revoga?:string } = {
+  const medida: Medida & { distribui?: boolean; revoga?:string; ufAlvo?:string } = {
     id, a: 'Propostas próprias', n: titulo, tipo: cfg.tipo, ideo: Math.round(clamp(ideo, -1.8, 1.8) * 10) / 10,
     d: partes.length ? `Proposta do governo: ${partes.join(' e ')}.` : 'Proposta do governo, sem efeito fiscal direto.',
-    base: motivo, ef, distribui, ...(cfg.revoga?{revoga:cfg.revoga}:{}),
+    base: motivo, ef, distribui, ...(cfg.revoga?{revoga:cfg.revoga}:{}), ...(cfg.ufAlvo?{ufAlvo:cfg.ufAlvo}:{}),
   };
   return { medida, juridico: { risco, motivo, pdl }, avisos };
 }
