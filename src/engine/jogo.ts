@@ -105,7 +105,7 @@ export interface EstadoJogo {
   cp: number;
   rel: Record<string, number>;
   min: Record<string, string>;
-  vig: { id: string; mes: number }[];
+  vig: { id: string; mes: number; despesaDiferida?:Partial<Record<DespesaId,number>> }[];
   usadas: Record<string, number>;
   pend: Pendencia[];
   hist: Record<'aprov' | 'pib' | 'ipca' | 'desemprego' | 'dbgg' | 'selic' | 'cambio' | 'primario' | 'risco', number[]>
@@ -365,9 +365,17 @@ export function aplicarEfeito(s: EstadoJogo, ef: Efeito, src?: string, sinal: 1 
   recalcula(s);
 }
 
+/** Registra despesa efetivamente maturada para que a revogação não desfaça gasto futuro não aplicado. */
+export function aplicarPendencia(s:EstadoJogo,p:Pendencia) {
+  aplicarEfeito(s,p.ef,p.ef.despesa?p.src:undefined);
+  const v=s.vig.find(v=>v.id===p.src);
+  if(v&&p.ef.despesa){v.despesaDiferida??={};for(const [k,valor]of Object.entries(p.ef.despesa))v.despesaDiferida[k as DespesaId]=(v.despesaDiferida[k as DespesaId]??0)+(valor??0);}
+}
+
 function revogar(s: EstadoJogo, id: string) {
   const m = M[id];
   if(!m||!s.vig.some(v=>v.id===id))return;
+  const despesaDiferida=s.vig.find(v=>v.id===id)?.despesaDiferida;
   const diferidas=new Set(s.pend.filter(p=>p.src===id).flatMap(p=>Object.keys(p.ef.aliquota??{})));
   s.vig = s.vig.filter((v) => v.id !== id);
   s.pend = s.pend.filter((p) => p.src !== id);
@@ -375,6 +383,7 @@ function revogar(s: EstadoJogo, id: string) {
   const { depois: _d, potencial: _p, divida: _dv, ...reversivel } = m.ef;
   const aliquota=Object.fromEntries(Object.entries(reversivel.aliquota??{}).filter(([k])=>!diferidas.has(k)));
   aplicarEfeito(s, {...reversivel,aliquota}, undefined, -1);
+  if(despesaDiferida)aplicarEfeito(s,{despesa:despesaDiferida},undefined,-1);
 }
 
 /* ---------- medidas ---------- */
@@ -408,8 +417,9 @@ export const mpTrancando = (s: EstadoJogo) => (congressoVotando(s) ? s.mps.find(
 export function impedimento(s: EstadoJogo, id: string): string | null {
   const m = M[id];
   if(!m)return 'Medida não encontrada.';
-  if(Object.entries(m.ef.despesa??{}).some(([k,v])=>s.econ.despesa[k as keyof typeof s.econ.despesa]+(v??0)<0))return 'A compensação ultrapassa a despesa disponível na rubrica.';
+  if(Object.entries(m.ef.despesa??{}).some(([k,v])=>s.econ.despesa[k as keyof typeof s.econ.despesa]+(v??0)+(m.ef.depois?.despesa?.[k as DespesaId]??0)<0))return 'A compensação ultrapassa a despesa disponível na rubrica.';
   if(Object.values(m.ef.aliquota??{}).some(v=>!Number.isFinite(v)||v!>1.6||v!<=0))return 'A proposta tributária excede os limites de carga do modelo.';
+  if(s.propostas?.some(p=>p.medida.id===id)&&Object.entries(m.ef.aliquota??{}).some(([k,v])=>s.pol.aliquota[k as ReceitaId]*(v??1)>1.6+1e-9||s.pol.aliquota[k as ReceitaId]*(v??1)<.5-1e-9))return 'A carga resultante ultrapassa os limites do modelo. Reduza esta fonte de financiamento.';
   const alvo=(m as Medida & {revoga?:string}).revoga;
   if(alvo){
     const original=M[alvo];
@@ -1329,7 +1339,7 @@ export function avancarMes(s0: EstadoJogo): { s: EstadoJogo; fech: FechamentoMes
   // efeitos que chegam agora
   const vencem = s.pend.filter((p) => p.mes <= s.mes);
   s.pend = s.pend.filter((p) => p.mes > s.mes);
-  for (const p of vencem) { aplicarEfeito(s, p.ef); avisos.push(p.rotulo); }
+  for (const p of vencem) { aplicarPendencia(s,p); avisos.push(p.rotulo); }
   // economia
   const res = comRng(s, (r) => passoEconomia(s.econ, s.pol, r));
   s.econ = res.economia;
@@ -1644,7 +1654,7 @@ export function projetarEstado(s0: EstadoJogo, meses = 12): Economia[] {
     s.mes += 1;
     const vencem = s.pend.filter((p) => p.mes <= s.mes);
     s.pend = s.pend.filter((p) => p.mes > s.mes);
-    for (const p of vencem) aplicarEfeito(s, p.ef);
+    for (const p of vencem) aplicarPendencia(s,p);
     const res = passoEconomia(s.econ, s.pol, rng);
     s.econ = res.economia;
     s.pol.vendaReservas = 0;

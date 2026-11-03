@@ -3,6 +3,12 @@
 O que já foi feito, em ordem, e as decisões que não devem ser desfeitas sem conversar com o dono do projeto.
 Acrescente uma entrada no topo a cada entrega.
 
+## 2026-11-03 · Financiamento misto e implantação em etapas
+- Composição de sete rubricas de receita, recuperação estimada de base tributável em seis rubricas e cortes de custeio/investimento. Painel distingue custo bruto, cobertura potencial e saldo sem cobertura.
+- Recuperação de benefícios é aproximação agregada, não inventário de renúncias reais. Ambos os componentes de arrecadação afetam os grupos contribuintes; limites e defasagens do motor continuam valendo.
+- Implantação em dois estágios: 100% imediato, 50% mais restante após 12 meses, ou 25% mais restante após24. Tributos têm seu próprio calendário e não se confundem com a implantação da despesa.
+- Revogação cancela efeitos futuros e reverte somente a despesa maturada. Registro opcional no save guarda a despesa diferida efetivamente aplicada, incluindo após recarregar.
+
 ## 2026-11-03 · Financiamento, interesses e informação
 - Programa com cobertura estática por IR, corte de custeio ou déficit; compensações alteram efeitos reais do motor e passam por impedimentos e defasagens existentes.
 - Consultas programáticas a até três bancadas por projeto, com custo de CP/agenda e efeito limitado no voto. Tema, necessidade territorial e sensibilidade fiscal partidária pesam na deliberação.

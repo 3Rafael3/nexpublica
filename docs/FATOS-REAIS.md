@@ -86,3 +86,7 @@ Brasil 2035 é um programa fictício do jogador, não uma política pública rea
 
 ## Realismo de jogabilidade (2026-11-03)
 Necessidades e capacidade das UFs, interesses programáticos e sensibilidade partidária são parâmetros fictícios do cenário, não retratos estatísticos ou declarações dos políticos. Não foram acrescentadas novas estatísticas oficiais. Consultas não transferem recursos nem garantem votos. A resposta territorial mede percepção simulada, não obras executadas ou IDH. Financiamento tributário é cobertura estática, sujeita a anterioridade, limites e arrecadação posterior. Calendário de divulgação, margem de pesquisa e revisão de PIB são convenções fictícias; confiança no governo é um índice retrospectivo distinto de confiança empresarial, aprovação e voto.
+
+
+## Financiamento misto (2026-11-03)
+Recuperação de base por revisão de benefícios é uma aproximação de simulação, limitada a10% da receita-base por proposta. Não há inventário oficial de renúncias por setor, cadastro de benefícios ou garantia de recuperação. “Outras” inclui receitas não tributárias e não admite essa opção genérica. Tributos operam nas rubricas agregadas existentes; o painel informa percentuais relativos à base, não alíquotas legais nominais. Implantação e prazos são convenções de jogo, em dois estágios de despesa anual. Tributos não são faseados com a despesa e podem valer antes ou depois dela conforme as defasagens existentes. Não são apresentados novos fatos oficiais.

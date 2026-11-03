@@ -1750,3 +1750,12 @@ button:disabled { cursor: not-allowed }
 .projeto-persistente label { display:flex; flex-direction:column; gap:8px; margin:14px 0; }
 .projeto-persistente select { width:100%; max-width:100%; min-height:44px; color:var(--ink); background:var(--bg); border:1px solid var(--line2); padding:10px; }
 .observatorio strong { overflow-wrap:anywhere; }
+
+.financiamento-editor { margin:24px; border-top:2px solid var(--ouro); padding-top:22px; min-width:0; }
+.financiamento-editor h3 { font-size:20px; margin-bottom:14px; }
+.financiamento-editor .help { margin:18px 0; }
+.fonte-financiamento { border-top:1px solid var(--line2); padding:18px 0; }
+.fonte-financiamento > b { display:block; line-height:1.5; }
+.financiamento-editor input[type=number] { width:100%; max-width:160px; min-height:44px; border:1px solid var(--line2); border-radius:3px; padding:10px; background:var(--bg); color:var(--ink); font-family:var(--mono); }
+.financiamento-editor small { display:block; line-height:1.6; color:var(--muted); }
+@media(max-width:700px) { .financiamento-editor { margin:18px; } }

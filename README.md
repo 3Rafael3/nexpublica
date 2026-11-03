@@ -6,6 +6,8 @@ Next.js 14 + Supabase (login, banco de dados e segurança) + motor de simulaçã
 
 ## O que já funciona
 
+- **Financiamento misto:** combinação de tributos, revisão agregada de benefícios e remanejamento entre custeio/investimento, saldo sem cobertura e implantação em dois estágios. Cobertura é estimativa estática; arrecadação, aprovação e espaço fiscal não são garantidos.
+
 - **Financiamento e informação:** programas com corte de custeio, proposta de IR ou déficit, consultas programáticas por bancada, condições territoriais de cenário e observatório que distingue avaliação do governo, pesquisa eleitoral e confiança retrospectiva. Divulgação macroeconômica com atrasos e revisão fictícia; diagnóstico completo opcional.
 
 - **Central de comando e laboratório econômico:** mandatos com progresso, valores monetários em mil/milhões/bilhões/trilhões, propostas tributárias nas sete rubricas do motor, revogações com instrumento compatível e programa fictício Brasil 2035. Carteira com oito despesas, custo anual em % do PIB e reais, folga fiscal e maturação estimada da produtividade após 12 meses. Não substitui a simulação mensal nem promete indicadores que o motor não calcula.
