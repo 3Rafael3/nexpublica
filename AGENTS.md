@@ -64,7 +64,7 @@ src/engine/            motor do jogo: TypeScript puro, sem React, testável
   economia.ts          modelo macroeconômico mensal (PIB, inflação, Copom, câmbio, contas públicas)
   arcabouco.ts         limite de despesas da LC 200/2023
   reforma.ts           reforma tributária do consumo (EC 132/2023, LC 214/2025)
-  eleicao.ts           eleição de 2030 por UF (base: 2º turno de 2022, TSE)
+  eleicao.ts           eleição de 2030 por UF (base: 2º turno de 2026, TSE)
   justica.ts           STF real, 8 de janeiro, anistia
   propria.ts           propostas criadas pelo jogador
   reais.ts             políticos e ministros reais (nome, partido, cargo, foto)
@@ -118,7 +118,7 @@ O jogo usa pessoas e instituições reais. Regras:
 ## 8. Design
 
 - Estilo **Brasília modernista**: verde-noite, dourado, vidro fosco, curvas de cúpula. Fontes: Unbounded (títulos),
-  Instrument Sans (texto), JetBrains Mono (números). Tokens de cor em `:root` no topo de `globals.css`, com tema claro.
+  Instrument Sans (texto e números, com algarismos tabulares nos indicadores). Tokens de cor em `:root` no topo de `globals.css`, com tema claro.
 - Celular primeiro: confira em **320px, 390px e computador**. Menu do celular = doca com a cúpula (encerrar o mês).
 - **Legibilidade**: nada de reticências cortando rótulo (quebre linha); texto sobre foto sempre com véu e sombra;
   rode `npm run auditar` depois de mexer em tela.

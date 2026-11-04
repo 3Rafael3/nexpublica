@@ -1,8 +1,13 @@
 'use client';
+import {NarrativaMensal,type EstadoNarracao} from './NarrativaMensal';
+import {capituloAtual,tituloOpcaoEvento} from '@/engine/narrativa';
+import { moedaBilhoes } from '@/lib/valores';
 import { REAIS, ministroReal, realPorNome } from '@/engine/reais';
+import { identidadePolitica } from '@/engine/federacao';
 import { CorridaEleitoral } from './Eleicao';
+import { AgendaMandato, PulsoMandato } from './PainelMandato';
 import { useCallback, useMemo, useState } from 'react';
-import { Hemiciclo, Spark } from '@/components/ui/basicos';
+import { Hemiciclo } from '@/components/ui/basicos';
 import GraficoPro from '@/components/ui/GraficoPro';
 import { Caricatura } from '@/components/ui/Caricatura';
 import { ehFeminino, ministro } from '@/engine/pessoas';
@@ -14,10 +19,10 @@ import { COMPROMISSOS, ELEICAO_MES, G, GRUPOS, M, MESES, MUNICIPAL, P, PARTIDOS,
 import { probSim } from '@/engine/congresso';
 import { FATORES, NOME_FATOR } from '@/engine/opiniao';
 
-export function ChipsEfeito({ ef }: { ef: Efeito }) {
+export function ChipsEfeito({ ef, pibNominal }: { ef: Efeito; pibNominal?:number }) {
   const out: [string, boolean][] = [];
   if (ef.g) for (const [k, v] of Object.entries(ef.g)) out.push([`${v! > 0 ? '+' : '−'}${Math.abs(v!)} ${k === 'todos' ? 'Todos' : G[k as keyof typeof G].nome}`, v! > 0]);
-  if (ef.despesa) for (const [, v] of Object.entries(ef.despesa)) out.push([`${v! > 0 ? '+' : '−'}R$ ${Math.round(Math.abs(v!) * 134)} bi/ano de gasto`, v! < 0]);
+  if (ef.despesa) for (const [, v] of Object.entries(ef.despesa)) out.push([`${v! > 0 ? '+' : '−'}${pibNominal?moedaBilhoes(Math.abs(v!)*pibNominal/100):`${f(Math.abs(v!),2)}% do PIB`}/ano de gasto`, v! < 0]);
   if (ef.aliquota) for (const [, v] of Object.entries(ef.aliquota)) out.push([v! > 1 ? 'Mais imposto' : 'Menos imposto', v! < 1]);
   if (ef.risco) out.push([`Risco-país ${ef.risco > 0 ? '+' : '−'}${Math.abs(ef.risco)}`, ef.risco < 0]);
   if (ef.oferta) out.push([ef.oferta > 0 ? 'Pressiona a inflação' : 'Alivia a inflação', ef.oferta < 0]);
@@ -41,25 +46,49 @@ const ARTE_EVENTO: Record<string, string> = {
 };
 const imagemEvento = (id: string) => ARTE_EVENTO[id] ?? 'gabinete';
 
-export function Gabinete({ s, onCatalogo, onEvento, onPronun, onEncerrar, irPara, onNegociar, onDesistir, onUrgencia, onConvocar, onSancao, onIndicacao, onVotarMP }: {
+export function Gabinete({ s, onCatalogo, onEvento, onPronun, onEncerrar, irPara, onNegociar, onDesistir, onUrgencia, onConvocar, onSancao, onIndicacao, onVotarMP, narracao, onGabineteIA }: {
+  narracao?:EstadoNarracao; onGabineteIA?:()=>void;
   s: EstadoJogo; onCatalogo: () => void; onEvento: (i: number) => void; onPronun: () => void; onEncerrar: () => void; irPara: (t: string) => void; onNegociar: () => void; onDesistir: () => void;
   onUrgencia: () => void; onConvocar: () => void; onSancao: (n: number) => void; onIndicacao: (cargo: 'STF' | 'PGR') => void; onVotarMP: (id: string) => void;
 }) {
   const tranca = mpTrancando(s);
   const ev = s.ev;
+  const capitulo=capituloAtual(s);
   const pode = !ev || s.evRes != null;
   const D = useMemo(() => dicas(s), [s]);
   const m = s.medida ? M[s.medida.id] : null;
+  const [escolha, setEscolha] = useState<{ mes: number; evento: string; i: number } | null>(null);
+  const resposta = escolha?.mes === s.mes && escolha.evento === ev?.id ? escolha.i : null;
   return (
-    <div className="g2">
+    <>
+    <div className="pulso-gabinete-resumo"><PulsoMandato s={s} irPara={irPara} /></div>
+    {ev && (
+          <section className="card crise" id="decisao-crise" tabIndex={-1}>
+            <div className="crise-img" style={{ ['--img' as string]: `url(/arte/${imagemEvento(ev.id)}.webp)` }} aria-hidden="true" />
+            <NarrativaMensal s={s} narracao={narracao}/>
+            {s.evRes == null ? (
+              <div className="opts opcoes-crise">{ev.o.map((o, i) => (
+                <button key={i} className={`opt ${resposta === i ? 'selecionada' : ''}`} aria-pressed={resposta === i} onClick={() => setEscolha({ mes: s.mes, evento: ev.id, i })} disabled={!!o.cpMin && s.cp < o.cpMin}>
+                  <span className="opcao-topo"><span className="opcao-num">{String(i + 1).padStart(2, '0')}</span><b>{tituloOpcaoEvento(s,i,capitulo?.texto.opcoes.find(x=>x.indice===i)?.titulo)}</b></span>{resposta===i&&<><small>{capitulo?.texto.opcoes.find(x=>x.indice===i)?.descricao??o.d}</small><ChipsEfeito ef={o.ef} pibNominal={s.econ.pibNominal}/></>}
+                  {!!o.cpMin && s.cp < o.cpMin && <small>Precisa de {o.cpMin} de capital político.</small>}
+                </button>
+              ))}
+              {resposta !== null && <div className="confirmacao-decisao"><span className="lbl">Resposta selecionada</span><b>{tituloOpcaoEvento(s,resposta)}</b><p>Os efeitos serão aplicados ao confirmar esta decisão.</p><button className="btn gold wide" disabled={!!ev.o[resposta].cpMin && s.cp < ev.o[resposta].cpMin!} onClick={() => onEvento(resposta)}>Confirmar resposta</button></div>}
+              </div>
+            ) : <div className="decidido" style={{ marginTop: 12 }}><span className="lbl">Decidido</span><div style={{ marginTop: 4, fontWeight: 600 }}>{tituloOpcaoEvento(s,s.evRes)}</div>{capitulo&&<p className="direcao-assumida">{capitulo.texto.opcoes.find(x=>x.indice===s.evRes)?.direcao}</p>}<p className="muted">A decisão foi registrada. Encerre o mês para ver o balanço e continuar o mandato.</p></div>}
+          </section>
+        )}
+    {!ev&&<section className="card capitulo-mensal"><NarrativaMensal s={s} narracao={narracao}/><div className="row"><button className="btn gold" onClick={onGabineteIA??onCatalogo}>Definir prioridade com o gabinete</button><button className="btn ghost" onClick={()=>irPara('congresso')}>Acompanhar projetos</button></div></section>}
+    <div className="atalhos-agenda-secundarios"><AgendaMandato s={s} onCatalogo={onCatalogo} irPara={irPara}/></div>
+    <div className="g2 gabinete-colunas">
       <div className="col">
-        <section className="card despacho">
+        <section className="card despacho" id="despacho-mes" tabIndex={-1}>
           <div className="dou"><span>DIÁRIO OFICIAL DA UNIÃO</span><span>Brasília, 1º de {dataMes(s.mes)}</span></div>
           <h2 style={{ marginBottom: 10 }}>Despacho do mês</h2>
           {!m ? (
             <>
-              <p className="muted" style={{ marginBottom: 16 }}>Uma assinatura por mês. Projetos passam pela Câmara, pelo Senado e voltam para a sua sanção; decretos e medidas provisórias valem na hora.{emRecesso(s.mes) ? ' Em janeiro o Congresso está em recesso.' : ''}</p>
-              <button className="btn gold wide" onClick={onCatalogo}>Escolher a medida do mês</button>
+              <p className="muted" style={{ marginBottom: 16 }}>Sua agenda permite múltiplos despachos. Projetos continuam em tramitação entre rodadas e voltam para a sua sanção; decretos e medidas provisórias valem na hora.{emRecesso(s.mes) ? ' Em janeiro o Congresso está em recesso.' : ''}</p>
+              <button className="btn gold wide" onClick={onCatalogo}>Preparar despacho</button>
             </>
           ) : s.medida!.st === 'gaveta' ? (
             <div className="stack" style={{ gap: 10 }}>
@@ -83,7 +112,7 @@ export function Gabinete({ s, onCatalogo, onEvento, onPronun, onEncerrar, irPara
         </section>
 
         {(s.autografos.length > 0 || s.indicacoes.length > 0 || tranca) && (
-          <section className="card mesa-pres">
+          <section className="card mesa-pres" id="mesa-presidente" tabIndex={-1}>
             <div className="head" style={{ marginBottom: 4 }}><h3>Na mesa do presidente</h3></div>
             <div className="opts">
               {s.autografos.map((a) => (
@@ -108,24 +137,7 @@ export function Gabinete({ s, onCatalogo, onEvento, onPronun, onEncerrar, irPara
           </section>
         )}
 
-        {ev && (
-          <section className="card crise">
-            <div className="crise-img" style={{ ['--img' as string]: `url(/arte/${imagemEvento(ev.id)}.webp)` }} aria-hidden="true" />
-            <div className="lbl tag">{['mesa', 'ldo'].includes(ev.id) ? 'Agenda institucional · exige decisão' : ev.id === 'tcu' ? 'Tribunal de Contas · exige resposta' : 'Crise · exige resposta'}</div>
-            <h2 className="crise-t">{ev.t}</h2>
-            <p className="muted" style={{ marginTop: 8 }}>{ev.x}</p>
-            {s.evRes == null ? (
-              <div className="opts">{ev.o.map((o, i) => (
-                <button key={i} className="opt" onClick={() => onEvento(i)} disabled={!!o.cpMin && s.cp < o.cpMin}>
-                  <b>{o.t}</b><small>{o.d}</small><ChipsEfeito ef={o.ef} />
-                </button>
-              ))}</div>
-            ) : <div className="decidido" style={{ marginTop: 12 }}><span className="lbl">Decidido</span><div style={{ marginTop: 4, fontWeight: 600 }}>{ev.o[s.evRes].t}</div></div>}
-          </section>
-        )}
-
-        <section className="card">
-          <div className="head" style={{ marginBottom: 0 }}><h3>Sem gastar a assinatura</h3></div>
+        <details className="card gabinete-detalhe atribuicoes-governo"><summary>Outras atribuições do governo</summary>
           <div className="opts">
             <button className="opt" onClick={() => irPara('economia')}><b>Decretos econômicos e Banco Central</b><small>IPI, IOF, Imposto de Importação, orçamento, Selic e reservas, com prévia do efeito.</small></button>
             <button className="opt" onClick={() => irPara('congresso')}><b>Emendas e ministérios</b><small>Compre apoio no Congresso com capital político.</small></button>
@@ -133,29 +145,23 @@ export function Gabinete({ s, onCatalogo, onEvento, onPronun, onEncerrar, irPara
             <button className="opt" onClick={() => irPara('poderes')}><b>Supremo, TCU, PGR e vetos</b><small>Ações no STF, contas no TCU, indicações e o que o Congresso ainda vai votar.</small></button>
             <button className="opt" onClick={onPronun} disabled={s.cp < 8 || s.mes - s.pronun < 4 || defesoEleitoral(s)}><b>Pronunciamento em rede nacional</b><small>{defesoEleitoral(s) ? 'Vedado nos três meses antes da eleição (Lei 9.504/1997, art. 73, VI).' : '8 de capital político · +3 em todos os grupos · um a cada 4 meses'}</small></button>
           </div>
-        </section>
+        </details>
         <div className="encerrar"><button className="btn gold wide" onClick={onEncerrar} disabled={!pode}>{pode ? `Encerrar ${MESES[s.mes % 12]} →` : 'Responda à crise para encerrar o mês'}</button></div>
       </div>
 
       <div className="col">
-        <section className="card assessor">
+        <details className="card assessor gabinete-detalhe"><summary>Conselhos da assessora-chefe</summary>
           <div className="row" style={{ marginBottom: 6 }}>
             <Caricatura semente="assessora-chefe-do-gabinete" fem cor="#F2C14E" humor={0.3} tamanho={44} />
             <div><b style={{ fontSize: 14 }}>Helena Ribeiro, assessora-chefe</b><div className="muted" style={{ fontSize: 12.5 }}>Leitura do cenário deste mês, calculada pelo motor</div></div>
           </div>
           {D.map(([c, t], i) => <div key={i} className={`dica ${c}`}><i /><span>{t}</span></div>)}
-        </section>
-        <div className="kpis k2">
-          {([['PIB', s.econ.crescimento, s.hist.pib, '%'], ['Inflação', s.econ.ipca, s.hist.ipca, '%'], ['Desemprego', s.econ.desemprego, s.hist.desemprego, '%'], ['Dívida bruta', s.econ.dbgg, s.hist.dbgg, '%']] as const).map(([n, v, h]) => (
-            <div className="kpi" key={n}><span className="lbl">{n}</span><span className="v">{f(v)}%</span><Spark dados={[...h]} /></div>
-          ))}
-        </div>
-        <section className="card">
-          <div className="head" style={{ marginBottom: 4 }}><h3>Compromissos de campanha</h3></div>
+        </details>
+        <details className="card gabinete-detalhe"><summary>Compromissos de campanha</summary>
           {s.comp.map((id) => { const c = COMPROMISSOS.find((x) => x.id === id)!; const ok = compromissoOk(s, id); return (
             <div className="prom" key={id}><div><b style={{ fontSize: 14 }}>{c.n}</b><div className="muted" style={{ fontSize: 12.5 }}>{c.d}</div></div><span className={`pill ${ok ? 'ok' : 'no'}`}>{ok ? 'Cumprindo' : 'Em risco'}</span></div>
           ); })}
-        </section>
+        </details>
         {(s.mps.length > 0 || s.pend.length > 0) && (
           <section className="card">
             <div className="head" style={{ marginBottom: 4 }}><h3>Na pauta e no forno</h3></div>
@@ -167,6 +173,7 @@ export function Gabinete({ s, onCatalogo, onEvento, onPronun, onEncerrar, irPara
         )}
       </div>
     </div>
+    </>
   );
 }
 
@@ -197,8 +204,12 @@ function QuemEQuem({ s }: { s: EstadoJogo }) {
 }
 
 export function Congresso({ s, onEmenda, onMin }: { s: EstadoJogo; onEmenda: (p: string) => void; onMin: (pasta: string, p: string) => void }) {
-  const { dep } = parlamento(s);
+  const { dep, sen } = parlamento(s);
   const [sel, setSel] = useState<number | null>(null);
+  const [selSen, setSelSen] = useState<number | null>(null);
+  const coresSen = useCallback((i: number) => P[sen[i].p].cor, [sen]);
+  const senador = selSen == null ? null : sen[selSen];
+  const qSen = senador ? probSim(senador, s.ideo, 'PL', { rel: s.rel, aprov: s.op.aprov, mes: s.mes }) : 0;
   const cores = useCallback((i: number) => P[dep[i].p].cor, [dep]);
   const pl = previsao(s, s.ideo, 'PL'), plp = previsao(s, s.ideo, 'PLP'), pec = previsao(s, s.ideo, 'PEC');
   const toque = (i: number) => setSel(i);
@@ -229,6 +240,20 @@ export function Congresso({ s, onEmenda, onMin }: { s: EstadoJogo; onEmenda: (p:
         <details className="help"><summary>Como funciona</summary><p>Cada parlamentar decide pela relação do partido com você, pela distância entre a medida e a ideologia dele e pela sua aprovação. Partidos fisiológicos respondem a ministérios e emendas; os ideológicos, ao conteúdo. Lei ordinária passa com maioria dos presentes; lei complementar exige 257 deputados e 41 senadores; PEC exige 308 e 49, em dois turnos.</p></details>
       </section>
       <section className="card">
+        <div className="head"><h2>Senado Federal</h2><span className="muted num" style={{ fontSize: 13 }}>Governo: ~{Math.round(pl.senado.mean)} votos sim previstos</span></div>
+        <p className="muted" style={{ fontSize: 13 }}>81 senadores · três por UF. Nomes e partidos da base de 2026; apoio e votos são simulados na sua partida.</p>
+        <Hemiciclo n={81} cores={coresSen} rotulo={String(Math.round(pl.senado.mean))} sub="votos com o governo" onToque={setSelSen} versao={s.mes} />
+        <label className="lbl" htmlFor="senador-selecionado">Conheça um senador</label>
+        <select id="senador-selecionado" className="seletor-parlamentar" value={selSen ?? ''} onChange={(e) => setSelSen(e.target.value === '' ? null : Number(e.target.value))}>
+          <option value="">Selecione pelo nome ou toque no plenário</option>{sen.map((d,i) => <option key={d.codigo ?? i} value={i}>{d.nome} · {d.p}-{d.uf}</option>)}
+        </select>
+        {senador && <div className="row" style={{ gap: 12, alignItems: 'center' }}><Caricatura semente={`sen:${senador.nome}`} fem={senador.fem} cor={P[senador.p].cor} humor={(qSen-.5)*2} tamanho={56}/><div><b>{senador.nome}</b><p className="muted" style={{ fontSize: 13 }}>{senador.p}-{senador.uf} · {Math.round(qSen*100)}% de chance de apoiar uma proposta alinhada ao governo, nesta simulação.</p></div></div>}
+        <div className="legend">{PARTIDOS.filter((p) => p.sen > 0).map((p) => <span key={p.id}><i style={{ background: p.cor }}/>{p.id} {p.sen}</span>)}</div>
+        <div className="deltas" style={{ marginTop: 14 }}><div><span>Lei complementar</span><b className="num">41 votos sim</b></div><div><span>PEC · cada turno</span><b className="num">49 votos sim</b></div></div>
+        <p className="dim" style={{ fontSize: 12.5 }}>Presidência na partida: {s.presSenado.nome} ({s.presSenado.p}-{s.presSenado.uf}). As contagens do Senado aparecem em sequência às da Câmara na tramitação.</p>
+        <details className="help"><summary>De onde vêm os nomes e as bancadas</summary><p>Deputados e 54 senadores eleitos: <a href="https://dadosabertos.tse.jus.br/dataset/candidatos-2026" target="_blank" rel="noreferrer">TSE, eleições de 2026</a>. Os outros 27 senadores são os ocupantes de mandatos até 2031 na consulta ao Senado em 2 de novembro de 2026. Substituições posteriores são parte da simulação. Votos, apoio e nomeações não representam posicionamentos reais.</p></details>
+      </section>
+      <section className="card">
         <div className="row" style={{ gap: 14, flexWrap: 'nowrap', alignItems: 'center' }}>
           <Caricatura semente={`dep:${pc.nome}`} fem={ehFeminino(pc.nome)} cor={P[pc.p].cor} humor={(s.rel[pc.p] - 50) / 30} tamanho={64} />
           <div style={{ minWidth: 0, flex: 1 }}>
@@ -240,16 +265,16 @@ export function Congresso({ s, onEmenda, onMin }: { s: EstadoJogo; onEmenda: (p:
       </section>
       <section className="card">
         <div className="head"><h2>Partidos</h2><span className="muted" style={{ fontSize: 13 }}>Da esquerda para a direita</span></div>
-        <div className="tblwrap"><table className="largo">
+        <div className="tblwrap"><table className="largo tabela-movel tabela-partidos">
           <thead><tr><th>Partido</th><th className="r">Dep.</th><th className="r">Sen.</th><th>Relação</th><th className="r">Pastas</th><th /></tr></thead>
           <tbody>{[...PARTIDOS].sort((a, b) => a.ideo - b.ideo).map((p) => { const r = Math.round(s.rel[p.id]); const np = PASTAS.filter((pa) => s.min[pa.id] === p.id).length; return (
             <tr key={p.id}>
-              <td><span className="dot" style={{ background: p.cor }} /><b>{p.id}</b><span className="muted" style={{ display: 'block', fontSize: 12, lineHeight: 1.3 }}>{p.nome}</span></td>
-              <td className="r num">{p.cad}</td><td className="r num">{p.sen}</td>
-              <td style={{ minWidth: 120 }}><div className="bar"><i style={{ width: `${r}%`, background: r >= 60 ? 'var(--verde)' : r >= 40 ? 'var(--ouro)' : 'var(--red)' }} /></div><span className="num muted" style={{ fontSize: 11 }}>{r}{p.fis >= 0.8 ? ' · fisiológico' : ''}</span>
+              <td data-coluna="Partido"><span className="dot" style={{ background: p.cor }} /><b>{p.id}</b><span className="muted" style={{ display: 'block', fontSize: 12, lineHeight: 1.3 }}>{p.nome}</span></td>
+              <td data-coluna="Deputados" className="r num">{p.cad}</td><td data-coluna="Senadores" className="r num">{p.sen}</td>
+              <td data-coluna="Relação" style={{ minWidth: 120 }}><div className="bar"><i style={{ width: `${r}%`, background: r >= 60 ? 'var(--verde)' : r >= 40 ? 'var(--ouro)' : 'var(--red)' }} /></div><span className="num muted" style={{ fontSize: 11 }}>{r}{p.fis >= 0.8 ? ' · fisiológico' : ''}</span>
                 {((s.magoa[p.id] ?? 0) > 8 || (s.fatura[p.id] ?? 0) >= 1.5) && <div className="row" style={{ gap: 4, marginTop: 3 }}>{(s.magoa[p.id] ?? 0) > 8 && <span className="pill no">Ressentido</span>}{(s.fatura[p.id] ?? 0) >= 1.5 && <span className="pill wait">Cobra emendas</span>}</div>}</td>
-              <td className="r num">{np}</td>
-              <td className="r">{p.id === s.partido ? <span className="pill">Seu partido</span> : <button className="btn ghost sm" disabled={s.cp < 5} onClick={() => onEmenda(p.id)}>Emendas · 5 CP</button>}</td>
+              <td data-coluna="Ministérios" className="r num">{np}</td>
+              <td data-coluna="Articulação" className="r">{p.id === s.partido ? <span className="pill">Seu partido</span> : <button className="btn ghost sm" disabled={s.cp < 5} onClick={() => onEmenda(p.id)}>Emendas · 5 CP</button>}</td>
             </tr>
           ); })}</tbody>
         </table></div>
@@ -287,7 +312,7 @@ export function Pais({ s, ultimaExplicacao }: { s: EstadoJogo; ultimaExplicacao:
           {gs.map((g) => { const v = s.op.ag[g.id]; const h = s.agHist[g.id]; const dv = h.length > 1 ? v - h[h.length - 2] : 0; return (
             <div className="grupo" key={g.id}>
               <div><b style={{ fontSize: 14 }}>{g.nome}</b><div className="muted" style={{ fontSize: 11 }}>{Math.round(g.peso * 100)}% do eleitorado</div></div>
-              <div className="bar"><i style={{ width: `${v}%`, background: v >= 50 ? 'var(--verde)' : v >= 35 ? 'var(--ouro)' : 'var(--red)' }} /></div>
+              <div className="bar"><i style={{ width: `${v}%`, background: identidadePolitica(s).governo }} /></div>
               <div className="num" style={{ textAlign: 'right', fontWeight: 700 }}>{Math.round(v)}%<div className={dv > 0.4 ? 'up' : dv < -0.4 ? 'down' : 'muted'} style={{ fontSize: 10.5 }}>{dv >= 0 ? '+' : '−'}{f(Math.abs(dv), 0)}</div></div>
             </div>
           ); })}
@@ -321,17 +346,6 @@ export function Pais({ s, ultimaExplicacao }: { s: EstadoJogo; ultimaExplicacao:
 }
 
 /* ===================== IMPRENSA ===================== */
-export function Imprensa({ s }: { s: EstadoJogo }) {
-  return (
-    <section className="card">
-      <div className="head"><h2>Imprensa e redes</h2><span className="pill sim">falas simuladas · não são declarações reais</span></div>
-      <div className="feed">{s.feed.map((it, i) => it.k === 'p' ? (
-        <div className="item" key={i}><div className="post"><Caricatura semente={`voz:${it.autor}`} fem={ehFeminino(it.autor ?? '')} cor="#8FA59B" humor={0} tamanho={36} /><div><div style={{ fontSize: 13.5, fontWeight: 700 }}>{it.autor} <span className="muted" style={{ fontWeight: 400 }}>{it.h} · {dataCurta(it.mes)}</span></div><div>{it.txt}</div></div></div></div>
-      ) : (
-        <div className="item" key={i}><span className="when">{dataCurta(it.mes)}</span>{it.k === 'm' ? <div className="manchete">{it.txt}</div> : <div className="muted">{it.txt}</div>}</div>
-      ))}</div>
-    </section>
-  );
-}
+export {default as Imprensa} from './ImprensaViva';
 
 export { bancadasDivididas };

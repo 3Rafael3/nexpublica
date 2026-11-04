@@ -1,8 +1,8 @@
 'use client';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
-import { GoogleG, Grafico, Hemiciclo, Simbolo } from '@/components/ui/basicos';
+import { GoogleG, Grafico, Hemiciclo, Simbolo, Modal } from '@/components/ui/basicos';
 import { Caricatura } from '@/components/ui/Caricatura';
-import { REAIS } from '@/engine/reais';
+import { ELENCO_POLITICO } from '@/engine/reais';
 import { ChipsEfeito } from '@/components/jogo/Telas';
 import { aplicarEfeito, f, novoJogo, projetarEstado, type EstadoJogo } from '@/engine/jogo';
 import { EVENTOS, GRUPOS, M, MEDIDAS, P, PARTIDOS, type OpcaoEvento } from '@/engine/dados';
@@ -13,7 +13,7 @@ export interface LinksLanding { entrar: string; cadastro: string; jogo: string }
 
 const ASSENTOS = (() => { const a: (typeof PARTIDOS)[number][] = []; [...PARTIDOS].sort((x, y) => x.ideo - y.ideo).forEach((p) => { for (let i = 0; i < p.cad; i++) a.push(p); }); return a; })();
 const SETA = <svg className="seta" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>;
-const reduzMovimento = () => typeof window !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduzMovimento = () => typeof window !== 'undefined' && (document.documentElement.dataset.efeitos==='reduzidos'||matchMedia('(prefers-reduced-motion: reduce)').matches);
 
 /* ---------- efeitos de rolagem ---------- */
 function useEfeitos(raiz: React.RefObject<HTMLDivElement>) {
@@ -225,11 +225,11 @@ function Crises() {
 /* ---------- personagens ---------- */
 function Personagens() {
   const [humor, setHumor] = useState(0.3);
-  const gente = useMemo(() => REAIS.slice(0, 12).map((r) => ({ nome: r.nome, fem: r.fem, pa: PARTIDOS.find((p) => p.id === r.partido) ?? PARTIDOS[0], papel: r.papel })), []);
+  const gente = useMemo(() => ELENCO_POLITICO.map((r) => ({ nome: r.nome, fem: r.fem, pa: PARTIDOS.find((p) => p.id === r.partido) ?? PARTIDOS[0], papel: r.papel, sigla: r.sigla??r.partido })), []);
   return (
     <>
       <div className="lp-rostos">{gente.map((g, i) => (
-        <div className="lp-rosto" key={i} data-rv={String((i % 4) + 1)}><Caricatura semente={`vitrine:${g.nome}`} fem={g.fem} cor={g.pa.cor} humor={humor + ((i % 3) - 1) * 0.25} tamanho={108} /><b>{g.nome}</b><small>{g.papel} · {g.pa.id}</small></div>
+        <div className="lp-rosto" key={i} data-rv={String((i % 4) + 1)}><Caricatura semente={`vitrine:${g.nome}`} fem={g.fem} cor={g.pa.cor} humor={humor + ((i % 3) - 1) * 0.25} tamanho={108} /><b>{g.nome}</b><small>{g.papel} · {g.sigla}</small></div>
       ))}</div>
       <div className="lp-ctl" style={{ maxWidth: 560, margin: '48px auto 0', borderBottom: 0 }}>
         <label htmlFor="humor"><span>Relação com o seu governo</span><span style={{ color: 'var(--am)' }}>{humor < -0.3 ? 'Rompidos' : humor > 0.4 ? 'Aliados' : 'Desconfiados'}</span></label>
@@ -270,6 +270,7 @@ export default function Landing({ links, logado }: { links: LinksLanding; logado
   const raiz = useRef<HTMLDivElement>(null);
   const formas = useRef<HTMLDivElement>(null);
   const [solido, setSolido] = useState(false);
+  const [menuAberto,setMenuAberto]=useState(false);
   useEfeitos(raiz);
   const rolar = useMemo(() => () => {
     setSolido(scrollY > 40);
@@ -286,24 +287,35 @@ export default function Landing({ links, logado }: { links: LinksLanding; logado
     <div className="lp" ref={raiz}>
       <nav className={`lp-nav${solido ? ' solido' : ''}`}><div className="wrap">
         <a className="logo" href="#topo"><Simbolo cor="#FFFFFF" faixa="#FFD514" />REPÚBLICA</a>
-        <div className="lp-menu"><a href="#como">Como se joga</a><a href="#economia">Economia</a><a href="#congresso">Congresso</a><a href="#poderes">Poderes</a><a href="#crises">Crises</a><a href="#personagens">Personagens</a><a href="#perguntas">Perguntas</a></div>
+        <div className="lp-menu"><a href="#como">Como funciona</a><a href="#economia">O país</a><a href="#personagens">Personagens</a><a href="#perguntas">Perguntas</a></div>
         <div className="acts">{logado ? <a className="lp-btn am sm" href={links.jogo}>Ir para o gabinete</a> : <><a className="lp-btn lin sm" href={links.entrar}>Entrar</a><a className="lp-btn am sm" href={links.cadastro}>Criar conta</a></>}</div>
+        <button className="lp-menu-abrir" aria-label="Abrir menu do site" aria-expanded={menuAberto} aria-haspopup="dialog" onClick={()=>setMenuAberto(true)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button>
       </div></nav>
+      {menuAberto&&<Modal onFechar={()=>setMenuAberto(false)} rotulo="Menu do site" estreito><h2>Conheça o República</h2><div className="menu-site-movel">{[['como','Como funciona'],['economia','Economia'],['personagens','Personagens'],['congresso','Congresso'],['perguntas','Perguntas frequentes']].map(([id,n])=><a key={id} href={`#${id}`} onClick={()=>{setMenuAberto(false);requestAnimationFrame(()=>document.getElementById(id)?.scrollIntoView({block:'start',behavior:reduzMovimento()?'auto':'smooth'}));}}>{n}<span aria-hidden="true">→</span></a>)}</div><a className="btn gold wide" href={logado?links.jogo:links.cadastro}>{logado?'Ir para o gabinete':'Criar minha conta'}</a>{!logado&&<a className="btn ghost wide" href={links.entrar}>Já tenho conta · entrar</a>}</Modal>}
 
       <header className="lp-hero" id="topo">
         <div ref={formas} style={{ position: 'absolute', inset: 0 }} aria-hidden="true"><div className="forma grade" /><div className="forma esfera" /><div className="forma losango" /></div>
-        <div className="wrap">
-          <span className="lp-kicker"><span className="ponto" />Simulador da Presidência do Brasil · mandato 2027–2030</span>
-          <h1 className="lp-titulo"><span className="linha"><span>O Brasil</span></span><span className="linha"><span>está em suas</span></span><span className="linha"><span className="am">mãos.</span></span></h1>
-          <div className="lp-hero-pe">
-            <div>
-              <p><b style={{ color: '#fff' }}>Você está preparado para governar?</b> São 48 meses no Planalto, com a economia real de 2026, o Congresso eleito nas urnas, 594 parlamentares votando um a um e um Banco Central que não recebe ordens.</p>
-              <div className="ctas"><a className="lp-btn am" href={cta.href}>{cta.t}{SETA}</a><a className="lp-btn lin" href="#como">Como funciona</a></div>
+        <div className="wrap lp-abertura">
+          <div className="lp-abertura-texto">
+            <span className="lp-kicker"><span className="ponto" />Seu mandato começa aqui</span>
+            <h1 className="lp-titulo">O Brasil nas<br /><span className="am">suas mãos.</span></h1>
+            <p className="lp-intro">Governe, negocie e deixe sua marca. Cada decisão muda a economia, o Congresso e a relação com milhões de brasileiros.</p>
+            <div className="ctas"><a className="lp-btn am" href={cta.href}>{cta.t}{SETA}</a><a className="lp-btn lin" href="#como">Conhecer o jogo</a></div>
+            <div className="lp-selos"><span>48 meses de mandato</span><span>Gratuito</span><span>Seu progresso salvo</span></div>
+            <div className="lp-chamada"><div className="lp-avatar-grupo">{['lula', 'tarcisio', 'haddad'].map((id) => <img key={id} src={`/rostos/${id}.webp`} alt="" width="38" height="38" />)}</div><p>Política brasileira, personagens reais.<br /><b>O futuro é a sua simulação.</b></p></div>
+          </div>
+          <div className="lp-previa-mandato">
+            <div className="lp-janela-cab"><span><i /> REPÚBLICA</span><small>Exemplo de partida</small></div>
+            <div className="lp-previa-capa"><img src="/arte/gabinete.webp" alt="Ilustração do gabinete presidencial, criada no OpenArt" width="800" height="450" fetchPriority="high" /><span>Seu lugar no Planalto.</span></div>
+            <div className="lp-previa-corpo"><div className="between"><div><small>JANEIRO · 2027</small><h3>Bom dia, presidente.</h3></div><span className="lp-status">Mandato iniciado</span></div>
+              <div className="lp-previa-kpis"><div><span>Aprovação</span><b>{f(base.op.aprov)}<small>%</small></b></div><div><span>Inflação</span><b>{f(base.econ.ipca)}<small>%</small></b></div><div><span>Congresso</span><b>594<small>parlamentares</small></b></div></div>
+              <div className="lp-previa-acao"><span className="lp-previa-num">01</span><div><b>Uma decisão pode mudar tudo.</b><p>Defina sua prioridade e compare os efeitos.</p></div>{SETA}</div>
             </div>
-            <Plenario />
           </div>
         </div>
       </header>
+
+      <section className="lp-amostra" aria-label="Demonstração de votação"><div className="wrap"><div><span className="lp-kicker">A política acontece</span><h2>Você propõe.<br />O Congresso decide.</h2><p>Conte os votos, construa alianças e acompanhe cada etapa da sua proposta.</p><a className="lp-link" href="#congresso">Conhecer o Congresso {SETA}</a></div><Plenario /></div></section>
 
       <div className="lp-letreiro" aria-label="Manchetes de exemplo do jornal do jogo"><div className="trilho">{letreiro.map(([t, d], i) => <span key={i}>{t} <small>{d}</small></span>)}</div></div>
 
@@ -318,7 +330,7 @@ export default function Landing({ links, logado }: { links: LinksLanding; logado
       </div></section>
 
       <section className="lp-claro lp-cap" id="como"><div className="wrap">
-        <div className="lp-cap-cab"><div data-rv=""><span className="lp-num-cap">01 / Como se joga</span><h2>Um mês no Planalto cabe em <span className="am">quatro movimentos.</span></h2></div><p data-rv="2">Nada de lista de botões mágicos. Cada mês tem uma assinatura, uma negociação, um imprevisto e uma conta que chega.</p></div>
+        <div className="lp-cap-cab"><div data-rv=""><span className="lp-num-cap">01 / Como se joga</span><h2>Um mês no Planalto cabe em <span className="am">quatro movimentos.</span></h2></div><p data-rv="2">Nada de lista de botões mágicos. Distribua a agenda entre despachos, negociações e estados. Resolva os imprevistos e acompanhe a conta que chega.</p></div>
         <div className="lp-passos">
           {[['Despacho', 'Escolha o que assinar: decreto, medida provisória, projeto de lei, lei complementar ou PEC. Antes, veja o custo e o efeito projetado em 12 meses.'],
             ['Articulação', 'Conte os votos, libere emendas, negocie a pauta ou peça urgência constitucional. Aprovado, o texto volta para você sancionar ou vetar.'],
@@ -380,7 +392,7 @@ export default function Landing({ links, logado }: { links: LinksLanding; logado
       </div></section>
 
       <section className="lp-verde lp-cap" id="personagens"><div className="wrap">
-        <div className="lp-cap-cab"><div data-rv=""><span className="lp-num-cap">07 / Personagens</span><h2>Cada um com rosto, partido <span className="am">e memória.</span></h2></div><p data-rv="2">Os 20 políticos mais conhecidos do país aparecem em caricatura 3D, e o anel em volta do rosto muda com a relação. Arraste a barra. O que eles fazem e dizem no jogo é simulação.</p></div>
+        <div className="lp-cap-cab"><div data-rv=""><span className="lp-num-cap">07 / Personagens</span><h2>Cada um com rosto, partido <span className="am">e memória.</span></h2></div><p data-rv="2">Uma seleção de 20 políticos conhecidos do país aparecem em caricatura 3D, e o anel em volta do rosto muda com a relação. Arraste a barra. O que eles fazem e dizem no jogo é simulação.</p></div>
         <Personagens />
       </div></section>
 
@@ -391,8 +403,8 @@ export default function Landing({ links, logado }: { links: LinksLanding; logado
 
       <section className="lp-azul lp-cap" id="dados"><div className="wrap">
         <div className="lp-cap-cab"><div data-rv=""><span className="lp-num-cap">09 / Ponto de partida</span><h2>Começa no Brasil real. <span className="am">O resto é com você.</span></h2></div><p data-rv="2">O mandato abre com os números mais recentes do IBGE e do Banco Central. Daí em diante, tudo é simulação, e o jogo sempre diz o que é dado oficial e o que é projeção do motor.</p></div>
-        <div className="tblwrap" data-rv=""><table className="lp-dados"><tbody>{DADOS_REAIS.filter((d) => destaque.includes(d.id)).map((d) => (
-          <tr key={d.id}><td>{d.rotulo}</td><td className="v">{fmt(d.valor, d.unidade)}{d.unidade.includes('PIB') ? ' do PIB' : ''}</td><td className="f">{d.fonte} · {d.referencia}</td></tr>
+        <div className="tblwrap" data-rv=""><table className="lp-dados tabela-movel tabela-fontes"><tbody>{DADOS_REAIS.filter((d) => destaque.includes(d.id)).map((d) => (
+          <tr key={d.id}><td data-coluna="Indicador">{d.rotulo}</td><td data-coluna="Valor" className="v">{fmt(d.valor, d.unidade)}{d.unidade.includes('PIB') ? ' do PIB' : ''}</td><td data-coluna="Fonte e referência" className="f">{d.fonte} · {d.referencia}</td></tr>
         ))}</tbody></table></div>
       </div></section>
 
@@ -438,7 +450,7 @@ export default function Landing({ links, logado }: { links: LinksLanding; logado
             {[['Quanto custa?', 'Nada. Basta criar a conta.'],
               ['Quanto tempo dura um mandato?', 'São 48 meses, da posse em 5 de janeiro de 2027 até dezembro de 2030. A eleição é em outubro, com 1º e 2º turno; depois dela, ainda há dois meses de transição. Cada mês leva de um a três minutos.'],
               ['Os números são reais?', 'O ponto de partida, sim, com fonte e data de divulgação. A partir de janeiro de 2027, o motor do jogo produz os valores, e eles aparecem marcados como simulados.'],
-              ['O que é real e o que é ficção?', 'São reais os partidos e as bancadas eleitas em 2026, o resultado da eleição, as instituições, as regras e os dados econômicos. Os 20 políticos mais conhecidos aparecem com nome e caricatura; os demais parlamentares têm nomes gerados. Tudo o que acontece durante o mandato, e o que os políticos dizem no jogo, é simulação.'],
+              ['O que é real e o que é ficção?', 'São reais os partidos e as bancadas eleitas em 2026, o resultado da eleição, as instituições, as regras e os dados econômicos. Uma seleção de 20 políticos conhecidos aparecem com nome e caricatura; os demais parlamentares também têm nomes reais, com retratos genéricos. Tudo o que acontece durante o mandato, e o que os políticos dizem no jogo, é simulação.'],
               ['Dá para ganhar sempre?', 'Não. Um jogador automático que assina tudo sem estratégia perde a maioria das eleições. Para ser reeleito, é preciso equilibrar economia, Congresso e promessas.'],
               ['Funciona no celular?', 'Sim. O jogo foi desenhado primeiro para o celular, com tema claro ou escuro.'],
               ['O que vem por aí?', 'Mapa dos 27 estados com eleição regional, adversários com nome em 2030, assessores com inteligência artificial e medidas escritas com as suas palavras.']].map(([q, r]) => (

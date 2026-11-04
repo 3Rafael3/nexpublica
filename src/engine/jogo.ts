@@ -1,9 +1,13 @@
+import {registrarEscolhaNarrativa,tituloOpcaoEvento} from './narrativa';
 /**
  * Orquestra um mandato: liga economia, Congresso, opinião pública, eventos e imprensa.
  * Todas as funções recebem o estado e devolvem um estado novo (o original não é alterado).
  */
 import { deputadoReal } from './reais';
+import type { Gestao } from './gestao-tipos';
+import { apoioGovernadores, impactoFederativo } from './federacao';
 import { REFORMA_INICIAL, eventoReforma, type EstadoReforma } from './reforma';
+import { explicarRodada,type BalancoRodada } from './consequencias';
 import { candidatos, desvioRegional, ladoDoGoverno, votoPorUF } from './eleicao';
 import { JUSTICA_INICIAL, situacao, type EstadoJustica, type Situacao } from './justica';
 import { montarPropria, type ConfigPropria, type Proposta } from './propria';
@@ -65,6 +69,13 @@ export interface Contestavel { k: 'item' | 'pdl'; titulo: string; risco: number;
 export interface MPEmTramite { id: string; ed: number; vota: number; tranca: number }
 
 export interface EstadoJogo {
+  capituloIA?:import('./narrativa').CapituloIA;
+  memoriaNarrativa?:import('./narrativa').MemoriaNarrativa[];
+  /** Pareceres ficcionais de IA, sem efeitos até uma decisão explícita. */
+  gabineteIA?: import('./gabinete-ia').ConsultaGabinete[];
+  /** Agenda, cooperação por UF e projetos persistentes; ausente em saves anteriores. */
+  gestao?: Gestao;
+  ultimoBalanco?:BalancoRodada;
   v: number;
   rng: number;
   seedParlamento: number;
@@ -101,7 +112,7 @@ export interface EstadoJogo {
   cp: number;
   rel: Record<string, number>;
   min: Record<string, string>;
-  vig: { id: string; mes: number }[];
+  vig: { id: string; mes: number; despesaDiferida?:Partial<Record<DespesaId,number>> }[];
   usadas: Record<string, number>;
   pend: Pendencia[];
   hist: Record<'aprov' | 'pib' | 'ipca' | 'desemprego' | 'dbgg' | 'selic' | 'cambio' | 'primario' | 'risco', number[]>
@@ -187,12 +198,12 @@ export function parlamento(s: EstadoJogo) {
   if (!c) { c = { dep: geraDeputados(s.seedParlamento), sen: geraSenadores(s.seedParlamento) }; cache.set(s.seedParlamento, c); }
   return c;
 }
-export const ctx = (s: EstadoJogo): ContextoVoto => ({ rel: s.rel, aprov: s.op.aprov, mes: s.mes });
+export const ctx = (s: EstadoJogo): ContextoVoto => ({ rel: s.rel, aprov: s.op.aprov, mes: s.mes, apoioUF: s.gestao ? apoioGovernadores(s) : undefined });
 export const dataMes = (i: number) => `${MESES[i % 12]} de ${2027 + Math.floor(i / 12)}`;
 export const dataCurta = (i: number) => `${MESES[i % 12].slice(0, 3)}/${27 + Math.floor(i / 12)}`;
 export const f = (n: number, d = 1) => n.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
 const clone = <T,>(x: T): T => structuredClone(x);
-function comRng<T>(s: EstadoJogo, fn: (r: Rng) => T): T { const r = new Rng(s.rng); const out = fn(r); s.rng = r.s; return out; }
+export function comRng<T>(s: EstadoJogo, fn: (r: Rng) => T): T { const r = new Rng(s.rng); const out = fn(r); s.rng = r.s; return out; }
 const registraDecisao = (s: EstadoJogo, tipo: string, descricao: string, dados?: Record<string, unknown>) => s.log.push({ mes: s.mes, tipo, descricao, dados });
 const emVigor = (s: EstadoJogo, id: string) => s.vig.some((v) => v.id === id);
 
@@ -281,7 +292,14 @@ function registra(s: EstadoJogo) {
   GRUPOS.forEach((g) => s.agHist[g.id].push(s.op.ag[g.id]));
 }
 const humorTotal = (s: EstadoJogo) => Object.fromEntries(GRUPOS.map((g) => [g.id, s.mood[g.id] + s.moodNeg[g.id]])) as Record<GrupoId, number>;
-const recalcula = (s: EstadoJogo) => { s.op = calcOpiniao(s.econ, s.ideo, humorTotal(s), s.lua); };
+export const recalcula = (s: EstadoJogo) => {
+  s.op = calcOpiniao(s.econ, s.ideo, humorTotal(s), s.lua);
+  if (s.gestao) {
+    const delta = impactoFederativo(s);
+    for (const g of GRUPOS) s.op.ag[g.id] = clamp(s.op.ag[g.id] + delta, 3, 96);
+    s.op.aprov = GRUPOS.reduce((a,g) => a + s.op.ag[g.id]*g.peso,0);
+  }
+};
 
 /* ---------- efeitos ---------- */
 function proximoJaneiro(mes: number) { return (Math.floor(mes / 12) + 1) * 12; }
@@ -354,13 +372,25 @@ export function aplicarEfeito(s: EstadoJogo, ef: Efeito, src?: string, sinal: 1 
   recalcula(s);
 }
 
+/** Registra despesa efetivamente maturada para que a revogação não desfaça gasto futuro não aplicado. */
+export function aplicarPendencia(s:EstadoJogo,p:Pendencia) {
+  aplicarEfeito(s,p.ef,p.ef.despesa?p.src:undefined);
+  const v=s.vig.find(v=>v.id===p.src);
+  if(v&&p.ef.despesa){v.despesaDiferida??={};for(const [k,valor]of Object.entries(p.ef.despesa))v.despesaDiferida[k as DespesaId]=(v.despesaDiferida[k as DespesaId]??0)+(valor??0);}
+}
+
 function revogar(s: EstadoJogo, id: string) {
   const m = M[id];
+  if(!m||!s.vig.some(v=>v.id===id))return;
+  const despesaDiferida=s.vig.find(v=>v.id===id)?.despesaDiferida;
+  const diferidas=new Set(s.pend.filter(p=>p.src===id).flatMap(p=>Object.keys(p.ef.aliquota??{})));
   s.vig = s.vig.filter((v) => v.id !== id);
   s.pend = s.pend.filter((p) => p.src !== id);
   s.econ.pendentes = s.econ.pendentes.filter((p) => !p.rotulo.startsWith(m.n));
   const { depois: _d, potencial: _p, divida: _dv, ...reversivel } = m.ef;
-  aplicarEfeito(s, reversivel, undefined, -1);
+  const aliquota=Object.fromEntries(Object.entries(reversivel.aliquota??{}).filter(([k])=>!diferidas.has(k)));
+  aplicarEfeito(s, {...reversivel,aliquota}, undefined, -1);
+  if(despesaDiferida)aplicarEfeito(s,{despesa:despesaDiferida},undefined,-1);
 }
 
 /* ---------- medidas ---------- */
@@ -393,6 +423,21 @@ export const mpTrancando = (s: EstadoJogo) => (congressoVotando(s) ? s.mps.find(
 /** Motivo pelo qual a medida não pode ser assinada agora, ou null. */
 export function impedimento(s: EstadoJogo, id: string): string | null {
   const m = M[id];
+  if(!m)return 'Medida não encontrada.';
+  const propria=s.propostas?.find(p=>p.medida.id===id)?.medida;
+  if(propria?.desenvolvimento&&!s.vig.some(v=>v.id===id)&&s.vig.filter(v=>s.propostas?.some(p=>p.medida.id===v.id&&p.medida.desenvolvimento)).length>=3)return 'Capacidade de gestão: há três programas de desenvolvimento vigentes. Revogue um antes de ampliar a carteira; regra de jogabilidade, não limite legal.';
+  if(Object.entries(m.ef.despesa??{}).some(([k,v])=>s.econ.despesaEstrutural[k as DespesaId]+s.pend.reduce((a,p)=>a+Math.min(0,p.ef.despesa?.[k as DespesaId]??0),0)+(v??0)+(m.ef.depois?.despesa?.[k as DespesaId]??0)<-1e-9))return 'A compensação ultrapassa a despesa disponível na rubrica.';
+  if(Object.values(m.ef.aliquota??{}).some(v=>!Number.isFinite(v)||v!>1.6||v!<=0))return 'A proposta tributária excede os limites de carga do modelo.';
+  if(s.propostas?.some(p=>p.medida.id===id)&&Object.entries(m.ef.aliquota??{}).some(([k,v])=>s.pol.aliquota[k as ReceitaId]*(v??1)>1.6+1e-9||s.pol.aliquota[k as ReceitaId]*(v??1)<.5-1e-9))return 'A carga resultante ultrapassa os limites do modelo. Reduza esta fonte de financiamento.';
+  const alvo=(m as Medida & {revoga?:string}).revoga;
+  if(alvo){
+    const original=M[alvo];
+    if(!original||!s.vig.some(v=>v.id===alvo))return 'A medida selecionada não está mais em vigor.';
+    if(!['Decreto','PL','PLP'].includes(original.tipo))return 'Este instrumento exige um procedimento próprio de revisão.';
+    if(original.tipo!=='Decreto'&&!['PL','PLP'].includes(m.tipo))return 'Revogar uma lei exige nova lei aprovada pelo Congresso.';
+    if(original.tipo==='PLP'&&m.tipo!=='PLP')return 'A matéria complementar precisa de projeto de lei complementar.';
+  }
+  if (s.gestao?.projetos.some(p=>(p.medida===id||p.origemMedida===id) && p.fase!=='encerrado')) return 'Este projeto já está em tramitação. Acompanhe-o no Congresso.';
   if (emVigor(s, id)) return 'Já está em vigor.';
   if (s.mps.some((x) => x.id === id)) return 'A medida provisória ainda tramita no Congresso.';
   if (s.autografos.some((a) => a.medida === id)) return 'Aprovada, aguarda a sua sanção.';
@@ -428,6 +473,8 @@ export function chanceGavetaSenado(s: EstadoJogo, tipo: Instrumento) {
 }
 
 function entrarEmVigor(s: EstadoJogo, id: string) {
+  const alvo=(M[id] as typeof M[string]&{revoga?:string}).revoga;
+  if(alvo)revogar(s,alvo);
   s.vig.push({ id, mes: s.mes }); s.usadas[id] = s.mes; aplicarEfeito(s, M[id].ef, id);
   if (id === 'congela') s.congelou.push(ano(s.mes));
 }
@@ -966,7 +1013,7 @@ export function sorteiaEvento(s: EstadoJogo) {
 }
 export function resolverEvento(s0: EstadoJogo, i: number): EstadoJogo {
   const s = clone(s0);
-  if (!s.ev || s.evRes != null) return s;
+  if (!s.ev || s.evRes != null || !Number.isInteger(i) || !s.ev.o[i]) return s;
   const o = s.ev.o[i];
   if (o.cpMin && s.cp < o.cpMin) return s;
   aplicarEfeito(s, o.ef);
@@ -994,9 +1041,10 @@ export function resolverEvento(s0: EstadoJogo, i: number): EstadoJogo {
   s.evRes = i;
   // manchete: tira a pergunta do título e só baixa a primeira letra da opção (preserva siglas como PIB e PRF)
   const tituloEv = s.ev.t.replace(/[?!.:\s]+$/, '');
-  const escolha = inicialMinuscula(o.t);
+  const escolha = inicialMinuscula(tituloOpcaoEvento(s,i));
   s.feed.unshift({ mes: s.mes, k: 'm', txt: `${tituloEv}: governo decide ${escolha}` });
-  registraDecisao(s, 'crise', `${s.ev.t} → ${o.t}`);
+  registraDecisao(s, 'crise', `${s.ev.t} → ${tituloOpcaoEvento(s,i)}`);
+  registrarEscolhaNarrativa(s,i);
   return s;
 }
 
@@ -1301,7 +1349,7 @@ export function avancarMes(s0: EstadoJogo): { s: EstadoJogo; fech: FechamentoMes
   // efeitos que chegam agora
   const vencem = s.pend.filter((p) => p.mes <= s.mes);
   s.pend = s.pend.filter((p) => p.mes > s.mes);
-  for (const p of vencem) { aplicarEfeito(s, p.ef); avisos.push(p.rotulo); }
+  for (const p of vencem) { aplicarPendencia(s,p); avisos.push(p.rotulo); }
   // economia
   const res = comRng(s, (r) => passoEconomia(s.econ, s.pol, r));
   s.econ = res.economia;
@@ -1373,6 +1421,7 @@ export function avancarMes(s0: EstadoJogo): { s: EstadoJogo; fech: FechamentoMes
   s.alavancasMes = [];
   s.medida = null;
   if (s.convocado != null && s.convocado < s.mes) s.convocado = null;
+  s.ultimoBalanco=explicarRodada(s0,s);
   return { s, fech: { fechado, antes, copom: res.copom, avisos, muni, explicacao: explicarVariacao(antes.fatores, s.op.fatores), pedeImpeachment, pedeDenuncia } };
 }
 
@@ -1616,7 +1665,7 @@ export function projetarEstado(s0: EstadoJogo, meses = 12): Economia[] {
     s.mes += 1;
     const vencem = s.pend.filter((p) => p.mes <= s.mes);
     s.pend = s.pend.filter((p) => p.mes > s.mes);
-    for (const p of vencem) aplicarEfeito(s, p.ef);
+    for (const p of vencem) aplicarPendencia(s,p);
     const res = passoEconomia(s.econ, s.pol, rng);
     s.econ = res.economia;
     s.pol.vendaReservas = 0;

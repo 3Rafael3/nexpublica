@@ -1,0 +1,221 @@
+{
+  "versao": 1,
+  "data": "2026-11-03",
+  "colecao": "Perfis fictícios 3D — República",
+  "origemAplicada": "image_gen integrado, geração independente por retrato; não OpenArt",
+  "modelo": "Modelo não exposto pelo gerador integrado",
+  "finalidade": "Avatares genéricos para personagens próprios e pessoas sem caricatura dedicada; não atribuir identidade real a estes retratos.",
+  "referencias": [],
+  "identidades": "Seis personagens adultos inteiramente fictícios; nenhuma foto ou caricatura de político real foi fornecida como referência.",
+  "exportacao": {
+    "formato": "WebP",
+    "dimensoes": [
+      384,
+      384
+    ],
+    "qualidade": 80,
+    "metodo": 6,
+    "redimensionamento": "Pillow LANCZOS",
+    "enquadramento": "Imagem quadrada completa, sem recorte nem alteração de fisionomia ou cor"
+  },
+  "revisaoGeral": {
+    "estado": "aprovado",
+    "verificacao": "Revisão visual de cada original: cabeça e ombros, luz suave, recorte dourado, fundo verde-petróleo, roupa formal, ausência de texto/logos/bandeiras, anatomia e expressão coerentes. Retratos estilizados de adultos de idades e tons de pele variados.",
+    "limite": "Personagens ilustrados, sem representação deliberada de pessoas reais; a identidade fictícia não é uma garantia de inexistência de semelhanças casuais."
+  },
+  "imagens": [
+    {
+      "id": "masculino-1",
+      "descricao": "a wholly invented adult Brazilian man aged 30 to 40, fair skin, short chestnut brown hair, clean shaven, no glasses, pleasant open expression, charcoal navy suit and white shirt",
+      "promptExato": "Use case: stylized-concept. Asset type: profile portrait for República, a Brazilian strategy game. Generate one original fictional adult character, NOT a known politician, NOT an existing real person's face, and not inspired by any recognizable public figure. High quality polished 3D animated feature film character portrait, friendly gently exaggerated head, warm expressive eyes, smooth sculpted facial features, believable dimensional skin and hair, respectful good humored caricature, not photorealistic and not flat vector art. Head and shoulders only, centered facing camera, consistent medium-close camera distance, full hairstyle and shoulders visible with generous clear margin around the head for a circular crop. Square composition. Plain deep midnight teal background, soft studio key light and subtle warm gold rim light. Formal simple clothing, no props, no text, no logo, no watermark, no flag, no campaign symbols, no other people. Preserve the specified natural skin tone. Subject: a wholly invented adult Brazilian man aged 30 to 40, fair skin, short chestnut brown hair, clean shaven, no glasses, pleasant open expression, charcoal navy suit and white shirt.",
+      "origem": "image_gen",
+      "originalForaDoRepositorio": "/workspace/scratch/b5d88ca1688d/generated_images/exec-8180a263-586d-4f09-a5a6-363f28490fa2.png",
+      "aplicado": "public/rostos/genericos/masculino-1.webp",
+      "revisaoVisual": {
+        "estado": "aprovado",
+        "estilo": "Retrato 3D cinematográfico, cabeça e ombros, fundo verde-petróleo e luz dourada.",
+        "composicao": "Rosto central, cabelo completo, margem superior e ombros visíveis; adequado a máscara circular.",
+        "semTextoLogosBandeiras": true,
+        "identidade": "Fictícia, sem referência de pessoa real.",
+        "corPelePreservada": true
+      },
+      "original": {
+        "sha256": "f871bb799d035518de71c06c4c150dade9017b44b38422fef79c10914bca128e",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "bytes": 2057399
+      },
+      "exportado": {
+        "sha256": "b85eaa7616234eb18f5ac5047fa011e953bd55b8cbfb1367a37d7ea7e0b546c5",
+        "dimensoes": [
+          384,
+          384
+        ],
+        "bytes": 9164
+      }
+    },
+    {
+      "id": "masculino-2",
+      "descricao": "a wholly invented adult Brazilian man aged 35 to 50, medium brown skin, short black hair, short neatly trimmed black beard, warm friendly composed expression, charcoal navy suit and white shirt",
+      "promptExato": "Use case: stylized-concept. Asset type: profile portrait for República, a Brazilian strategy game. Generate one original fictional adult character, NOT a known politician, NOT an existing real person's face, and not inspired by any recognizable public figure. High quality polished 3D animated feature film character portrait, friendly gently exaggerated head, warm expressive eyes, smooth sculpted facial features, believable dimensional skin and hair, respectful good humored caricature, not photorealistic and not flat vector art. Head and shoulders only, centered facing camera, consistent medium-close camera distance, full hairstyle and shoulders visible with generous clear margin around the head for a circular crop. Square composition. Plain deep midnight teal background, soft studio key light and subtle warm gold rim light. Formal simple clothing, no props, no text, no logo, no watermark, no flag, no campaign symbols, no other people. Preserve the specified natural skin tone. Subject: a wholly invented adult Brazilian man aged 35 to 50, medium brown skin, short black hair, short neatly trimmed black beard, warm friendly composed expression, charcoal navy suit and white shirt.",
+      "origem": "image_gen",
+      "originalForaDoRepositorio": "/workspace/scratch/b5d88ca1688d/generated_images/exec-01ffd6f7-d645-47e4-9eb4-47e221d5354c.png",
+      "aplicado": "public/rostos/genericos/masculino-2.webp",
+      "revisaoVisual": {
+        "estado": "aprovado",
+        "estilo": "Retrato 3D cinematográfico, cabeça e ombros, fundo verde-petróleo e luz dourada.",
+        "composicao": "Rosto central, cabelo completo, margem superior e ombros visíveis; adequado a máscara circular.",
+        "semTextoLogosBandeiras": true,
+        "identidade": "Fictícia, sem referência de pessoa real.",
+        "corPelePreservada": true
+      },
+      "original": {
+        "sha256": "88caa3e9c7955ceb1fd60c4489559b40f88ce7661c0683331f643c9c0a791599",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "bytes": 2178650
+      },
+      "exportado": {
+        "sha256": "0831d7ab5a5ca9ae3bea6219ad8240d622765489a917e5f57a7be0a542c8b0dd",
+        "dimensoes": [
+          384,
+          384
+        ],
+        "bytes": 9702
+      }
+    },
+    {
+      "id": "masculino-3",
+      "descricao": "a wholly invented adult Brazilian man aged 55 to 65, dark brown skin, short salt and pepper hair, clean shaven, dignified friendly expression, charcoal navy suit and white shirt",
+      "promptExato": "Use case: stylized-concept. Asset type: profile portrait for República, a Brazilian strategy game. Generate one original fictional adult character, NOT a known politician, NOT an existing real person's face, and not inspired by any recognizable public figure. High quality polished 3D animated feature film character portrait, friendly gently exaggerated head, warm expressive eyes, smooth sculpted facial features, believable dimensional skin and hair, respectful good humored caricature, not photorealistic and not flat vector art. Head and shoulders only, centered facing camera, consistent medium-close camera distance, full hairstyle and shoulders visible with generous clear margin around the head for a circular crop. Square composition. Plain deep midnight teal background, soft studio key light and subtle warm gold rim light. Formal simple clothing, no props, no text, no logo, no watermark, no flag, no campaign symbols, no other people. Preserve the specified natural skin tone. Subject: a wholly invented adult Brazilian man aged 55 to 65, dark brown skin, short salt and pepper hair, clean shaven, dignified friendly expression, charcoal navy suit and white shirt.",
+      "origem": "image_gen",
+      "originalForaDoRepositorio": "/workspace/scratch/b5d88ca1688d/generated_images/exec-46576577-6ede-47d7-94fc-b9f752de9a33.png",
+      "aplicado": "public/rostos/genericos/masculino-3.webp",
+      "revisaoVisual": {
+        "estado": "aprovado",
+        "estilo": "Retrato 3D cinematográfico, cabeça e ombros, fundo verde-petróleo e luz dourada.",
+        "composicao": "Rosto central, cabelo completo, margem superior e ombros visíveis; adequado a máscara circular.",
+        "semTextoLogosBandeiras": true,
+        "identidade": "Fictícia, sem referência de pessoa real.",
+        "corPelePreservada": true
+      },
+      "original": {
+        "sha256": "96c4a83f527fec99b767d6cafce6c1ce05f9260e955b41154609b16d08cbc689",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "bytes": 2283980
+      },
+      "exportado": {
+        "sha256": "138a13db10c046f8847647303ede464b4dd9ec604e32815d4d7434b9c72c86f8",
+        "dimensoes": [
+          384,
+          384
+        ],
+        "bytes": 10280
+      }
+    },
+    {
+      "id": "feminino-1",
+      "descricao": "a wholly invented adult Brazilian woman aged 30 to 45, fair skin, shoulder length wavy chestnut hair, friendly composed smile, plain navy formal blazer and light cream blouse",
+      "promptExato": "Use case: stylized-concept. Asset type: profile portrait for República, a Brazilian strategy game. Generate one original fictional adult character, NOT a known politician, NOT an existing real person's face, and not inspired by any recognizable public figure. High quality polished 3D animated feature film character portrait, friendly gently exaggerated head, warm expressive eyes, smooth sculpted facial features, believable dimensional skin and hair, respectful good humored caricature, not photorealistic and not flat vector art. Head and shoulders only, centered facing camera, consistent medium-close camera distance, full hairstyle and shoulders visible with generous clear margin around the head for a circular crop. Square composition. Plain deep midnight teal background, soft studio key light and subtle warm gold rim light. Formal simple clothing, no props, no text, no logo, no watermark, no flag, no campaign symbols, no other people. Preserve the specified natural skin tone. Subject: a wholly invented adult Brazilian woman aged 30 to 45, fair skin, shoulder length wavy chestnut hair, friendly composed smile, plain navy formal blazer and light cream blouse.",
+      "origem": "image_gen",
+      "originalForaDoRepositorio": "/workspace/scratch/b5d88ca1688d/generated_images/exec-4ef6c1a5-32ba-4cd1-8c85-94ccff79739c.png",
+      "aplicado": "public/rostos/genericos/feminino-1.webp",
+      "revisaoVisual": {
+        "estado": "aprovado",
+        "estilo": "Retrato 3D cinematográfico, cabeça e ombros, fundo verde-petróleo e luz dourada.",
+        "composicao": "Rosto central, cabelo completo, margem superior e ombros visíveis; adequado a máscara circular.",
+        "semTextoLogosBandeiras": true,
+        "identidade": "Fictícia, sem referência de pessoa real.",
+        "corPelePreservada": true
+      },
+      "original": {
+        "sha256": "940cf7b29faf1d22fff399114ac444aac00bc2f46021674ac0bcfe59a9bd9cc3",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "bytes": 2211389
+      },
+      "exportado": {
+        "sha256": "4adc773512a0cdb3b232926000ad90d257a26e2fefe5adaeb8587b00c360053c",
+        "dimensoes": [
+          384,
+          384
+        ],
+        "bytes": 11446
+      }
+    },
+    {
+      "id": "feminino-2",
+      "descricao": "a wholly invented adult Brazilian woman aged 35 to 50, medium brown skin, dark black curly shoulder length hair, warm friendly composed expression, plain navy formal blazer and light cream blouse",
+      "promptExato": "Use case: stylized-concept. Asset type: profile portrait for República, a Brazilian strategy game. Generate one original fictional adult character, NOT a known politician, NOT an existing real person's face, and not inspired by any recognizable public figure. High quality polished 3D animated feature film character portrait, friendly gently exaggerated head, warm expressive eyes, smooth sculpted facial features, believable dimensional skin and hair, respectful good humored caricature, not photorealistic and not flat vector art. Head and shoulders only, centered facing camera, consistent medium-close camera distance, full hairstyle and shoulders visible with generous clear margin around the head for a circular crop. Square composition. Plain deep midnight teal background, soft studio key light and subtle warm gold rim light. Formal simple clothing, no props, no text, no logo, no watermark, no flag, no campaign symbols, no other people. Preserve the specified natural skin tone. Subject: a wholly invented adult Brazilian woman aged 35 to 50, medium brown skin, dark black curly shoulder length hair, warm friendly composed expression, plain navy formal blazer and light cream blouse.",
+      "origem": "image_gen",
+      "originalForaDoRepositorio": "/workspace/scratch/b5d88ca1688d/generated_images/exec-87d8504d-7e07-4937-8bc4-7249965ab7cd.png",
+      "aplicado": "public/rostos/genericos/feminino-2.webp",
+      "revisaoVisual": {
+        "estado": "aprovado",
+        "estilo": "Retrato 3D cinematográfico, cabeça e ombros, fundo verde-petróleo e luz dourada.",
+        "composicao": "Rosto central, cabelo completo, margem superior e ombros visíveis; adequado a máscara circular.",
+        "semTextoLogosBandeiras": true,
+        "identidade": "Fictícia, sem referência de pessoa real.",
+        "corPelePreservada": true
+      },
+      "original": {
+        "sha256": "17ee0cd47b7a64bc45cea032a7f22bd4e6746b40d60fe9cf8631da13fb1cfa23",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "bytes": 2165734
+      },
+      "exportado": {
+        "sha256": "6ed19c709938717f924ca1da2373207fa179a30cc8abe894bf11cd9449e35784",
+        "dimensoes": [
+          384,
+          384
+        ],
+        "bytes": 11600
+      }
+    },
+    {
+      "id": "feminino-3",
+      "descricao": "a wholly invented adult Brazilian woman aged 50 to 65, dark brown skin, short natural curly hair with subtle silver strands, dignified friendly smile, plain navy formal blazer and light cream blouse",
+      "promptExato": "Use case: stylized-concept. Asset type: profile portrait for República, a Brazilian strategy game. Generate one original fictional adult character, NOT a known politician, NOT an existing real person's face, and not inspired by any recognizable public figure. High quality polished 3D animated feature film character portrait, friendly gently exaggerated head, warm expressive eyes, smooth sculpted facial features, believable dimensional skin and hair, respectful good humored caricature, not photorealistic and not flat vector art. Head and shoulders only, centered facing camera, consistent medium-close camera distance, full hairstyle and shoulders visible with generous clear margin around the head for a circular crop. Square composition. Plain deep midnight teal background, soft studio key light and subtle warm gold rim light. Formal simple clothing, no props, no text, no logo, no watermark, no flag, no campaign symbols, no other people. Preserve the specified natural skin tone. Subject: a wholly invented adult Brazilian woman aged 50 to 65, dark brown skin, short natural curly hair with subtle silver strands, dignified friendly smile, plain navy formal blazer and light cream blouse.",
+      "origem": "image_gen",
+      "originalForaDoRepositorio": "/workspace/scratch/b5d88ca1688d/generated_images/exec-a6a42f12-7758-4bd0-9d7d-6c324d15ffed.png",
+      "aplicado": "public/rostos/genericos/feminino-3.webp",
+      "revisaoVisual": {
+        "estado": "aprovado",
+        "estilo": "Retrato 3D cinematográfico, cabeça e ombros, fundo verde-petróleo e luz dourada.",
+        "composicao": "Rosto central, cabelo completo, margem superior e ombros visíveis; adequado a máscara circular.",
+        "semTextoLogosBandeiras": true,
+        "identidade": "Fictícia, sem referência de pessoa real.",
+        "corPelePreservada": true
+      },
+      "original": {
+        "sha256": "f708a1dfd99f33f64ccd05d98e44c8ffbd77f8bbaed99aeab1002b87c6331ffc",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "bytes": 2165558
+      },
+      "exportado": {
+        "sha256": "33393dde22ec91d4804b59cdd28b5535374c3bf2784d1f629acfb9fb4a5ad8b2",
+        "dimensoes": [
+          384,
+          384
+        ],
+        "bytes": 10432
+      }
+    }
+  ],
+  "bytesTotaisExportados": 62624
+}

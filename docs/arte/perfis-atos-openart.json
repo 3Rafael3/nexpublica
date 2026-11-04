@@ -1,0 +1,242 @@
+{
+  "projeto": "República",
+  "data": "2026-11-03",
+  "provedor": "OpenArt",
+  "projectId": "LwIltvmPAk5kVeW49kss",
+  "importacao": {
+    "estado": "bloqueada",
+    "evidencia": [
+      "Download de retrato gerado retornou HTTP 403, corpo error code: 1010",
+      "Cloud Browser retornou net::ERR_BLOCKED_BY_CLIENT no CDN"
+    ],
+    "nota": "Seis retratos e duas cenas concluídos no OpenArt; importação e revisão ainda bloqueadas. Não publicar URLs remotas sem revisão. Retratos 3D locais anteriores à solicitação de exclusividade do OpenArt são apenas fallback temporário na prévia de trabalho."
+  },
+  "geracoes": [
+    {
+      "id": "masculino-1",
+      "status": "COMPLETED",
+      "historyId": "qVMUYEWtecrtBIWh17YW",
+      "projectId": "LwIltvmPAk5kVeW49kss",
+      "capabilityId": "byte-plus-seedream-4-5:text2image",
+      "modelDisplayName": "Seedream 4.5",
+      "aspectRatio": "1:1",
+      "prompt": "Single character portrait for the Brazilian presidential simulation game República. Fictional adult Brazilian man age 30-40, light skin, short wavy brown hair, brown eyes, no beard. Respectful polished 3D animated feature-film caricature, expressive large head, natural proportions, rich realistic skin materials, clearly three-dimensional sculpted face. Head and shoulders, facing camera with calm confident gentle smile, navy suit and open white shirt, no tie. Plain deep teal studio background, warm soft golden rim light, premium cinematic soft lighting, centered face fully inside square frame, no text, no logos, no flags, no seals. Original imaginary character, no resemblance to a known politician or public figure. Consistent elegant character-design quality for a serious strategy game.",
+      "resolution": "2K",
+      "resources": [
+        {
+          "id": "Gm33SRwGH8QBO7uAebVI",
+          "mediaType": "image",
+          "url": "https://cdn.openart.ai/openart-ai/production/2026-11/create-image/user_3LWG8ryZXkni4Nzs0jJDYHZqCUz/021793753216901d3ceb3d471ce278cd568773b7d71d6399dfea2_0_1793753224654_4db17f51.jpeg",
+          "status": "completed",
+          "aspectRatio": "1:1",
+          "thumbnailUrl": "https://cdn.openart.ai/openart/thumbnail/production/2026-11/create-image/user_3LWG8ryZXkni4Nzs0jJDYHZqCUz/021793753216901d3ceb3d471ce278cd568773b7d71d6399dfea2_0_1793753227719_abb5e0a7.webp",
+          "metadata": {
+            "width": 2048,
+            "height": 2048,
+            "format": "jpeg"
+          }
+        }
+      ]
+    },
+    {
+      "id": "masculino-2",
+      "status": "COMPLETED",
+      "historyId": "uAjOmVdBaGgEMXnsmqqV",
+      "projectId": "LwIltvmPAk5kVeW49kss",
+      "prompt": "Single character portrait for the Brazilian presidential simulation game República. Fictional adult Brazilian man age 35-50, medium brown skin, short black hair, neatly trimmed short beard, brown eyes. Respectful polished 3D animated feature-film caricature, expressive large head, natural proportions, rich realistic skin materials, clearly three-dimensional sculpted face. Head and shoulders, facing camera with calm confident gentle smile, navy formal jacket and ivory blouse or shirt, no tie. Plain deep teal studio background, warm soft golden rim light, premium cinematic soft lighting, centered face fully inside square frame, no text, no logos, no flags, no seals. Original imaginary character, no resemblance to a known politician or public figure. Consistent elegant character-design quality for a serious strategy game.",
+      "modelDisplayName": "Seedream 4.5",
+      "resourceCount": 1,
+      "aspectRatio": "1:1",
+      "resolution": "2K",
+      "pollAfterSeconds": 5,
+      "capabilityId": "byte-plus-seedream-4-5:text2image",
+      "resources": [
+        {
+          "id": "AQeIO5pKCrjoCIL0oEs2",
+          "mediaType": "image",
+          "url": "https://cdn.openart.ai/openart-ai/production/2026-11/create-image/user_3LWG8ryZXkni4Nzs0jJDYHZqCUz/02179375332469675b38901b7d222b45cd0632cd2ab01718da9e0_0_1793753333518_bcd28788.jpeg",
+          "status": "completed",
+          "aspectRatio": "1:1",
+          "thumbnailUrl": "https://cdn.openart.ai/openart/thumbnail/production/2026-11/create-image/user_3LWG8ryZXkni4Nzs0jJDYHZqCUz/02179375332469675b38901b7d222b45cd0632cd2ab01718da9e0_0_1793753337343_f19cfb01.webp",
+          "metadata": {
+            "width": 2048,
+            "height": 2048,
+            "format": "jpeg"
+          }
+        }
+      ]
+    },
+    {
+      "id": "masculino-3",
+      "status": "COMPLETED",
+      "historyId": "rGG1ZYx23bJmTv3O6KcE",
+      "projectId": "LwIltvmPAk5kVeW49kss",
+      "prompt": "Single character portrait for the Brazilian presidential simulation game República. Fictional adult Brazilian man age 55-65, dark brown skin, short gray hair, clean shaven, brown eyes. Respectful polished 3D animated feature-film caricature, expressive large head, natural proportions, rich realistic skin materials, clearly three-dimensional sculpted face. Head and shoulders, facing camera with calm confident gentle smile, navy formal jacket and ivory blouse or shirt, no tie. Plain deep teal studio background, warm soft golden rim light, premium cinematic soft lighting, centered face fully inside square frame, no text, no logos, no flags, no seals. Original imaginary character, no resemblance to a known politician or public figure. Consistent elegant character-design quality for a serious strategy game.",
+      "modelDisplayName": "Seedream 4.5",
+      "resourceCount": 1,
+      "aspectRatio": "1:1",
+      "resolution": "2K",
+      "pollAfterSeconds": 5,
+      "capabilityId": "byte-plus-seedream-4-5:text2image",
+      "resources": [
+        {
+          "id": "Bbf0HVz4eaxyaMztGJLk",
+          "mediaType": "image",
+          "url": "https://cdn.openart.ai/openart-ai/production/2026-11/create-image/user_3LWG8ryZXkni4Nzs0jJDYHZqCUz/021793753333735e06db01f38fbb905edbc4e87c2816c5eda91ff_0_1793753341269_cafc1fde.jpeg",
+          "status": "completed",
+          "aspectRatio": "1:1",
+          "thumbnailUrl": "https://cdn.openart.ai/openart/thumbnail/production/2026-11/create-image/user_3LWG8ryZXkni4Nzs0jJDYHZqCUz/021793753333735e06db01f38fbb905edbc4e87c2816c5eda91ff_0_1793753344471_2c9bceaf.webp",
+          "metadata": {
+            "width": 2048,
+            "height": 2048,
+            "format": "jpeg"
+          }
+        }
+      ]
+    },
+    {
+      "id": "feminino-1",
+      "status": "COMPLETED",
+      "historyId": "SSuQzZeqKKv6hDs0hQH3",
+      "projectId": "LwIltvmPAk5kVeW49kss",
+      "prompt": "Single character portrait for the Brazilian presidential simulation game República. Fictional adult Brazilian woman age 30-45, light skin, shoulder-length wavy brown hair, brown eyes. Respectful polished 3D animated feature-film caricature, expressive large head, natural proportions, rich realistic skin materials, clearly three-dimensional sculpted face. Head and shoulders, facing camera with calm confident gentle smile, navy formal jacket and ivory blouse or shirt, no tie. Plain deep teal studio background, warm soft golden rim light, premium cinematic soft lighting, centered face fully inside square frame, no text, no logos, no flags, no seals. Original imaginary character, no resemblance to a known politician or public figure. Consistent elegant character-design quality for a serious strategy game.",
+      "modelDisplayName": "Seedream 4.5",
+      "resourceCount": 1,
+      "aspectRatio": "1:1",
+      "resolution": "2K",
+      "pollAfterSeconds": 5,
+      "capabilityId": "byte-plus-seedream-4-5:text2image",
+      "resources": [
+        {
+          "id": "9jBcYYgOEaLeopqofHH0",
+          "mediaType": "image",
+          "url": "https://cdn.openart.ai/openart-ai/production/2026-11/create-image/user_3LWG8ryZXkni4Nzs0jJDYHZqCUz/021793753341772c5f50319cb4d4388d7836967b82aebe5f46181_0_1793753349868_45af648b.jpeg",
+          "status": "completed",
+          "aspectRatio": "1:1",
+          "thumbnailUrl": "https://cdn.openart.ai/openart/thumbnail/production/2026-11/create-image/user_3LWG8ryZXkni4Nzs0jJDYHZqCUz/021793753341772c5f50319cb4d4388d7836967b82aebe5f46181_0_1793753352934_16fcf564.webp",
+          "metadata": {
+            "width": 2048,
+            "height": 2048,
+            "format": "jpeg"
+          }
+        }
+      ]
+    },
+    {
+      "id": "feminino-2",
+      "status": "COMPLETED",
+      "historyId": "PYR52EqW0Ujj0JMOrxPb",
+      "projectId": "LwIltvmPAk5kVeW49kss",
+      "prompt": "Single character portrait for the Brazilian presidential simulation game República. Fictional adult Brazilian woman age 35-50, medium brown skin, shoulder-length dark curly hair, brown eyes. Respectful polished 3D animated feature-film caricature, expressive large head, natural proportions, rich realistic skin materials, clearly three-dimensional sculpted face. Head and shoulders, facing camera with calm confident gentle smile, navy formal jacket and ivory blouse or shirt, no tie. Plain deep teal studio background, warm soft golden rim light, premium cinematic soft lighting, centered face fully inside square frame, no text, no logos, no flags, no seals. Original imaginary character, no resemblance to a known politician or public figure. Consistent elegant character-design quality for a serious strategy game.",
+      "modelDisplayName": "Seedream 4.5",
+      "resourceCount": 1,
+      "aspectRatio": "1:1",
+      "resolution": "2K",
+      "pollAfterSeconds": 5,
+      "capabilityId": "byte-plus-seedream-4-5:text2image",
+      "resources": [
+        {
+          "id": "tHAUpp9njVI8KzYB0fU2",
+          "mediaType": "image",
+          "url": "https://cdn.openart.ai/openart-ai/production/2026-11/create-image/user_3LWG8ryZXkni4Nzs0jJDYHZqCUz/0217937533507912b8720b6d986e81ce95e9b006de0a2cba9476e_0_1793753359817_d8b6220c.jpeg",
+          "status": "completed",
+          "aspectRatio": "1:1",
+          "thumbnailUrl": "https://cdn.openart.ai/openart/thumbnail/production/2026-11/create-image/user_3LWG8ryZXkni4Nzs0jJDYHZqCUz/0217937533507912b8720b6d986e81ce95e9b006de0a2cba9476e_0_1793753362935_93217296.webp",
+          "metadata": {
+            "width": 2048,
+            "height": 2048,
+            "format": "jpeg"
+          }
+        }
+      ]
+    },
+    {
+      "id": "feminino-3",
+      "status": "COMPLETED",
+      "historyId": "Fo1avunoP4nVh88TLdNh",
+      "projectId": "LwIltvmPAk5kVeW49kss",
+      "prompt": "Single character portrait for the Brazilian presidential simulation game República. Fictional adult Brazilian woman age 50-65, dark brown skin, short natural curly gray hair, brown eyes. Respectful polished 3D animated feature-film caricature, expressive large head, natural proportions, rich realistic skin materials, clearly three-dimensional sculpted face. Head and shoulders, facing camera with calm confident gentle smile, navy formal jacket and ivory blouse or shirt, no tie. Plain deep teal studio background, warm soft golden rim light, premium cinematic soft lighting, centered face fully inside square frame, no text, no logos, no flags, no seals. Original imaginary character, no resemblance to a known politician or public figure. Consistent elegant character-design quality for a serious strategy game.",
+      "modelDisplayName": "Seedream 4.5",
+      "resourceCount": 1,
+      "aspectRatio": "1:1",
+      "resolution": "2K",
+      "pollAfterSeconds": 5,
+      "capabilityId": "byte-plus-seedream-4-5:text2image",
+      "resources": [
+        {
+          "id": "pk9dGSHr6yYS1EECIS4n",
+          "mediaType": "image",
+          "url": "https://cdn.openart.ai/openart-ai/production/2026-11/create-image/user_3LWG8ryZXkni4Nzs0jJDYHZqCUz/02179375335882670c18af9f89e89788c62dbe222232361840ffe_0_1793753366247_136564ab.jpeg",
+          "status": "completed",
+          "aspectRatio": "1:1",
+          "thumbnailUrl": "https://cdn.openart.ai/openart/thumbnail/production/2026-11/create-image/user_3LWG8ryZXkni4Nzs0jJDYHZqCUz/02179375335882670c18af9f89e89788c62dbe222232361840ffe_0_1793753370652_9c3e23cb.webp",
+          "metadata": {
+            "width": 2048,
+            "height": 2048,
+            "format": "jpeg"
+          }
+        }
+      ]
+    },
+    {
+      "id": "despacho",
+      "status": "COMPLETED",
+      "historyId": "4S2VniVsYEplxP0afSZW",
+      "projectId": "LwIltvmPAk5kVeW49kss",
+      "capabilityId": "kling-3-omni:text2video",
+      "modelDisplayName": "Kling 3 Omni",
+      "aspectRatio": "16:9",
+      "prompt": "Five-second continuous cinematic 3D animated scene for the strategy game República, a fictional Brazilian presidency in 2027. An intimate close-up of a presidential working desk inside a modernist Brasilia office, polished warm wood, a dark green document folder, a fountain pen and an unmarked cream document. Camera frames the desk and forearms ONLY from a gentle first-person seated viewpoint. No face, no head, no identifiable public figure, no skin-dependent identity; formal dark navy suit sleeves at bottom of frame. The right hand naturally picks up the fountain pen, places it on the document and writes a short fluid unreadable signature while the other hand gently steadies the page; ends with pen lifting and the document remaining flat. One believable coherent physical action, correct hands and fingers, stable objects, restrained human timing, no waving, no teleporting, no reverse motion, no loop. Elegant 3D feature-animation materials, soft late-afternoon daylight, deep teal and warm gold palette, realistic reflections and soft contact shadows, restrained camera push-in, premium strategy-game cinematic quality. No captions, logos, readable writing, flags, stamps, floating portraits, interface, dramatic effects or archival footage. No audio. The shot illustrates the administrative act only, never implies a policy passed Congress.",
+      "resolution": "pro",
+      "resourceCount": 1,
+      "resources": [
+        {
+          "id": "YXdk37xDDm3P3KosVGbh",
+          "mediaType": "video",
+          "url": "https://cdn.openart.ai/openart-ai/production/2026-11/create-video/user_3LWG8ryZXkni4Nzs0jJDYHZqCUz/651c427b008b8f59a23355b445816700-6c2c3706-eeda-46b6-b019-013618f0ae52_1793753919229_59abda57.mp4",
+          "status": "completed",
+          "aspectRatio": "16:9",
+          "thumbnailUrl": "https://cdn.openart.ai/openart/thumbnail/production/2026-11/create-video/user_3LWG8ryZXkni4Nzs0jJDYHZqCUz/651c427b008b8f59a23355b445816700-6c2c3706-eeda-46b6-b019-013618f0ae52_1793753919229_59abda57_1793753923183_51441acc.webp",
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "duration": 5.041667,
+            "fps": 24,
+            "hasAudio": false
+          }
+        }
+      ],
+      "pollAfterSeconds": 10
+    },
+    {
+      "id": "pronunciamento",
+      "status": "COMPLETED",
+      "historyId": "jQD8rVXmdzUJ8DU1AWlp",
+      "projectId": "LwIltvmPAk5kVeW49kss",
+      "capabilityId": "kling-3-omni:text2video",
+      "modelDisplayName": "Kling 3 Omni",
+      "aspectRatio": "16:9",
+      "prompt": "Five-second continuous cinematic 3D animated scene for República, fictional Brazilian presidential simulation set in 2027. First-person presidential viewpoint behind a dark wooden lectern in a bright modernist office inspired by Brasilia: camera sits at the president's eye level, looking OVER the lectern toward two professional broadcast cameras and a few respectful anonymous out-of-focus press staff. No visible president's face or body, no identifiable public figures. A broadcast-camera tally light turns red, the operator finishes a small focus adjustment and stills, a subtle natural camera push-in. The presidential microphone and unmarked briefing pages remain in foreground. The shot communicates that a presidential address is beginning, not an empty architecture loop. Premium polished 3D animated feature film materials, restrained contemporary lighting, deep teal and warm gold visual palette, coherent believable physical movement. Single natural forward shot, no looping, reverse motion, rapid cuts, speech, captions, readable text, logos, floating avatar or player interface. No audio. No specific policy, endorsement or real-world declaration.",
+      "resolution": "pro",
+      "resourceCount": 1,
+      "resources": [
+        {
+          "id": "sL1yUUMU0xbuqDEFwerh",
+          "mediaType": "video",
+          "url": "https://cdn.openart.ai/openart-ai/production/2026-11/create-video/user_3LWG8ryZXkni4Nzs0jJDYHZqCUz/0181691cdf3404b1f8416845d5320a4c-6736ad20-ebee-48eb-aa57-ae49c2fb7b0e_1793753961317_5d17445a.mp4",
+          "status": "completed",
+          "aspectRatio": "16:9",
+          "thumbnailUrl": "https://cdn.openart.ai/openart/thumbnail/production/2026-11/create-video/user_3LWG8ryZXkni4Nzs0jJDYHZqCUz/0181691cdf3404b1f8416845d5320a4c-6736ad20-ebee-48eb-aa57-ae49c2fb7b0e_1793753961317_5d17445a_1793753964058_a5c82343.webp",
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "duration": 5.041667,
+            "fps": 24,
+            "hasAudio": false
+          }
+        }
+      ],
+      "pollAfterSeconds": 10
+    }
+  ]
+}

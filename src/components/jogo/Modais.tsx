@@ -1,20 +1,22 @@
 'use client';
+import Consequencias from './Consequencias';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Hemiciclo, Modal } from '@/components/ui/basicos';
 import { Caricatura } from '@/components/ui/Caricatura';
+import {menosMovimento} from '@/components/ui/anima';
 import FundoVideo from '@/components/ui/FundoVideo';
 import { ResultadoEleicao } from './Eleicao';
 import { ChipsEfeito } from './Telas';
 import {
-  bancadasDivididas, chanceGaveta, chanceGavetaSenado, congressoVotando, custoTeto, dataMes, f, impedimento, notaFinal, parlamento, previaMedida, previsao, primeiraVotacao,
-  type Autografo, type EstadoJogo, type FechamentoMes, type Tramitacao,
+  bancadasDivididas, chanceGaveta, chanceGavetaSenado, congressoVotando, custoTeto, dataMes, f, impedimento, notaFinal, parlamento, previaMedida, previsao,
+  type Autografo, type EstadoJogo, type FechamentoMes, type Tramitacao, type Etapa,
 } from '@/engine/jogo';
 import { RITOS, juridico, rotuloRisco } from '@/engine/processo';
 import type { Indicacao } from '@/engine/instituicoes';
 import { AREAS, GRUPOS, INSTR, M, MEDIDAS, P, type GrupoId, type Instrumento } from '@/engine/dados';
 import { DESPESAS, NOME_DESPESA, NOME_RECEITA, RECEITAS, type DespesaId, type ReceitaId } from '@/engine/economia';
 import { montarPropria, type ConfigPropria } from '@/engine/propria';
-import { probSim } from '@/engine/congresso';
+import { probSim, type ResultadoVotacao } from '@/engine/congresso';
 
 const sinal = (n: number, d = 2) => `${n > 0 ? '+' : n < 0 ? '−' : '±'}${f(Math.abs(n), d)}`;
 const cor = (n: number, bom: 1 | -1) => (Math.abs(n) < 0.01 ? 'muted' : n * bom > 0 ? 'up' : 'down');
@@ -63,7 +65,7 @@ function CriarProposta({ s, onCriar }: { s: EstadoJogo; onCriar: (cfg: ConfigPro
           {prev && <div><span>Chance no Congresso</span><b className="num">{Math.round(prev.camara.chance * prev.senado.chance * 100)}%</b></div>}
           <div><span>Aprovação</span><b style={{ fontSize: 12.5, textAlign: 'right' }}>{QUORUM_CURTO[tipo]}</b></div>
         </div>
-        <ChipsEfeito ef={p.medida.ef} />
+        <ChipsEfeito ef={p.medida.ef} pibNominal={s.econ.pibNominal} />
         <p className="muted" style={{ fontSize: 12.5 }}>{p.juridico.motivo}</p>
         {p.avisos.map((a) => <p key={a} className="down" style={{ fontSize: 12.5 }}>{a}</p>)}
       </div>}
@@ -74,21 +76,34 @@ function CriarProposta({ s, onCriar }: { s: EstadoJogo; onCriar: (cfg: ConfigPro
   );
 }
 
-export function Catalogo({ s, onFechar, onAssinar, onCriar, areaInicial = 'Todas' }: { s: EstadoJogo; onFechar: () => void; onAssinar: (id: string) => void; onCriar?: (cfg: ConfigPropria) => void; areaInicial?: string }) {
+export function Catalogo({ s, onFechar, onAssinar, onCriar, areaInicial = 'Todas', erroGestao }: { s: EstadoJogo; onFechar: () => void; onAssinar: (id: string) => void; onCriar?: (cfg: ConfigPropria) => void; areaInicial?: string; erroGestao?:string }) {
   const [area, setArea] = useState<string>(areaInicial);
   const [sel, setSel] = useState<string | null>(null);
+  const [busca, setBusca] = useState('');
+  const [instrumento, setInstrumento] = useState('Todos');
+  const [somenteDisponiveis, setSomenteDisponiveis] = useState(false);
+  const [confirmando, setConfirmando] = useState<string | null>(null);
   const proprias = (s.propostas ?? []).map((p) => p.medida);
-  const lista = [...MEDIDAS, ...proprias].filter((m) => area === 'Todas' || m.a === area);
+  const normalizar = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const lista = [...MEDIDAS, ...proprias].filter((m) => (area === 'Todas' || m.a === area)
+    && (instrumento === 'Todos' || m.tipo === instrumento)
+    && normalizar(`${m.n} ${m.d}`).includes(normalizar(busca.trim()))
+    && (!somenteDisponiveis || impedimento(s, m.id) == null));
   const previa = useMemo(() => (sel ? previaMedida(s, sel) : null), [s, sel]);
   return (
-    <Modal onFechar={onFechar}>
+    <Modal onFechar={onFechar} onVoltar={confirmando?()=>setConfirmando(null):sel?()=>setSel(null):undefined} rotulo="Preparar despacho presidencial">
       <div className="between" style={{ alignItems: 'flex-start' }}>
-        <div><div className="lbl">Medida do mês · {dataMes(s.mes)}</div><h2 style={{ marginTop: 6 }}>O que o governo assina?</h2></div>
+        <div><div className="lbl">Despacho presidencial · {dataMes(s.mes)}</div><h2 style={{ marginTop: 6 }}>O que o governo assina?</h2></div>
         <button className="xbtn" onClick={onFechar} aria-label="Fechar">✕</button>
       </div>
-      <div className="fchips">{[...AREAS, ...(proprias.length ? ['Propostas próprias'] : [])].map((a) => <button key={a} className="fchip" aria-pressed={area === a} onClick={() => { setArea(a); setSel(null); }}>{a}</button>)}</div>
+      <p className="muted catalogo-intro">Explore as propostas e revise custo, apoio e consequências antes de assinar.</p>
+      {erroGestao&&<p role="alert" className="erro">{erroGestao}</p>}
+      <div className="catalogo-busca"><div className="campo-f"><label htmlFor="buscar-medida">Buscar proposta</label><input id="buscar-medida" type="search" placeholder="Ex.: saúde, imposto, segurança…" value={busca} onChange={(e) => { setBusca(e.target.value); setSel(null); setConfirmando(null); }} /></div><div className="campo-f"><label htmlFor="tipo-medida">Instrumento</label><select id="tipo-medida" value={instrumento} onChange={(e) => { setInstrumento(e.target.value); setSel(null); setConfirmando(null); }}><option>Todos</option>{Object.entries(INSTR).map(([id, m]) => <option key={id} value={id}>{m.nome}</option>)}</select></div></div>
+      <div className="catalogo-contagem"><span aria-live="polite">{lista.length} {lista.length === 1 ? 'proposta encontrada' : 'propostas encontradas'}</span><label><input type="checkbox" checked={somenteDisponiveis} onChange={(e) => { setSomenteDisponiveis(e.target.checked); setSel(null); }} /> Disponíveis neste mês</label></div>
+      <div className="fchips">{[...AREAS, ...(proprias.length ? ['Propostas próprias'] : [])].map((a) => <button key={a} className="fchip" aria-pressed={area === a} onClick={() => { setArea(a); setSel(null); setConfirmando(null); }}>{a}</button>)}</div>
       {onCriar && <CriarProposta s={s} onCriar={onCriar} />}
-      <div className="stack" style={{ gap: 8 }}>
+      {!lista.length && <div className="catalogo-vazio"><h3>Nenhuma proposta com esses filtros</h3><p>Tente outro termo ou explore todas as áreas.</p><button className="btn ghost" onClick={() => { setBusca(''); setArea('Todas'); setInstrumento('Todos'); setSomenteDisponiveis(false); }}>Limpar filtros</button></div>}
+      <div className="stack" style={{ gap: 12 }}>
         {lista.map((m) => {
           const imp = impedimento(s, m.id);
           const bloq = imp != null;
@@ -99,8 +114,8 @@ export function Catalogo({ s, onFechar, onAssinar, onCriar, areaInicial = 'Todas
           const rito = RITOS[m.tipo];
           const chance = prev ? prev.camara.chance * prev.senado.chance : null;
           return (
-            <div key={m.id} className="medc" aria-expanded={aberto} style={{ opacity: bloq ? 0.45 : 1 }}>
-              <button style={{ textAlign: 'left', display: 'flex', flexDirection: 'column', gap: 5, width: '100%' }} disabled={bloq} onClick={() => setSel(aberto ? null : m.id)} aria-expanded={aberto}>
+            <div key={m.id} className={`medc ${aberto ? 'aberta' : ''}`} aria-expanded={aberto} style={{ opacity: bloq ? 0.45 : 1 }}>
+              <button style={{ textAlign: 'left', display: 'flex', flexDirection: 'column', gap: 5, width: '100%' }} disabled={bloq} onClick={() => { setSel(aberto ? null : m.id); setConfirmando(null); }} aria-expanded={aberto}>
                 <span className="between" style={{ width: '100%' }}><span className="t">{m.n}</span><span className={`pill ${m.tipo}`}>{m.tipo}</span></span>
                 <span className="muted" style={{ fontSize: 13.5 }}>{imp ?? m.d}</span>
               </button>
@@ -131,8 +146,9 @@ export function Catalogo({ s, onFechar, onAssinar, onCriar, areaInicial = 'Todas
                   ) : null; })()}
                   {(m.tipo === 'PEC' || m.tipo === 'PLP') && s.mes < 12 && <p className="up" style={{ fontSize: 13 }}>Lua de mel: até dezembro de 2027 o Congresso dá apoio extra a reformas.</p>}
                   {(chanceGaveta(s, m.tipo) > 0.1 || chanceGavetaSenado(s, m.tipo) > 0.1) && <p className="muted" style={{ fontSize: 13 }}>Chance de ficar sem pauta: <b className="num">{Math.round(chanceGaveta(s, m.tipo) * 100)}%</b> na Câmara ({s.presCamara.p}) e <b className="num">{Math.round(chanceGavetaSenado(s, m.tipo) * 100)}%</b> no Senado ({s.presSenado.p}).</p>}
-                  <ChipsEfeito ef={m.ef} />
-                  <button className="btn gold wide" onClick={() => onAssinar(m.id)}>{m.tipo === 'Decreto' || m.tipo === 'MP' ? 'Assinar' : 'Assinar e articular os votos'}</button>
+                  <ChipsEfeito ef={m.ef} pibNominal={s.econ.pibNominal} />
+                  {confirmando === m.id ? <div className="confirmacao-decisao"><span className="lbl">Revisão final</span><b>{m.n}</b><p>{m.tipo === 'Decreto' || m.tipo === 'MP' ? 'A assinatura publica a medida e ocupa um compromisso da agenda estratégica.' : 'O protocolo ocupa um compromisso da agenda estratégica. O projeto continua no Congresso entre as rodadas; seus efeitos aguardam a conclusão do rito.'}</p><button className="btn gold wide" onClick={() => onAssinar(m.id)}>Confirmar assinatura</button><button className="btn ghost wide" onClick={() => setConfirmando(null)}>Voltar à proposta</button></div>
+                    : <button className="btn gold wide" onClick={() => setConfirmando(m.id)}>Revisar e assinar {m.tipo === 'Decreto' ? 'decreto' : m.tipo === 'MP' ? 'medida provisória' : 'proposta'}</button>}
                 </>
               )}
             </div>
@@ -144,7 +160,7 @@ export function Catalogo({ s, onFechar, onAssinar, onCriar, areaInicial = 'Todas
 }
 
 /* ===================== ARTICULAÇÃO ===================== */
-export function Articulacao({ s, id, onEmenda, onVotar, onRetirar }: { s: EstadoJogo; id: string; onEmenda: (p: string) => void; onVotar: () => void; onRetirar: () => void }) {
+export function Articulacao({ s, id, onEmenda, onVotar, onRetirar, onFechar }: { s: EstadoJogo; id: string; onEmenda: (p: string) => void; onVotar: () => void; onRetirar: () => void; onFechar?:()=>void }) {
   const m = M[id];
   const tipo = m.tipo as Instrumento;
   const prev = previsao(s, m.ideo, tipo);
@@ -154,7 +170,7 @@ export function Articulacao({ s, id, onEmenda, onVotar, onRetirar }: { s: Estado
   const cores = useCallback((i: number) => (probs[i] > 0.62 ? 'var(--sim)' : probs[i] < 0.38 ? 'var(--nao)' : 'var(--abst)'), [probs]);
   const chance = prev.camara.chance * prev.senado.chance;
   return (
-    <Modal>
+    <Modal onFechar={onFechar} rotulo="Articulação do projeto">
       <div className="between" style={{ alignItems: 'flex-start' }}>
         <div><div className="lbl">Articulação · antes do plenário</div><h2 style={{ marginTop: 6 }}>{m.n}</h2></div>
         <span className={`pill ${m.tipo}`}>{m.tipo}</span>
@@ -186,18 +202,35 @@ export function Articulacao({ s, id, onEmenda, onVotar, onRetirar }: { s: Estado
 
 /* ===================== VOTAÇÃO ===================== */
 const NOME_VOTO = { s: 'SIM', n: 'NÃO', a: 'abstenção', x: 'ausente' } as const;
+/** Reproduz todas as votações já calculadas pelo motor, em ordem, sem sortear resultados novos. */
 export function Votacao({ s, titulo, sub, t, onFim }: { s: EstadoJogo; titulo: string; sub?: string; t: Tramitacao; onFim: () => void }) {
-  const r = primeiraVotacao(t)!;
+  const etapas = t.etapas.filter((e): e is Etapa & { r: ResultadoVotacao } => !!e.r);
+  const [passo, setPasso] = useState(0);
+  const [origem, setOrigem] = useState(t);
+  if (origem !== t) { setOrigem(t); setPasso(0); }
+  const atual = etapas[passo] ?? etapas[0];
+  if (!atual) return <Modal rotulo="Resultado da tramitação"><h2>{titulo}</h2><p>{t.rotulo}</p><button className="btn gold" onClick={onFim}>Continuar</button></Modal>;
+  const ultima = passo >= etapas.length - 1;
+  return <ContagemVotacao key={`${s.rng}:${passo}:${atual.nome}`} s={s} titulo={titulo} sub={sub} t={t} r={atual.r} nomeEtapa={atual.nome}
+    passo={passo} total={etapas.length} ultima={ultima} proxima={etapas[passo + 1]?.nome}
+    onContinuar={ultima ? onFim : () => setPasso((i) => i + 1)} />;
+}
+
+function ContagemVotacao({ s, titulo, sub, t, r, nomeEtapa, passo, total, ultima, proxima, onContinuar }: {
+  s: EstadoJogo; titulo: string; sub?: string; t: Tramitacao; r: ResultadoVotacao; nomeEtapa: string;
+  passo: number; total: number; ultima: boolean; proxima?: string; onContinuar: () => void;
+}) {
   const casa = r.casa;
   const N = casa === 'camara' ? 513 : 81;
   const parl = casa === 'camara' ? parlamento(s).dep : parlamento(s).sen;
   const votos = r.votos;
-  const ordem = useMemo(() => votos.map((_, i) => i).sort(() => Math.random() - 0.5), [votos]);
+  // Ordem visual estável; os votos continuam sendo os já calculados pelo motor.
+  const ordem = useMemo(() => votos.map((_, i) => i).sort((a,b)=>(a*73%N)-(b*73%N)), [votos,N]);
   const [idx, setIdx] = useState(0);
   const [tip, setTip] = useState('');
   const raf = useRef(0);
   useEffect(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setIdx(N); return; }
+    if (menosMovimento()) { setIdx(N); return; }
     const inicio = setTimeout(() => {
       const passo = () => { setIdx((i) => { const n = Math.min(N, i + (N > 200 ? 7 : 2)); if (n < N) raf.current = requestAnimationFrame(passo); return n; }); };
       raf.current = requestAnimationFrame(passo);
@@ -210,14 +243,18 @@ export function Votacao({ s, titulo, sub, t, onFim }: { s: EstadoJogo; titulo: s
   const cores = useCallback((i: number) => (mostrados.has(i) ? (votos[i] === 's' ? 'var(--sim)' : votos[i] === 'n' ? 'var(--nao)' : votos[i] === 'a' ? 'var(--abst)' : 'var(--line2)') : 'var(--vazio)'), [mostrados, votos]);
   const fim = idx >= N;
   const secreto = r.quorum.secreto;
-  const primeira = t.etapas.find((e) => e.r === r)!;
   return (
-    <Modal>
-      <div><div className="lbl" style={{ color: 'var(--red)' }}>● {t.tipo === 'IMP' || t.tipo === 'DEN' ? 'Votação histórica' : 'Em votação'}</div><h2 style={{ marginTop: 6 }}>{titulo}</h2><div className="muted" style={{ fontSize: 13, marginTop: 4 }}>{sub ? `${sub} · ` : ''}{primeira.nome} · {r.quorum.rotulo}</div></div>
+    <Modal rotulo={`Votação simulada · ${nomeEtapa}`}>
+      <div className="votacao-progresso"><span className="pill">{casa === 'camara' ? 'Câmara dos Deputados · 513 cadeiras' : 'Senado Federal · 81 cadeiras'}</span><span className="num">Etapa {passo + 1} de {total}</span></div>
+      <div><div className="lbl" style={{ color: 'var(--red)' }}>● {t.tipo === 'IMP' || t.tipo === 'DEN' ? 'Votação histórica' : 'Em votação'}</div><h2 style={{ marginTop: 6 }}>{titulo}</h2><div className="muted" style={{ fontSize: 13, marginTop: 4 }}>{sub ? `${sub} · ` : ''}{nomeEtapa} · {r.quorum.rotulo}</div></div>
+      <div className="apuracao-progresso"><div><span>{fim?'Contagem concluída':'Registrando os votos'}</span><b className="num">{idx} / {N}</b></div><div className="apuracao-trilho" role="progressbar" aria-label="Votos registrados" aria-valuenow={idx} aria-valuemin={0} aria-valuemax={N}><i style={{width:`${idx/N*100}%`}}/></div></div>
       <Hemiciclo n={N} cores={cores} rotulo={fim ? String(cont.s) : String(N - idx)} sub={fim ? 'votos sim' : 'faltam votar'} versao={idx} onToque={fim && !secreto ? (i) => { const d = parl[i]; setTip(`${d.nome} (${d.p}-${d.uf}) · ${NOME_VOTO[votos[i]]}`); } : undefined} />
-      <div className="placar"><div className="s"><b>{cont.s}</b><span className="lbl">Sim</span></div><div className="n"><b>{cont.n}</b><span className="lbl">Não</span></div><div className="a"><b>{cont.a}</b><span className="lbl">Abst.</span></div></div>
+      <div className="placar"><div className="s"><b>{cont.s}</b><span className="lbl">Sim</span></div><div className="n"><b>{cont.n}</b><span className="lbl">Não</span></div><div className="a"><b>{cont.a}</b><span className="lbl">Abst.</span></div><div><b>{cont.x}</b><span className="lbl">Ausentes</span></div></div>
+      {!secreto&&idx>0&&<ol className="votos-recentes" aria-label="Votos recém-contados" aria-live="off">{ordem.slice(Math.max(0,idx-3),idx).map(i=><li key={i}><span><b>{parl[i].nome}</b><small>{parl[i].p} · {parl[i].uf}</small></span><strong className={`voto-${votos[i]}`}>{NOME_VOTO[votos[i]]}</strong></li>)}</ol>}
       <div className="tip">{tip || (fim ? (secreto ? 'Votação secreta: os votos individuais não são divulgados.' : `Toque num${casa === 'camara' ? ' deputado' : ' senador'} para ver o voto.`) : `Faltam ${N - idx} ${casa === 'camara' ? 'deputados' : 'senadores'}.`)}</div>
-      {fim && (
+      <p className="dim" style={{ fontSize: 12 }}>Votos simulados pelo jogo. Não representam votos, declarações ou compromissos reais dos parlamentares.</p>
+      {fim && !ultima && <div className={`resultado resultado-etapa ${r.aprovada ? 'ok' : 'no'}`}>{r.aprovada ? 'Aprovada nesta etapa' : 'Rejeitada nesta etapa'} · {r.sim} sim / {r.nao} não</div>}
+      {fim && ultima && (
         <>
           <div className="etapas">{t.etapas.map((e, i) => (
             <div className="etapa" key={i}>
@@ -230,7 +267,7 @@ export function Votacao({ s, titulo, sub, t, onFim }: { s: EstadoJogo; titulo: s
         </>
       )}
       <div className="row" style={{ justifyContent: 'flex-end' }}>
-        {!fim ? <button className="btn ghost" onClick={() => { cancelAnimationFrame(raf.current); setIdx(N); }}>Pular contagem</button> : <button className="btn gold" onClick={onFim} autoFocus>Continuar</button>}
+        {!fim ? <button className="btn ghost" onClick={() => { cancelAnimationFrame(raf.current); setIdx(N); }}>Pular contagem</button> : <button className="btn gold" onClick={onContinuar}>{ultima ? t.rotulo==='ETAPA APROVADA'?'Concluir etapa':'Concluir tramitação' : `Acompanhar ${proxima}`}</button>}
       </div>
     </Modal>
   );
@@ -244,10 +281,10 @@ export function Sancao({ s, a, onDecidir, onDepois }: { s: EstadoJogo; a: Autogr
   const origem = a.origem === 'governo' ? 'Projeto do governo' : a.origem === 'mp' ? 'Projeto de lei de conversão de MP' : 'Projeto de iniciativa do Congresso';
   const toggle = (id: string) => setVet((v) => (v.includes(id) ? v.filter((x) => x !== id) : [...v, id]));
   return (
-    <Modal>
+    <Modal onFechar={onDepois} rotulo="Sanção ou veto">
       <div><div className="lbl">Sanção ou veto · art. 66</div><h2 style={{ marginTop: 6 }}>{a.titulo}</h2><div className="muted" style={{ fontSize: 13, marginTop: 4 }}>{origem} · prazo de 15 dias úteis, até {prazo}. Sem decisão, vale a sanção tácita.</div></div>
       <p className="muted" style={{ fontSize: 14 }}>{a.d}</p>
-      {a.ef && <ChipsEfeito ef={a.ef} />}
+      {a.ef && <ChipsEfeito ef={a.ef} pibNominal={s.econ.pibNominal} />}
       {a.inconst && <p style={{ fontSize: 13 }}><b>AGU:</b> <span className="muted">{a.inconst}</span></p>}
       {a.acrescimos.length > 0 ? (
         <div className="stack" style={{ gap: 8 }}>
@@ -256,7 +293,7 @@ export function Sancao({ s, a, onDecidir, onDepois }: { s: EstadoJogo; a: Autogr
             <label key={d.id} className={`opt disp${vet.includes(d.id) ? ' vetado' : ''}`}>
               <span className="row" style={{ gap: 10, flexWrap: 'nowrap', alignItems: 'flex-start' }}>
                 <input type="checkbox" checked={vet.includes(d.id)} onChange={() => toggle(d.id)} style={{ marginTop: 4 }} />
-                <span className="stack" style={{ gap: 4 }}><b>{d.t}</b><small>{d.d}</small>{d.inconst && <small className="down">AGU recomenda vetar: {d.inconst}</small>}<ChipsEfeito ef={d.ef} /></span>
+                <span className="stack" style={{ gap: 4 }}><b>{d.t}</b><small>{d.d}</small>{d.inconst && <small className="down">AGU recomenda vetar: {d.inconst}</small>}<ChipsEfeito ef={d.ef} pibNominal={s.econ.pibNominal} /></span>
               </span>
             </label>
           ))}
@@ -313,9 +350,10 @@ export function Resumo({ s, fech, onFechar }: { s: EstadoJogo; fech: FechamentoM
   const mov = GRUPOS.map((g) => ({ g, d: s.op.ag[g.id] - fech.antes.ag[g.id] })).filter((x) => Math.abs(x.d) >= 1).sort((p, q) => Math.abs(q.d) - Math.abs(p.d)).slice(0, 4);
   const news = s.feed.filter((i) => i.mes === fech.fechado && i.k === 'm').slice(0, 3);
   return (
-    <Modal>
+    <Modal onFechar={onFechar} rotulo="Resumo da rodada">
       <div><div className="lbl">Fechamento do mês</div><h2 style={{ marginTop: 6 }}>{dataMes(fech.fechado).replace(/^./, (c) => c.toUpperCase())}</h2></div>
       <div className="deltas">{L.map(([n, d, c, b]) => <div key={n}><span>{n}</span><b className={`num ${cor(d, b)}`}>{sinal(d, c)}</b></div>)}</div>
+      {s.ultimoBalanco?.mes===fech.fechado&&<details className="help"><summary>Entender resultados, decisões e defasagens</summary><Consequencias b={s.ultimoBalanco}/></details>}
       {fech.explicacao.length > 0 && <div><div className="lbl" style={{ marginBottom: 6 }}>Por que a aprovação mudou</div><div className="chips-row">{fech.explicacao.slice(0, 4).map((x) => <span key={x.fator} className={`chipg ${x.delta > 0 ? 'g' : 'p'}`}>{sinal(x.delta, 1)} {x.nome}</span>)}</div></div>}
       {mov.length > 0 && <div><div className="lbl" style={{ marginBottom: 6 }}>Quem sentiu</div><div className="chips-row">{mov.map((x) => <span key={x.g.id} className={`chipg ${x.d > 0 ? 'g' : 'p'}`}>{sinal(x.d, 0)} {x.g.nome}</span>)}</div></div>}
       {fech.copom && <p>Copom: Selic {fech.copom.para < fech.copom.de ? 'cai para' : fech.copom.para > fech.copom.de ? 'sobe para' : 'fica em'} <b className="num">{f(fech.copom.para, 2)}%</b>. {fech.copom.motivo}.</p>}
@@ -338,7 +376,7 @@ export function Final({ s, onNovo, onLista }: { s: EstadoJogo; onNovo: () => voi
     : u?.sucessor ? (u.venceu ? `Seu sucessor venceu${turno}, com ${f(s.fim!.pct!)}%` : `Seu campo perdeu${turno}: ${f(s.fim!.pct!)}%`)
     : s.fim!.tipo === 'eleito' ? `Reeleito${turno} com ${f(s.fim!.pct!)}% dos votos válidos` : `Derrotado${turno}: ${f(s.fim!.pct!)}% dos votos válidos`;
   return (
-    <Modal>
+    <Modal onFechar={onLista} rotulo="Resultado do mandato">
       <div className="final-img" style={{ ['--img' as string]: `url(/arte/${s.fim!.tipo === 'impeachment' ? 'congresso' : 'eleicao'}.webp)` }} aria-hidden="true">
         <FundoVideo src={`/arte/video/${s.fim!.tipo === 'impeachment' ? 'congresso' : 'eleicao'}.mp4`} poster={`/arte/${s.fim!.tipo === 'impeachment' ? 'congresso' : 'eleicao'}.webp`} />
       </div>

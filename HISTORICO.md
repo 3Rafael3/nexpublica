@@ -1,7 +1,135 @@
 # Histórico do projeto
 
+## 2026-11-03 · Ciclo narrativo e gabinete compacto — rascunho
+- Agora, Gabinete IA e Indicadores em áreas preservadas; histórico de pareceres e detalhes recolhidos. Doca de uma faixa no celular e acontecimento mensal antes dos relatórios.
+- Narrativa generativa por mês, com memória de decisões, vozes dos titulares, cenário e balanço anterior. Efeitos e índices continuam no motor; sem novos sorteios ou deltas executáveis vindos da IA.
+- Endpoint autenticado, operação mensal estável, cache assinado e um slot de repetição manual. Reutiliza RLS/reserva/cotas existentes; fallback explícito quando a IA não estiver disponível.
+- Rótulos de ajuda emergencial não fixam uma quantia nominal diferente da verba calculada pelo PIB.
+- Geração real testada com GPT-6 Astra. Ativação de IA na prévia da Vercel e importação das seis imagens/dois vídeos concluídos no OpenArt permanecem pendentes; ver docs/CICLO-NARRATIVO.md e docs/PERFIS-E-CENAS.md.
+
+## 2026-11-03 · Perfis 3D, números e cenas por ato — rascunho
+- Removido o fallback SVG: nomes personalizados, perfis de conta e personagens sem imagem dedicada usam retratos 3D estáveis. Gênero e variação dos saves preservados.
+- Instrument Sans com números tabulares em indicadores, placares e gráficos, atendendo à mudança de tipografia solicitada.
+- Registro da posse e do pronunciamento separado da galeria. Player automático de uma passagem, com pausa/repetição, sem retrato sobreposto e respeitando movimento reduzido/economia de dados. Recibos de despacho preparados para cena própria.
+- Seis retratos e duas cenas solicitados no OpenArt. Download bloqueado por HTTP 403 e ERR_BLOCKED_BY_CLIENT; mídias novas não inseridas no registro de publicadas. Coleção 3D anterior mantida apenas como fallback provisório na prévia, com origem explícita. Substituição OpenArt pendente; ver docs/PERFIS-E-CENAS.md.
+
+## 2026-11-03 · Governo vivo e elenco ampliado
+- Gabinete com presidente jogável, ambiente em vídeo opcional e acesso ao conselho: titulares vêm do mandato e não de nomes inventados na interface. Fichas de pasta não executam reuniões nem fazem chamadas de IA.
+- Recibo visual após despacho bem-sucedido, com assinatura ilustrativa, carimbo de protocolo/edição e caminho institucional. Não confunde projeto protocolado com lei aprovada nem repete efeitos.
+- Mapa com zoom animado na UF, prioridades e programas direcionados, atualização de governador e indicação explícita do que ainda está em tramitação. Não representa obras entregues.
+- Votação com progresso, últimos votos contados e resultado por etapa; ordem visual determinística sem sorteio adicional. Voto secreto não revela nomes ou votos individuais.
+- Imprensa editorial com filtros e galeria pesquisável de 28 retratos. Oito novos personagens verificados na Câmara em 2026; Boulos e Nikolas ficaram mais visíveis, sem duplicação cadastral. Siglas individuais preservadas dentro das federações usadas pelo motor.
+- Oito gerações concluídas no OpenArt (2K quadrado, estimativa de 120 créditos), mas o ambiente bloqueou sua importação. Ativos aplicados foram gerados localmente com image_gen e referências oficiais, revisados e exportados em WebP384. Histórico de ambas as origens preservado em docs/arte/elenco-ampliado-2026.json.
+- Preferência manual de efeitos persistida; sistema e economia de dados continuam respeitados. Notificações de rodada aguardam o fechamento das janelas para iniciar seu tempo de leitura.
+
+## 2026-11-03 · Celular, navegação e movimento
+- Menu em grade com seis seções, resumo de aprovação/capital/base e atalhos para propostas, assessoria, mandatos e conta. Voltar/avançar por histórico de interface, preservando a leitura e painéis abertos, sem alterar o estado da simulação.
+- Cabeçalho das janelas com voltar por etapa e fechar, rolagem independente, foco recuperado e trava de fundo compartilhada. A votação continua sem saída antecipada durante seu processamento.
+- Tabelas de orçamento, partidos, consequências e fontes viram cartões rotulados em telas pequenas. Indicadores econômicos em grade, nomes e valores com quebra de linha e alvos de toque maiores.
+- Altura útil do teclado por VisualViewport, áreas seguras, navegação compacta em paisagem, menu do site público e botão de retorno ao topo. Transições de seção, janela e botões respeitam movimento reduzido.
+- Seis testes do histórico de navegação; revisão visual com dados sintéticos nos componentes reais em 320/390/768/1366 px e paisagem 844×390. Limites da verificação em `docs/REVISAO-CELULAR.md`.
+
+## 2026-11-03 · Gabinete generativo e decisão presidencial
+- Proposta livre por texto, discussão de ajustes e 13 pareceres distintos: 12 ministérios do mandato e AGU. Nomes e partidos vêm do estado salvo, não de invenção do modelo. As falas são ficcionais e a AGU é consultiva.
+- Responses API com GPT-6 Astra, schema fechado, validação de rubricas e unidades, limites de escala e revisão determinística do instrumento. Acesso confirmado pela API da conta e análise real conferida, sem gravar credenciais no repositório.
+- O jogador revisa e confirma uma minuta por vez. PL/PLP/PEC entram na tramitação persistente; decretos e MPs mantêm regras próprias. Parecer não dá bônus de aprovação, não aplica gasto, não garante votos e não ocupa agenda.
+- Alterações no estado tornam pareceres antigos indisponíveis para encaminhamento até nova análise. Histórico preserva os titulares da reunião; recuperação não reabre decisão já encaminhada.
+- Autenticação no servidor, autorização do mandato, estado lido no banco, validação de origem, tamanho máximo do pedido e cotas duráveis (30 por conta/dia; 300 no conjunto, America/Sao_Paulo). Idempotência evita gerar novamente a mesma operação.
+- Consulta concluída fica disponível para recuperação após perda de conexão, assinada e vinculada à conta/mandato. Sem repetição automática de chamada paga. Saves antigos seguem compatíveis, com histórico limitado por tamanho.
+- Migração `20261103141744_gabinete_generativo.sql` aplicada e verificada no Supabase República. Cotas privadas não podem ser apagadas pelo cliente nem liberadas ao excluir um mandato.
+- Limite explícito: efeitos fiscais são agregados; construir escolas, prestar serviços específicos, executar contratos e simular todos os detalhes administrativos ainda exige as próximas etapas. Ideias sem efeitos implementados permanecem discutíveis, sem um botão que finja executá-las.
+
 O que já foi feito, em ordem, e as decisões que não devem ser desfeitas sem conversar com o dono do projeto.
 Acrescente uma entrada no topo a cada entrega.
+
+## 2026-11-03 · Texto negociado, evidência estadual e balanço de consequências
+- Comparação de versões: alcance 25% menor, implantação alongada ou retirada de aumento de receita. Nova versão preserva original, custa4 CP/agenda, refaz comissão/pauta e retorna à Câmara se alterada no Senado. Uma mudança por Casa; sem apoio automático uniforme.
+- Recortes oficiais das27UFs do Censo2022: alfabetização (SIDRA9543) e esgotamento em rede (6805), com respostas originais, hash, importador e data. Índices de prioridade são derivados explicitamente; saúde/capacidade sem medição permanecem neutras.
+- Balanço persistente da última rodada: comparação antes/depois do processamento, decisões, vigências, pressões do modelo e pendências, com limites de inferência causal. Disponível no resumo e Gabinete após recarregar.
+- Equilíbrio: limite de três programas de desenvolvimento vigentes (regra de jogo), reserva de cortes futuros, teto de três pontos na resposta territorial e consultas/renegociações não repetíveis. Testes verificam troca entre atividade e dívida e passagem do texto negociado até sanção.
+
+## 2026-11-03 · Financiamento misto e implantação em etapas
+- Composição de sete rubricas de receita, recuperação estimada de base tributável em seis rubricas e cortes de custeio/investimento. Painel distingue custo bruto, cobertura potencial e saldo sem cobertura.
+- Recuperação de benefícios é aproximação agregada, não inventário de renúncias reais. Ambos os componentes de arrecadação afetam os grupos contribuintes; limites e defasagens do motor continuam valendo.
+- Implantação em dois estágios: 100% imediato, 50% mais restante após 12 meses, ou 25% mais restante após24. Tributos têm seu próprio calendário e não se confundem com a implantação da despesa.
+- Revogação cancela efeitos futuros e reverte somente a despesa maturada. Registro opcional no save guarda a despesa diferida efetivamente aplicada, incluindo após recarregar.
+
+## 2026-11-03 · Financiamento, interesses e informação
+- Programa com cobertura estática por IR, corte de custeio ou déficit; compensações alteram efeitos reais do motor e passam por impedimentos e defasagens existentes.
+- Consultas programáticas a até três bancadas por projeto, com custo de CP/agenda e efeito limitado no voto. Tema, necessidade territorial e sensibilidade fiscal partidária pesam na deliberação.
+- Capacidades e necessidades estaduais são calibrações fictícias explícitas. Programas próprios vigentes têm resposta local gradual conforme destino, sem multiplicar o custo federal; média de aprovação permanece calibrada.
+- Observatório distingue aprovação corrente, pesquisa eleitoral datada e índice de confiança retrospectiva. Projeção eleitoral é marcada como estimativa interna.
+- Inflação publicada com uma rodada de atraso, PIB e emprego com duas. PIB preliminar e revisão fictícia da referência anterior sem alteração retroativa da economia. Diagnóstico técnico completo fica recolhido na Economia.
+- Campos de destino e consultas são opcionais; propostas e consultas continuam serializáveis nos saves existentes.
+
+## 2026-11-02 · Direção editorial da interface
+- Central de mandatos com composição tipográfica, ilustração arquitetônica existente e contraste entre marfim e verde. Laboratório econômico com superfícies planas, linhas estruturais e controles sem brilhos.
+- Mantidos os fluxos, cálculos, temas e preferências de movimento. A revisão visual desta segunda direção aguarda disponibilidade do navegador conectado.
+
+## 2026-11-02 · Central de comando e desenvolvimento nacional
+- Nova hierarquia visual dos mandatos, progresso de 48 meses, ações principais e laboratório econômico responsivo.
+- Valores monetários passam a usar a unidade correspondente ao montante; percentuais e eixos de gráficos mantêm unidades próprias.
+- Programa fictício Brasil 2035 com carteira de oito rubricas de despesa anual e comparação com a folga fiscal. Investimento e educação contribuem para ganho potencial estimado após 12 meses; a conclusão não garante renda de país desenvolvido.
+- Propostas nas sete rubricas tributárias agregadas, com custo estático explicitado, rito legislativo e defasagens existentes.
+- Revogação de medidas vigentes: leis exigem lei; matérias complementares, PLP. Efeitos tributários ainda não vigentes são cancelados sem reduzir a carga corrente; efeitos modelados reversíveis são desfeitos e custos passados permanecem.
+- Novos campos opcionais das propostas preservam saves antigos. Carteiras de despesas respeitam as vedações eleitorais existentes.
+
+## 2026-11-02 · Agenda, tramitação persistente e Federação
+- Base nominal dos 27 governadores eleitos em 2026, com partido real, código TSE, fonte e posse em6/1/2027.
+- Agenda de três compromissos estratégicos por rodada: múltiplos despachos, comissões, pauta e cooperação por UF. Saves antigos continuam compatíveis.
+- Projetos próprios do governo persistem entre meses. Votos são calculados somente na etapa executada, com pareceres condensados, pauta sujeita à relação com aMesa, Câmara, Senado, dois turnos de PEC, retorno de alterações e sanção separada.
+- Mapa de aprovação estadual desde o início, distinto do mapa eleitoral, com decomposição e sugestões. Média ponderada das UFs coincide com a aprovação nacional; pesos regionais são estimativas do modelo.
+- Diálogos ficcionais, acordos técnicos com prazo, cobrança por atraso e conclusão em rodada posterior. Governadores exercem influência limitada e não comandam votos.
+- Lula/PT em vermelho; Flávio/PL em azul. Retratos novos de governadores aguardam geração e conferência; avatares provisórios são identificados.
+
+## 2026-11-02 · Cenas e ritos da Presidência
+- Área de cenas com identidade do jogador, reprodução voluntária, controles nativos e retorno imediato ao mandato.
+- A posse abre depois de salvar o mandato; pronunciamento abre somente após a ação aceita pelo motor. Rever cenas não repete efeitos.
+- Ritos institucionais consultáveis e limites da simulação mensal explícitos, com fontes oficiais.
+- Vídeos de fundo pausam fora da tela e na aba oculta; acompanham as preferências de movimento e economia de dados.
+- Duas cenas OpenArt de Lula aplicadas (posse e gabinete), com pôster próprio e exportação H.264/720p. Quatro cenas do plano ainda aguardam envio individual.
+- No celular, o vídeo preserva o quadro inteiro em 16:9. Os ambientes com avatar próprio continuam disponíveis para personagens sem clipe.
+
+## 2026-11-02 · Vinte caricaturas do OpenArt aplicadas
+- Importados e revisados os 20 originais concluídos, em 2048×2048, sem gerar imagens adicionais.
+- Nova série em `public/rostos/2026/`, otimizada em WebP 384×384; a anterior permanece disponível. A rota própria evita cache da série antiga.
+- Enquadramentos normalizados para leitura em avatar circular; Haddad e Marina têm ajustes próprios de enquadramento.
+- Manifesto preserva IDs, recursos, prompts e hashes; script de exportação reproduzível. Os demais nomes reais continuam com rostos genéricos.
+
+## 2026-11-02 · Base nominal de 2026 e votação nas duas Casas
+- Importados 513 deputados eleitos em 2026 e 81 senadores (54 eleitos e 27 mandatos até 2031) de fontes oficiais. Nomes aleatórios foram retirados do Congresso; partidos e UFs ficam ligados à identidade correta.
+- Bancadas do Senado corrigidas pela composição nominal, com reflexos reais no equilíbrio da simulação.
+- Mapa e modelo eleitoral passam a usar resultados e eleitorado do 2º turno de 2026, em vez da base de 2022.
+- A votação animada percorre todas as etapas calculadas pelo motor: Câmara, Senado, dois turnos de PEC e retorno à Câmara quando necessário. Votos secretos continuam sem identificação individual.
+- Senado ganha painel próprio com hemiciclo, seleção nominal e previsões; a página inicial apresenta os 20 destaques editoriais, mantendo os demais retratos genéricos.
+- Testes cobrem a integridade nominal, três senadores por UF, bancadas, fontes eleitorais e contagens nas duas Casas.
+
+## 2026-11-02 · Central de comando e desenvolvimento nacional
+- Nova hierarquia visual dos mandatos, progresso de 48 meses, ações principais e laboratório econômico responsivo.
+- Valores monetários passam a usar a unidade correspondente ao montante; percentuais e eixos de gráficos mantêm unidades próprias.
+- Programa fictício Brasil 2035 com carteira de oito rubricas de despesa anual e comparação com a folga fiscal. Investimento e educação contribuem para ganho potencial estimado após 12 meses; a conclusão não garante renda de país desenvolvido.
+- Propostas nas sete rubricas tributárias agregadas, com custo estático explicitado, rito legislativo e defasagens existentes.
+- Revogação de medidas vigentes: leis exigem lei; matérias complementares, PLP. Efeitos tributários ainda não vigentes são cancelados sem reduzir a carga corrente; efeitos modelados reversíveis são desfeitos e custos passados permanecem.
+- Novos campos opcionais das propostas preservam saves antigos. Carteiras de despesas respeitam as vedações eleitorais existentes.
+
+## 2026-11-02 · Agenda presidencial e interface intuitiva
+- Novo Gabinete com indicadores reais da partida, variação mensal e agenda que aponta a próxima ação.
+- Navegação móvel com quatro destinos e menu complementar; passagem de mês separada e com revisão.
+- Respostas às crises e assinaturas exigem confirmação explícita; filtros e busca no catálogo mantêm as restrições do motor.
+- Superfícies sólidas, tipografia legível, alvos de toque e foco de teclado nos diálogos. Início reorganizado com arte existente do OpenArt, sem geração nova.
+- Mapa com contornos simplificados da malha IBGE 2025, seleção por toque/teclado e leitura por estado. Antes das pesquisas, a base de 2022 aparece identificada como histórica, nunca como aprovação atual.
+- Motor, equilíbrio e formato dos saves preservados. A migração de salvamento da entrega anterior já foi aplicada e validada no Supabase República.
+- Verificação visual em 320px, 390px e computador feita pela prévia estática, com auditoria do DOM no navegador disponível; o script de auditoria foi atualizado para o novo menu.
+
+## 2026-11-02 · Recuperação de senha e salvamento consistente
+- Corrigido o retorno PKCE da recuperação: `/redefinir-senha` passa pelo filtro de destinos internos.
+- Fila de salvamento com uma gravação por vez, repetição automática com espera progressiva e retomada ao voltar a conexão.
+  O mesmo lote mantém seu identificador nas tentativas; ações novas aguardam a confirmação do lote anterior.
+- Migração `20261102141717_salvamento_atomico.sql`: estado, decisões e conquistas numa transação, sem duplicação após
+  resposta perdida. Revisão por mandato impede uma aba antiga de sobrescrever outra; as políticas RLS continuam valendo.
+- Aviso visível no celular quando há falha ou conflito; sair para a lista, perfil, logout ou novo mandato aguarda a gravação.
+- Testes da fila e testes PostgreSQL com PGlite cobrindo rollback, encerramento, repetição e acesso de outro usuário.
+- **Publicação pendente**: aplicar a migração no projeto República correto e validar na prévia antes de juntar na main.
 
 ## 2026-11-02 · STF real, 8 de janeiro e anistia; propostas próprias (`77724d1`)
 - STF com os 11 ministros reais e aposentadorias por idade (Fux abr/2028, Cármen Lúcia abr/2029, Gilmar Mendes dez/2030).

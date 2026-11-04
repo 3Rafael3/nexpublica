@@ -1,0 +1,509 @@
+{
+  "projeto": "República",
+  "data": "2026-11-03",
+  "projectId": "LwIltvmPAk5kVeW49kss",
+  "modelo": "byte-plus-seedream-4-5",
+  "modo": "text2image",
+  "configuracao": {
+    "resolution": "2K",
+    "aspectRatio": "1:1",
+    "imageCount": 1,
+    "autoEnhancePrompt": false
+  },
+  "creditosEstimados": 120,
+  "fonte": "https://especial.camara.leg.br/posse2027/deputados-eleitos/",
+  "personagens": [
+    {
+      "id": "erika-hilton",
+      "nome": "Érika Hilton",
+      "desc": "Erika Hilton, Brazilian woman politician, warm medium brown caramel skin, oval face, full lips, long straight golden blonde hair with darker brown roots and center part, arched dark eyebrows, confident gentle smile, light gray blazer and simple earrings.",
+      "prompt": "Respectful, good humored 3D Pixar-style animated feature film caricature portrait for the Brazilian political simulation game República. One recognizable public figure only. Head and shoulders, centered facing camera, gently exaggerated head, expressive eyes, smooth sculpted 3D materials, polished high quality animation render, soft studio key light and warm gold rim light. Plain deep midnight teal background with generous clear space around head for circular crop. Consistent camera distance and lighting. No text, logos, watermark, flags, campaign symbols, props or extra people. Preserve the described natural skin tone, never lighten skin. Neutral character illustration, no endorsement. Subject: Erika Hilton, Brazilian woman politician, warm medium brown caramel skin, oval face, full lips, long straight golden blonde hair with darker brown roots and center part, arched dark eyebrows, confident gentle smile, light gray blazer and simple earrings.",
+      "historyId": "AQ3heotPGHBa5wuA1Lia",
+      "resourceId": "o7Yi8GtdbIoMCxNkAzis",
+      "urlOriginal": "https://cdn.openart.ai/openart-ai/production/2026-11/create-image/user_3LWG8ryZXkni4Nzs0jJDYHZqCUz/02179374002001350b1c418616fd9b5f78a16c5c9d341621a6f31_0_1793740028691_1375a5f1.jpeg",
+      "dimensoesOriginais": {
+        "width": 2048,
+        "height": 2048,
+        "format": "jpeg"
+      },
+      "arquivo": "public/rostos/2026/erika-hilton.webp",
+      "estado": "revisado_integrado",
+      "estadoOpenArt": "concluido_importacao_bloqueada",
+      "origemAplicada": {
+        "servico": "image_gen",
+        "modo": "referencias_locais_de_identidade_e_estilo",
+        "data": "2026-11-03",
+        "prompt": "Use case: stylized-concept. Asset type: portrait avatar for the game República. Image 1 is the ONLY identity reference: Erika Hilton. Image 2 is ONLY the 3D rendering style reference from the same game: do not copy that man's face, beard, hair, clothing or gender. Create ONE centered square head-and-shoulders respectful, lightly exaggerated Pixar-style 3D animated feature-film caricature of the woman in image 1, recognizable facial structure and expression, large expressive eyes and sculpted high-quality skin and hair. Preserve her warm medium brown caramel skin exactly: do not lighten or whiten her skin. Preserve her oval face, full lips, long golden-blonde hair with dark brown roots and center part, dark arched eyebrows, gentle confident smile, light-gray blazer, white blouse and small earrings. Plain solid deep petroleum-teal background, soft studio key light, subtle warm golden rim lighting. Match the polished rounded 3D materials and head scale of image 2. Keep the entire top of her hair and shoulders within frame with safe space for circular crop. No text, no logo, no watermark, no flags, no symbols, no extra people, no border or halo, no photographic rendering. This is a neutral fictional game illustration of a public figure, not an endorsement.",
+        "referenciaIdentidade": {
+          "url": "https://www.camara.leg.br/internet/agencia/infograficos-html5/eleicoes2026/deputados-eleitos-por-estado-2026/images/FSP250002539612_div.jpg",
+          "fonte": "https://especial.camara.leg.br/posse2027/deputados-eleitos/",
+          "sha256": "9cb71ed2436b8d7570e1f065537a495ba3398bf28ef7342e37ea82f5f81f1c5f"
+        },
+        "referenciaEstilo": {
+          "arquivo": "public/rostos/2026/boulos.webp",
+          "sha256": "f1b1c35155ec5984e87693fb1693edc05007e6366c8bd8a4fd9b4cb210e85e4f"
+        },
+        "originalForaDoRepositorio": "generated_images/exec-bf57aadb-e3bf-46db-8ad4-24abe54f9031.png",
+        "sha256Original": "9117c42c9b038491cf8c19b873719c006fcd95e86d37fa36ca1e587dbc867dcd",
+        "dimensoesOriginais": {
+          "width": 1254,
+          "height": 1254,
+          "format": "png"
+        },
+        "exportacao": {
+          "formato": "webp",
+          "largura": 384,
+          "altura": 384,
+          "qualidade": 80,
+          "metodo": 6,
+          "reamostragem": "Lanczos"
+        },
+        "sha256Arquivo": "925252ebbe92a8c6e08a7707258ef1e8a85c6c25d51a8c9c637ccf65628614ed",
+        "bytesArquivo": 14382,
+        "revisaoVisual": {
+          "estado": "aprovado",
+          "criterios": [
+            "identidade e penteado da referência",
+            "tom de pele preservado",
+            "retrato 3D respeitoso",
+            "fundo verde-petróleo e luz dourada",
+            "sem texto, bandeira ou logotipo"
+          ],
+          "limite": "Caricatura estilizada; não é fotografia nem declaração real."
+        }
+      }
+    },
+    {
+      "id": "samia-bomfim",
+      "nome": "Sâmia Bomfim",
+      "desc": "Sâmia Bomfim, Brazilian woman politician, fair skin, rounded face and cheeks, shoulder length dark brown wavy hair with side fringe, warm expressive dark eyes, friendly wide smile, rose pink blouse.",
+      "prompt": "Respectful, good humored 3D Pixar-style animated feature film caricature portrait for the Brazilian political simulation game República. One recognizable public figure only. Head and shoulders, centered facing camera, gently exaggerated head, expressive eyes, smooth sculpted 3D materials, polished high quality animation render, soft studio key light and warm gold rim light. Plain deep midnight teal background with generous clear space around head for circular crop. Consistent camera distance and lighting. No text, logos, watermark, flags, campaign symbols, props or extra people. Preserve the described natural skin tone, never lighten skin. Neutral character illustration, no endorsement. Subject: Sâmia Bomfim, Brazilian woman politician, fair skin, rounded face and cheeks, shoulder length dark brown wavy hair with side fringe, warm expressive dark eyes, friendly wide smile, rose pink blouse.",
+      "historyId": "XxYsyTcuH2HG6jiM1oYG",
+      "resourceId": "2oQXGQmz90xMREVbRjxL",
+      "urlOriginal": "https://cdn.openart.ai/openart-ai/production/2026-11/create-image/user_3LWG8ryZXkni4Nzs0jJDYHZqCUz/021793740028897a81c77d48bc6ef475723297888da35163f903d_0_1793740044241_1416d03a.jpeg",
+      "dimensoesOriginais": {
+        "width": 2048,
+        "height": 2048,
+        "format": "jpeg"
+      },
+      "arquivo": "public/rostos/2026/samia-bomfim.webp",
+      "estado": "revisado_integrado",
+      "estadoOpenArt": "concluido_importacao_bloqueada",
+      "origemAplicada": {
+        "servico": "image_gen",
+        "modo": "referencias_locais_de_identidade_e_estilo",
+        "data": "2026-11-03",
+        "prompt": "Use case: stylized-concept. Asset type: portrait avatar for the game República. Image 1 is the ONLY identity reference, named Sâmia Bomfim. Image 2 is ONLY the 3D rendering style reference from the same game: do not copy that man's identity or physical traits. Create ONE centered square head-and-shoulders respectful, lightly exaggerated Pixar-style 3D animated feature-film caricature of the woman in image 1, recognizable facial structure and expression, large expressive eyes and sculpted high-quality 3D skin and hair. Preserve natural skin tone, facial geometry, age, gender, hairstyle and distinguishing details of image 1. Plain solid deep petroleum-teal background, soft studio key light, subtle warm golden rim lighting. Match the polished rounded 3D materials and head scale of image 2. Keep the entire top of the hair and shoulders within frame with safe space for circular crop. No text, no logo, no watermark, no flags, no symbols, no extra people, no border or halo, no photographic rendering. This is a neutral fictional game illustration of a public figure, not an endorsement. Subject details: Sâmia Bomfim, fair skin, rounded face and cheeks, shoulder-length dark brown wavy hair with a side fringe, dark eyes, friendly wide smile, gold earrings and necklace, rose pink blouse.",
+        "referenciaIdentidade": {
+          "url": "https://www.camara.leg.br/internet/agencia/infograficos-html5/eleicoes2026/deputados-eleitos-por-estado-2026/images/FSP250002539604_div.jpg",
+          "fonte": "https://especial.camara.leg.br/posse2027/deputados-eleitos/",
+          "sha256": "40c0cee830c139b13ea3058c4b334fae541b37831051e6f9b3086016760b6557"
+        },
+        "referenciaEstilo": {
+          "arquivo": "public/rostos/2026/boulos.webp",
+          "sha256": "f1b1c35155ec5984e87693fb1693edc05007e6366c8bd8a4fd9b4cb210e85e4f"
+        },
+        "originalForaDoRepositorio": "generated_images/exec-ebf3e51a-0e84-40cf-a385-07152b2a79d2.png",
+        "sha256Original": "e684c22d56111bc5decf5dc1682bb8ec9a1cac901915d3bb0807e4e38ff1776b",
+        "dimensoesOriginais": {
+          "width": 1254,
+          "height": 1254,
+          "format": "png"
+        },
+        "exportacao": {
+          "formato": "webp",
+          "largura": 384,
+          "altura": 384,
+          "qualidade": 80,
+          "metodo": 6,
+          "reamostragem": "Lanczos"
+        },
+        "sha256Arquivo": "9c7e3cfad143a52944d91854c3e015b5584d7580fd0756aa8638491752a16e3b",
+        "bytesArquivo": 13176,
+        "revisaoVisual": {
+          "estado": "aprovado",
+          "criterios": [
+            "identidade e penteado da referência",
+            "tom de pele preservado",
+            "retrato 3D respeitoso",
+            "fundo verde-petróleo e luz dourada",
+            "sem texto, bandeira ou logotipo"
+          ],
+          "limite": "Caricatura estilizada; não é fotografia nem declaração real."
+        }
+      }
+    },
+    {
+      "id": "natalia-boulos",
+      "nome": "Natália Boulos",
+      "desc": "Natália Boulos, also known as Natalia Szermeta, Brazilian woman politician, light to light medium skin, rounded face, long brown hair with caramel highlights and center part, warm brown eyes, friendly confident smile, plain red blouse.",
+      "prompt": "Respectful, good humored 3D Pixar-style animated feature film caricature portrait for the Brazilian political simulation game República. One recognizable public figure only. Head and shoulders, centered facing camera, gently exaggerated head, expressive eyes, smooth sculpted 3D materials, polished high quality animation render, soft studio key light and warm gold rim light. Plain deep midnight teal background with generous clear space around head for circular crop. Consistent camera distance and lighting. No text, logos, watermark, flags, campaign symbols, props or extra people. Preserve the described natural skin tone, never lighten skin. Neutral character illustration, no endorsement. Subject: Natália Boulos, also known as Natalia Szermeta, Brazilian woman politician, light to light medium skin, rounded face, long brown hair with caramel highlights and center part, warm brown eyes, friendly confident smile, plain red blouse.",
+      "historyId": "RznsMJI4QgNTcWN8q3vm",
+      "resourceId": "hTdtqaOZkK263i8yzKmP",
+      "urlOriginal": "https://cdn.openart.ai/openart-ai/production/2026-11/create-image/user_3LWG8ryZXkni4Nzs0jJDYHZqCUz/0217937400349032f80eccefd17d3ad8bf388413c8ac01ab1403c_0_1793740043767_1ce193a7.jpeg",
+      "dimensoesOriginais": {
+        "width": 2048,
+        "height": 2048,
+        "format": "jpeg"
+      },
+      "arquivo": "public/rostos/2026/natalia-boulos.webp",
+      "estado": "revisado_integrado",
+      "estadoOpenArt": "concluido_importacao_bloqueada",
+      "origemAplicada": {
+        "servico": "image_gen",
+        "modo": "referencias_locais_de_identidade_e_estilo",
+        "data": "2026-11-03",
+        "prompt": "Use case: stylized-concept. Asset type: portrait avatar for the game República. Image 1 is the ONLY identity reference, named Natália Boulos (Natalia Szermeta). Image 2 is ONLY the 3D rendering style reference from the same game: do not copy that man's identity or physical traits. Create ONE centered square head-and-shoulders respectful, lightly exaggerated Pixar-style 3D animated feature-film caricature of the woman in image 1, recognizable facial structure and expression, large expressive eyes and sculpted high-quality 3D skin and hair. Preserve natural skin tone, facial geometry, age, gender, hairstyle and distinguishing details of image 1. Plain solid deep petroleum-teal background, soft studio key light, subtle warm golden rim lighting. Match the polished rounded 3D materials and head scale of image 2. Keep the entire top of the hair and shoulders within frame with safe space for circular crop. No text, no logo, no watermark, no flags, no symbols, no extra people, no border or halo, no photographic rendering. This is a neutral fictional game illustration of a public figure, not an endorsement. Subject details: Natália Boulos (Natalia Szermeta), light to light-medium skin, broad rounded face and full cheeks, long brown hair with caramel highlights and center part, warm brown eyes, friendly confident toothy smile, plain red blouse.",
+        "referenciaIdentidade": {
+          "url": "https://www.camara.leg.br/internet/agencia/infograficos-html5/eleicoes2026/deputados-eleitos-por-estado-2026/images/FSP250002539624_div.jpg",
+          "fonte": "https://especial.camara.leg.br/posse2027/deputados-eleitos/",
+          "sha256": "74d801b84c265147dca17636f1ace61568de84ce49bcbf7d91c3429e3a17ec44"
+        },
+        "referenciaEstilo": {
+          "arquivo": "public/rostos/2026/boulos.webp",
+          "sha256": "f1b1c35155ec5984e87693fb1693edc05007e6366c8bd8a4fd9b4cb210e85e4f"
+        },
+        "originalForaDoRepositorio": "generated_images/exec-246ca30e-3c96-45d4-b4f8-ab8f1d9415c1.png",
+        "sha256Original": "66b04119d7f115e5afc4ace3b9cde894b1e86758cd7c10a0dec7bbf7b61ce24d",
+        "dimensoesOriginais": {
+          "width": 1254,
+          "height": 1254,
+          "format": "png"
+        },
+        "exportacao": {
+          "formato": "webp",
+          "largura": 384,
+          "altura": 384,
+          "qualidade": 80,
+          "metodo": 6,
+          "reamostragem": "Lanczos"
+        },
+        "sha256Arquivo": "2032a8fdae254d80664db8b2666c58f30e4d5bb8ee2b9664d53324aa926386fc",
+        "bytesArquivo": 14656,
+        "revisaoVisual": {
+          "estado": "aprovado",
+          "criterios": [
+            "identidade e penteado da referência",
+            "tom de pele preservado",
+            "retrato 3D respeitoso",
+            "fundo verde-petróleo e luz dourada",
+            "sem texto, bandeira ou logotipo"
+          ],
+          "limite": "Caricatura estilizada; não é fotografia nem declaração real."
+        }
+      }
+    },
+    {
+      "id": "guilherme-cortez",
+      "nome": "Guilherme Cortez",
+      "desc": "Guilherme Cortez, young adult Brazilian man politician, fair skin, short dark brown curly hair, large thick dark framed eyeglasses, defined dark eyebrows, thin moustache and small trimmed goatee, slight friendly smile, white shirt and slim black tie.",
+      "prompt": "Respectful, good humored 3D Pixar-style animated feature film caricature portrait for the Brazilian political simulation game República. One recognizable public figure only. Head and shoulders, centered facing camera, gently exaggerated head, expressive eyes, smooth sculpted 3D materials, polished high quality animation render, soft studio key light and warm gold rim light. Plain deep midnight teal background with generous clear space around head for circular crop. Consistent camera distance and lighting. No text, logos, watermark, flags, campaign symbols, props or extra people. Preserve the described natural skin tone, never lighten skin. Neutral character illustration, no endorsement. Subject: Guilherme Cortez, young adult Brazilian man politician, fair skin, short dark brown curly hair, large thick dark framed eyeglasses, defined dark eyebrows, thin moustache and small trimmed goatee, slight friendly smile, white shirt and slim black tie.",
+      "historyId": "4ULmd8RnTiG20tNpQ5eA",
+      "resourceId": "3WGM6TadnEEwpsOUHsE4",
+      "urlOriginal": "https://cdn.openart.ai/openart-ai/production/2026-11/create-image/user_3LWG8ryZXkni4Nzs0jJDYHZqCUz/021793740145692a0b324f8ecfaf9ce03201b1eca3b66d8ecb370_0_1793740153519_65c5697d.jpeg",
+      "dimensoesOriginais": {
+        "width": 2048,
+        "height": 2048,
+        "format": "jpeg"
+      },
+      "arquivo": "public/rostos/2026/guilherme-cortez.webp",
+      "estado": "revisado_integrado",
+      "estadoOpenArt": "concluido_importacao_bloqueada",
+      "origemAplicada": {
+        "servico": "image_gen",
+        "modo": "referencias_locais_de_identidade_e_estilo",
+        "data": "2026-11-03",
+        "prompt": "Use case: stylized-concept. Asset type: portrait avatar for the game República. Image 1 is the ONLY identity reference, named Guilherme Cortez. Image 2 is ONLY the 3D rendering style reference from the same game: do not copy that man's identity or physical traits. Create ONE centered square head-and-shoulders respectful, lightly exaggerated Pixar-style 3D animated feature-film caricature of the man in image 1, recognizable facial structure and expression, large expressive eyes and sculpted high-quality 3D skin and hair. Preserve natural skin tone, facial geometry, age, gender, hairstyle and distinguishing details of image 1. Plain solid deep petroleum-teal background, soft studio key light, subtle warm golden rim lighting. Match the polished rounded 3D materials and head scale of image 2. Keep the entire top of the hair and shoulders within frame with safe space for circular crop. No text, no logo, no watermark, no flags, no symbols, no extra people, no border or halo, no photographic rendering. This is a neutral fictional game illustration of a public figure, not an endorsement. Subject details: Guilherme Cortez, fair skin, young adult, short dark brown curly hair, large thick dark eyeglasses, expressive dark eyebrows, thin moustache and small trimmed goatee, friendly toothy smile, white collared shirt and slim black tie.",
+        "referenciaIdentidade": {
+          "url": "https://www.camara.leg.br/internet/agencia/infograficos-html5/eleicoes2026/deputados-eleitos-por-estado-2026/images/FSP250002539620_div.jpg",
+          "fonte": "https://especial.camara.leg.br/posse2027/deputados-eleitos/",
+          "sha256": "d647dea6f176efa3c7a6dab83c0d7ee5b50e34118532ab49b16f07ad74b5d08c"
+        },
+        "referenciaEstilo": {
+          "arquivo": "public/rostos/2026/boulos.webp",
+          "sha256": "f1b1c35155ec5984e87693fb1693edc05007e6366c8bd8a4fd9b4cb210e85e4f"
+        },
+        "originalForaDoRepositorio": "generated_images/exec-42f5556f-761c-4b88-96ae-be68cf12e644.png",
+        "sha256Original": "1f68ea8eefb2c34255384dcf09ca9eb3322b8ea8301a04ce15e8fd122151b71c",
+        "dimensoesOriginais": {
+          "width": 1254,
+          "height": 1254,
+          "format": "png"
+        },
+        "exportacao": {
+          "formato": "webp",
+          "largura": 384,
+          "altura": 384,
+          "qualidade": 80,
+          "metodo": 6,
+          "reamostragem": "Lanczos"
+        },
+        "sha256Arquivo": "6683d48fbdf9c74b87ddd012929eea83a10eb3a765b2c14eb851642205b5f68f",
+        "bytesArquivo": 11188,
+        "revisaoVisual": {
+          "estado": "aprovado",
+          "criterios": [
+            "identidade e penteado da referência",
+            "tom de pele preservado",
+            "retrato 3D respeitoso",
+            "fundo verde-petróleo e luz dourada",
+            "sem texto, bandeira ou logotipo"
+          ],
+          "limite": "Caricatura estilizada; não é fotografia nem declaração real."
+        }
+      }
+    },
+    {
+      "id": "lucas-pavanato",
+      "nome": "Lucas Pavanato",
+      "desc": "Lucas Pavanato, young adult Brazilian man politician, fair skin, short light brown hair neatly side parted, clean shaven, no glasses, narrow oval face, friendly composed smile, dark navy suit, white shirt and blue tie.",
+      "prompt": "Respectful, good humored 3D Pixar-style animated feature film caricature portrait for the Brazilian political simulation game República. One recognizable public figure only. Head and shoulders, centered facing camera, gently exaggerated head, expressive eyes, smooth sculpted 3D materials, polished high quality animation render, soft studio key light and warm gold rim light. Plain deep midnight teal background with generous clear space around head for circular crop. Consistent camera distance and lighting. No text, logos, watermark, flags, campaign symbols, props or extra people. Preserve the described natural skin tone, never lighten skin. Neutral character illustration, no endorsement. Subject: Lucas Pavanato, young adult Brazilian man politician, fair skin, short light brown hair neatly side parted, clean shaven, no glasses, narrow oval face, friendly composed smile, dark navy suit, white shirt and blue tie.",
+      "historyId": "mPcpr3bbnYvU8rZrvLT3",
+      "resourceId": "sWPlXYdr9K7OCYukGDI7",
+      "urlOriginal": "https://cdn.openart.ai/openart-ai/production/2026-11/create-image/user_3LWG8ryZXkni4Nzs0jJDYHZqCUz/021793740154317c1826595e581f7a440f247fe98485b57e2c812_0_1793740162045_9d1774d1.jpeg",
+      "dimensoesOriginais": {
+        "width": 2048,
+        "height": 2048,
+        "format": "jpeg"
+      },
+      "arquivo": "public/rostos/2026/lucas-pavanato.webp",
+      "estado": "revisado_integrado",
+      "estadoOpenArt": "concluido_importacao_bloqueada",
+      "origemAplicada": {
+        "servico": "image_gen",
+        "modo": "referencias_locais_de_identidade_e_estilo",
+        "data": "2026-11-03",
+        "prompt": "Use case: stylized-concept. Asset type: portrait avatar for the game República. Image 1 is the ONLY identity reference, named Lucas Pavanato. Image 2 is ONLY the 3D rendering style reference from the same game: do not copy that man's identity or physical traits. Create ONE centered square head-and-shoulders respectful, lightly exaggerated Pixar-style 3D animated feature-film caricature of the man in image 1, recognizable facial structure and expression, large expressive eyes and sculpted high-quality 3D skin and hair. Preserve natural skin tone, facial geometry, age, gender, hairstyle and distinguishing details of image 1. Plain solid deep petroleum-teal background, soft studio key light, subtle warm golden rim lighting. Match the polished rounded 3D materials and head scale of image 2. Keep the entire top of the hair and shoulders within frame with safe space for circular crop. No text, no logo, no watermark, no flags, no symbols, no extra people, no border or halo, no photographic rendering. This is a neutral fictional game illustration of a public figure, not an endorsement. Subject details: Lucas Pavanato, fair skin, young adult, short light brown hair neatly side-parted, clean-shaven, no glasses, narrow oval face, broad friendly toothy smile, dark navy suit, white shirt and blue tie.",
+        "referenciaIdentidade": {
+          "url": "https://www.camara.leg.br/internet/agencia/infograficos-html5/eleicoes2026/deputados-eleitos-por-estado-2026/images/FSP250002535995_div.jpg",
+          "fonte": "https://especial.camara.leg.br/posse2027/deputados-eleitos/",
+          "sha256": "377e757449b7181c67ad305390188b6fec21119a622928df8a15c5f36c568a24"
+        },
+        "referenciaEstilo": {
+          "arquivo": "public/rostos/2026/boulos.webp",
+          "sha256": "f1b1c35155ec5984e87693fb1693edc05007e6366c8bd8a4fd9b4cb210e85e4f"
+        },
+        "originalForaDoRepositorio": "generated_images/exec-ed367a35-fad4-4813-a1b4-006a1513cc07.png",
+        "sha256Original": "4a160c4b2f4d979a5dca9121e97a521466503810574bd0dad4ededeffc4eb2b3",
+        "dimensoesOriginais": {
+          "width": 1254,
+          "height": 1254,
+          "format": "png"
+        },
+        "exportacao": {
+          "formato": "webp",
+          "largura": 384,
+          "altura": 384,
+          "qualidade": 80,
+          "metodo": 6,
+          "reamostragem": "Lanczos"
+        },
+        "sha256Arquivo": "e2e270f49246fb9d17b3a850901dfe25edc957712205f9d3d6ca630c158fbb0c",
+        "bytesArquivo": 10802,
+        "revisaoVisual": {
+          "estado": "aprovado",
+          "criterios": [
+            "identidade e penteado da referência",
+            "tom de pele preservado",
+            "retrato 3D respeitoso",
+            "fundo verde-petróleo e luz dourada",
+            "sem texto, bandeira ou logotipo"
+          ],
+          "limite": "Caricatura estilizada; não é fotografia nem declaração real."
+        }
+      }
+    },
+    {
+      "id": "tabata-amaral",
+      "nome": "Tabata Amaral",
+      "desc": "Tabata Amaral, young adult Brazilian woman politician, fair skin, oval face, shoulder length wavy chestnut brown hair with side part, dark expressive eyes, wide friendly smile, simple white blouse and fine delicate necklace.",
+      "prompt": "Respectful, good humored 3D Pixar-style animated feature film caricature portrait for the Brazilian political simulation game República. One recognizable public figure only. Head and shoulders, centered facing camera, gently exaggerated head, expressive eyes, smooth sculpted 3D materials, polished high quality animation render, soft studio key light and warm gold rim light. Plain deep midnight teal background with generous clear space around head for circular crop. Consistent camera distance and lighting. No text, logos, watermark, flags, campaign symbols, props or extra people. Preserve the described natural skin tone, never lighten skin. Neutral character illustration, no endorsement. Subject: Tabata Amaral, young adult Brazilian woman politician, fair skin, oval face, shoulder length wavy chestnut brown hair with side part, dark expressive eyes, wide friendly smile, simple white blouse and fine delicate necklace.",
+      "historyId": "XElXY3nwsGC6BX0J54VR",
+      "resourceId": "4HQHS7J5YH1U8vxSftOB",
+      "urlOriginal": "https://cdn.openart.ai/openart-ai/production/2026-11/create-image/user_3LWG8ryZXkni4Nzs0jJDYHZqCUz/021793740160822ef9a07adf34cf0fac1320e81624057e053a2ec_0_1793740168752_99395642.jpeg",
+      "dimensoesOriginais": {
+        "width": 2048,
+        "height": 2048,
+        "format": "jpeg"
+      },
+      "arquivo": "public/rostos/2026/tabata-amaral.webp",
+      "estado": "revisado_integrado",
+      "estadoOpenArt": "concluido_importacao_bloqueada",
+      "origemAplicada": {
+        "servico": "image_gen",
+        "modo": "referencias_locais_de_identidade_e_estilo",
+        "data": "2026-11-03",
+        "prompt": "Use case: stylized-concept. Asset type: portrait avatar for the game República. Image 1 is the ONLY identity reference, named Tabata Amaral. Image 2 is ONLY the 3D rendering style reference from the same game: do not copy that man's identity or physical traits. Create ONE centered square head-and-shoulders respectful, lightly exaggerated Pixar-style 3D animated feature-film caricature of the woman in image 1, recognizable facial structure and expression, large expressive eyes and sculpted high-quality 3D skin and hair. Preserve natural skin tone, facial geometry, age, gender, hairstyle and distinguishing details of image 1. Plain solid deep petroleum-teal background, soft studio key light, subtle warm golden rim lighting. Match the polished rounded 3D materials and head scale of image 2. Keep the entire top of the hair and shoulders within frame with safe space for circular crop. No text, no logo, no watermark, no flags, no symbols, no extra people, no border or halo, no photographic rendering. This is a neutral fictional game illustration of a public figure, not an endorsement. Subject details: Tabata Amaral, fair skin, young adult, oval face, shoulder-length wavy chestnut brown hair with side part, dark expressive eyes, wide friendly toothy smile, simple white blouse and fine delicate gold necklace.",
+        "referenciaIdentidade": {
+          "url": "https://www.camara.leg.br/internet/agencia/infograficos-html5/eleicoes2026/deputados-eleitos-por-estado-2026/images/FSP250002539435_div.jpg",
+          "fonte": "https://especial.camara.leg.br/posse2027/deputados-eleitos/",
+          "sha256": "933f6c8e3c8b31a3c69e8808ecc93e19d1304a03a31c97aa4e207170ff04cf4c"
+        },
+        "referenciaEstilo": {
+          "arquivo": "public/rostos/2026/boulos.webp",
+          "sha256": "f1b1c35155ec5984e87693fb1693edc05007e6366c8bd8a4fd9b4cb210e85e4f"
+        },
+        "originalForaDoRepositorio": "generated_images/exec-13ddb3ea-c946-4a5b-a9c2-3b8078ccf670.png",
+        "sha256Original": "5f955d17942082c47cd4e14557db0564a87c5565c79955d80f02177bdfe331fe",
+        "dimensoesOriginais": {
+          "width": 1254,
+          "height": 1254,
+          "format": "png"
+        },
+        "exportacao": {
+          "formato": "webp",
+          "largura": 384,
+          "altura": 384,
+          "qualidade": 80,
+          "metodo": 6,
+          "reamostragem": "Lanczos"
+        },
+        "sha256Arquivo": "0cbf7c991013f2085e36411e8e136ecdb11b4c2f9e5dd92c30ba01e958237102",
+        "bytesArquivo": 11792,
+        "revisaoVisual": {
+          "estado": "aprovado",
+          "criterios": [
+            "identidade e penteado da referência",
+            "tom de pele preservado",
+            "retrato 3D respeitoso",
+            "fundo verde-petróleo e luz dourada",
+            "sem texto, bandeira ou logotipo"
+          ],
+          "limite": "Caricatura estilizada; não é fotografia nem declaração real."
+        }
+      }
+    },
+    {
+      "id": "duda-salabert",
+      "nome": "Duda Salabert",
+      "desc": "Duda Salabert, adult Brazilian woman politician, fair skin, shoulder length medium brown wavy hair, dark rectangular eyeglasses, oval face and friendly warm smile, blue and orange patterned blouse, small visible forearm tattoos if arms are included. Head and shoulders composition.",
+      "prompt": "Respectful, good humored 3D Pixar-style animated feature film caricature portrait for the Brazilian political simulation game República. One recognizable public figure only. Head and shoulders, centered facing camera, gently exaggerated head, expressive eyes, smooth sculpted 3D materials, polished high quality animation render, soft studio key light and warm gold rim light. Plain deep midnight teal background with generous clear space around head for circular crop. Consistent camera distance and lighting. No text, logos, watermark, flags, campaign symbols, props or extra people. Preserve the described natural skin tone, never lighten skin. Neutral character illustration, no endorsement. Subject: Duda Salabert, adult Brazilian woman politician, fair skin, shoulder length medium brown wavy hair, dark rectangular eyeglasses, oval face and friendly warm smile, blue and orange patterned blouse, small visible forearm tattoos if arms are included. Head and shoulders composition.",
+      "historyId": "zqTT70FjKyeDNtGy6RED",
+      "resourceId": "1GWWckGjx2zVSIhp7UZS",
+      "urlOriginal": "https://cdn.openart.ai/openart-ai/production/2026-11/create-image/user_3LWG8ryZXkni4Nzs0jJDYHZqCUz/02179374033574347fde1ce057a4e39ca4c3f804f8e42e0ccf5f1_0_1793740344378_6bfd4bdc.jpeg",
+      "dimensoesOriginais": {
+        "width": 2048,
+        "height": 2048,
+        "format": "jpeg"
+      },
+      "arquivo": "public/rostos/2026/duda-salabert.webp",
+      "estado": "revisado_integrado",
+      "estadoOpenArt": "concluido_importacao_bloqueada",
+      "origemAplicada": {
+        "servico": "image_gen",
+        "modo": "referencias_locais_de_identidade_e_estilo",
+        "data": "2026-11-03",
+        "prompt": "Use case: stylized-concept. Asset type: portrait avatar for the game República. Image 1 is the ONLY identity reference, named Duda Salabert. Image 2 is ONLY the 3D rendering style reference from the same game: do not copy that man's identity or physical traits. Create ONE centered square head-and-shoulders respectful, lightly exaggerated Pixar-style 3D animated feature-film caricature of the woman in image 1, recognizable facial structure and expression, large expressive eyes and sculpted high-quality 3D skin and hair. Preserve natural skin tone, facial geometry, age, gender, hairstyle and distinguishing details of image 1. Plain solid deep petroleum-teal background, soft studio key light, subtle warm golden rim lighting. Match the polished rounded 3D materials and head scale of image 2. Keep the entire top of the hair and shoulders within frame with safe space for circular crop. No text, no logo, no watermark, no flags, no symbols, no extra people, no border or halo, no photographic rendering. This is a neutral fictional game illustration of a public figure, not an endorsement. Subject details: Duda Salabert, fair skin, adult, shoulder-length medium brown wavy hair, dark rectangular eyeglasses, oval fuller face, gentle confident smile, blue and orange patterned blouse; preserve her femininity, identity and age from the photo.",
+        "referenciaIdentidade": {
+          "url": "https://www.camara.leg.br/internet/agencia/infograficos-html5/eleicoes2026/deputados-eleitos-por-estado-2026/images/FMG130002539728_div.jpg",
+          "fonte": "https://especial.camara.leg.br/posse2027/deputados-eleitos/",
+          "sha256": "a4cc0879bc97ec193e864b3a92eb329000ab273d7c684f5a3b9feb34266cbf74"
+        },
+        "referenciaEstilo": {
+          "arquivo": "public/rostos/2026/boulos.webp",
+          "sha256": "f1b1c35155ec5984e87693fb1693edc05007e6366c8bd8a4fd9b4cb210e85e4f"
+        },
+        "originalForaDoRepositorio": "generated_images/exec-7f535fc3-5a3e-4b03-a0fb-7d7a20898a3b.png",
+        "sha256Original": "8de410acd2540c6d12ed11bf61547a4fdf4a75afe5fb4ea810a638279abe85be",
+        "dimensoesOriginais": {
+          "width": 1254,
+          "height": 1254,
+          "format": "png"
+        },
+        "exportacao": {
+          "formato": "webp",
+          "largura": 384,
+          "altura": 384,
+          "qualidade": 80,
+          "metodo": 6,
+          "reamostragem": "Lanczos"
+        },
+        "sha256Arquivo": "3e2177f99219fcaf8fa6fc4f2a1080bc6e3292779edc7bb6e2c6f6a314ad1864",
+        "bytesArquivo": 17730,
+        "revisaoVisual": {
+          "estado": "aprovado",
+          "criterios": [
+            "identidade e penteado da referência",
+            "tom de pele preservado",
+            "retrato 3D respeitoso",
+            "fundo verde-petróleo e luz dourada",
+            "sem texto, bandeira ou logotipo"
+          ],
+          "limite": "Caricatura estilizada; não é fotografia nem declaração real."
+        }
+      }
+    },
+    {
+      "id": "andre-janones",
+      "nome": "André Janones",
+      "desc": "André Janones, adult Brazilian man politician, light to light medium skin, short black hair, full neatly trimmed dark beard, strong eyebrows, broad rounded face, friendly confident smile, light blue collared shirt.",
+      "prompt": "Respectful, good humored 3D Pixar-style animated feature film caricature portrait for the Brazilian political simulation game República. One recognizable public figure only. Head and shoulders, centered facing camera, gently exaggerated head, expressive eyes, smooth sculpted 3D materials, polished high quality animation render, soft studio key light and warm gold rim light. Plain deep midnight teal background with generous clear space around head for circular crop. Consistent camera distance and lighting. No text, logos, watermark, flags, campaign symbols, props or extra people. Preserve the described natural skin tone, never lighten skin. Neutral character illustration, no endorsement. Subject: André Janones, adult Brazilian man politician, light to light medium skin, short black hair, full neatly trimmed dark beard, strong eyebrows, broad rounded face, friendly confident smile, light blue collared shirt.",
+      "historyId": "eYNZOnZxzTFmTJzyJZl0",
+      "resourceId": "IJoziATGVt2h7FIQui2R",
+      "urlOriginal": "https://cdn.openart.ai/openart-ai/production/2026-11/create-image/user_3LWG8ryZXkni4Nzs0jJDYHZqCUz/021793740342948b52b40748efca76dec1583940832f7e49543da_0_1793740350896_b60fc55c.jpeg",
+      "dimensoesOriginais": {
+        "width": 2048,
+        "height": 2048,
+        "format": "jpeg"
+      },
+      "arquivo": "public/rostos/2026/andre-janones.webp",
+      "estado": "revisado_integrado",
+      "estadoOpenArt": "concluido_importacao_bloqueada",
+      "origemAplicada": {
+        "servico": "image_gen",
+        "modo": "referencias_locais_de_identidade_e_estilo",
+        "data": "2026-11-03",
+        "prompt": "Use case: stylized-concept. Asset type: portrait avatar for the game República. Image 1 is the ONLY identity reference, named André Janones. Image 2 is ONLY the 3D rendering style reference from the same game: do not copy that man's identity or physical traits. Create ONE centered square head-and-shoulders respectful, lightly exaggerated Pixar-style 3D animated feature-film caricature of the man in image 1, recognizable facial structure and expression, large expressive eyes and sculpted high-quality 3D skin and hair. Preserve natural skin tone, facial geometry, age, gender, hairstyle and distinguishing details of image 1. Plain solid deep petroleum-teal background, soft studio key light, subtle warm golden rim lighting. Match the polished rounded 3D materials and head scale of image 2. Keep the entire top of the hair and shoulders within frame with safe space for circular crop. No text, no logo, no watermark, no flags, no symbols, no extra people, no border or halo, no photographic rendering. This is a neutral fictional game illustration of a public figure, not an endorsement. Subject details: André Janones, light to light-medium skin, adult, short black hair, full neatly trimmed dark beard, strong dark eyebrows, broad rounded face, friendly broad toothy smile, light-blue collared shirt.",
+        "referenciaIdentidade": {
+          "url": "https://www.camara.leg.br/internet/agencia/infograficos-html5/eleicoes2026/deputados-eleitos-por-estado-2026/images/FMG130002539715_div.jpg",
+          "fonte": "https://especial.camara.leg.br/posse2027/deputados-eleitos/",
+          "sha256": "682b04dcc2eb8676f429e18e7d8272ce374b2088d793ccb2c26971bd978baba6"
+        },
+        "referenciaEstilo": {
+          "arquivo": "public/rostos/2026/boulos.webp",
+          "sha256": "f1b1c35155ec5984e87693fb1693edc05007e6366c8bd8a4fd9b4cb210e85e4f"
+        },
+        "originalForaDoRepositorio": "generated_images/exec-ec282e9b-82b2-4072-8886-d0ad58b3ceff.png",
+        "sha256Original": "d46bce3aaf610f64606406e88a151a49d48d14a57ae28e30fb49c5b64a52b058",
+        "dimensoesOriginais": {
+          "width": 1254,
+          "height": 1254,
+          "format": "png"
+        },
+        "exportacao": {
+          "formato": "webp",
+          "largura": 384,
+          "altura": 384,
+          "qualidade": 80,
+          "metodo": 6,
+          "reamostragem": "Lanczos"
+        },
+        "sha256Arquivo": "f0b999f942c602828a9b6513ca8848815b4f7bd652448f9a1fe858de962a68f6",
+        "bytesArquivo": 11094,
+        "revisaoVisual": {
+          "estado": "aprovado",
+          "criterios": [
+            "identidade e penteado da referência",
+            "tom de pele preservado",
+            "retrato 3D respeitoso",
+            "fundo verde-petróleo e luz dourada",
+            "sem texto, bandeira ou logotipo"
+          ],
+          "limite": "Caricatura estilizada; não é fotografia nem declaração real."
+        }
+      }
+    }
+  ],
+  "importacaoOpenArt": {
+    "estado": "bloqueada",
+    "motivo": "CDN devolveu HTTP 403 no executor e ERR_BLOCKED_BY_CLIENT no navegador. As gerações OpenArt concluídas estão preservadas pelos IDs, prompts e URLs originais.",
+    "arteAplicada": "Oito alternativas locais geradas por image_gen com retratos oficiais de referência e revisadas antes da integração."
+  },
+  "exportacaoAplicada": {
+    "formato": "webp",
+    "largura": 384,
+    "altura": 384,
+    "qualidade": 80,
+    "metodo": 6
+  }
+}

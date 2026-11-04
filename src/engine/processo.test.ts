@@ -214,7 +214,7 @@ describe('mandato de 48 meses e modos de início', () => {
     expect(PARTIDOS.reduce((a, p) => a + p.cad, 0)).toBe(513);
     expect(PARTIDOS.reduce((a, p) => a + p.sen, 0)).toBe(81);
     expect(P.PL.cad).toBe(121);
-    expect(P.PL.sen).toBe(29);
+    expect(P.PL.sen).toBe(28);
     expect(P.PT.cad).toBe(88);
   });
   it('o mandato dura 48 meses, com eleição em outubro de 2030 e transição até dezembro', () => {

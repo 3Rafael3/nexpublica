@@ -1,0 +1,30 @@
+import {PGlite} from '@electric-sql/pglite';
+import {readFileSync} from 'node:fs';
+import {beforeAll,beforeEach,afterAll,describe,it,expect} from 'vitest';
+const db=new PGlite();
+const dono='11111111-1111-4111-8111-111111111111',outro='22222222-2222-4222-8222-222222222222',mid='33333333-3333-4333-8333-333333333333',op='44444444-4444-4444-8444-444444444444';
+const reservar=(id=op,revisao=0)=>db.query<{r:{id:string;nova:boolean}}>('select public.reservar_gabinete($1,$2,$3,$4,$5) as r',[mid,revisao,id,'Quero ampliar a educação','contexto']);
+beforeAll(async()=>{
+ await db.exec(`create role anon;create role authenticated;create schema auth;
+ create table auth.users(id uuid primary key);
+ create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
+ create function auth.jwt() returns jsonb language sql stable as $$select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb$$;
+ grant usage on schema public,auth to anon,authenticated;
+ create table public.mandatos(id uuid primary key,user_id uuid references auth.users(id),status text,mes integer,revisao bigint);
+ insert into auth.users values('${dono}'),('${outro}');
+ `);
+ await db.exec(readFileSync('supabase/migrations/20261103141744_gabinete_generativo.sql','utf8'));
+},30000);
+beforeEach(async()=>{await db.exec(`reset role;truncate private.reservas_gabinete cascade;truncate public.mandatos cascade;
+ insert into public.mandatos values('${mid}','${dono}','ativo',2,0);
+ set role authenticated;set request.jwt.claim.sub='${dono}';set request.jwt.claims='{}';`);});
+afterAll(()=>db.close());
+describe('reservas duráveis da assessoria',()=>{
+ it('reserva uma vez e repete operação sem duplicar a cota',async()=>{expect((await reservar()).rows[0].r.nova).toBe(true);expect((await reservar()).rows[0].r.nova).toBe(false);expect((await db.query('select count(*)::int as n from public.consultas_gabinete')).rows[0]).toEqual({n:1});});
+ it('não permite reservar mandato alheio ou com revisão antiga',async()=>{await expect(reservar(op,1)).rejects.toThrow('MANDATO_ALTERADO');await db.exec(`set request.jwt.claim.sub='${outro}'`);await expect(reservar()).rejects.toThrow('MANDATO_INDISPONIVEL');});
+ it('recusa anônimos, inclusive usuários anônimos com papel authenticated',async()=>{await db.exec(`set request.jwt.claims='{"is_anonymous":true}'`);await expect(reservar()).rejects.toThrow('AUTENTICACAO_NECESSARIA');await db.exec('set role anon');await expect(reservar()).rejects.toThrow('permission denied');});
+ it('isola leituras e impede inserção, exclusão e alteração de dono ou horário',async()=>{await reservar();for(const sql of [`delete from public.consultas_gabinete`,`update public.consultas_gabinete set criado_em=now()`,`update public.consultas_gabinete set user_id='${outro}'`,`delete from private.reservas_gabinete`])await expect(db.exec(sql)).rejects.toThrow('permission denied');await db.exec(`set request.jwt.claim.sub='${outro}'`);expect((await db.query('select * from public.consultas_gabinete')).rows).toHaveLength(0);});
+ it('não libera cota ao concluir, falhar ou excluir o mandato',async()=>{await reservar();await db.exec(`update public.consultas_gabinete set estado='falha' where id='${op}'`);await db.exec(`reset role;delete from public.mandatos where id='${mid}'`);expect((await db.query('select count(*)::int as n from private.reservas_gabinete')).rows[0]).toEqual({n:1});});
+ it('limita concorrência por usuário e não permite reabrir uma consulta concluída',async()=>{await reservar();await expect(reservar('55555555-5555-4555-8555-555555555555')).rejects.toThrow('ANALISE_EM_ANDAMENTO');await db.exec(`update public.consultas_gabinete set estado='concluida',resposta='{}' where id='${op}'`);await db.exec(`update public.consultas_gabinete set estado='processando' where id='${op}'`);expect((await db.query('select estado from public.consultas_gabinete')).rows[0]).toEqual({estado:'concluida'});});
+ it('aplica o teto diário de30 e o global de300 no banco',async()=>{await db.exec(`reset role;insert into private.reservas_gabinete select gen_random_uuid(),'${dono}',now() from generate_series(1,30);set role authenticated;`);await expect(reservar()).rejects.toThrow('LIMITE_DIARIO_USUARIO');await db.exec(`reset role;truncate private.reservas_gabinete cascade;insert into private.reservas_gabinete select gen_random_uuid(),'${outro}',now() from generate_series(1,300);set role authenticated;`);await expect(reservar()).rejects.toThrow('LIMITE_DIARIO_GABINETE');});
+});

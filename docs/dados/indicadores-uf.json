@@ -1,0 +1,153 @@
+{
+  "fontes": {
+    "alfabetizacao": {
+      "url": "https://apisidra.ibge.gov.br/values/t/9543/n3/all/v/2513/p/2022",
+      "referencia": 2022,
+      "consulta": "2026-11-03",
+      "sha256": "eff4fda104d8b70ef930f470400a154d0da07ecaf7b4d56d4ebe2eec44062a33"
+    },
+    "esgotoRede": {
+      "url": "https://apisidra.ibge.gov.br/values/t/6805/n3/all/v/1000381/p/2022/c11558/46290",
+      "referencia": 2022,
+      "consulta": "2026-11-03",
+      "sha256": "7769aa2e9b15e78890b300943c5466ace4d7d92e674e048f9df04d2936d8d501"
+    }
+  },
+  "estados": {
+    "RO": {
+      "codigoIbge": "11",
+      "alfabetizacao": 93.55,
+      "esgotoRede": 13.63
+    },
+    "AC": {
+      "codigoIbge": "12",
+      "alfabetizacao": 87.87,
+      "esgotoRede": 36.73
+    },
+    "AM": {
+      "codigoIbge": "13",
+      "alfabetizacao": 93.06,
+      "esgotoRede": 33.44
+    },
+    "RR": {
+      "codigoIbge": "14",
+      "alfabetizacao": 93.08,
+      "esgotoRede": 44.98
+    },
+    "PA": {
+      "codigoIbge": "15",
+      "alfabetizacao": 91.24,
+      "esgotoRede": 19.99
+    },
+    "AP": {
+      "codigoIbge": "16",
+      "alfabetizacao": 93.53,
+      "esgotoRede": 12.06
+    },
+    "TO": {
+      "codigoIbge": "17",
+      "alfabetizacao": 90.94,
+      "esgotoRede": 29.56
+    },
+    "MA": {
+      "codigoIbge": "21",
+      "alfabetizacao": 84.95,
+      "esgotoRede": 18.16
+    },
+    "PI": {
+      "codigoIbge": "22",
+      "alfabetizacao": 82.77,
+      "esgotoRede": 18.53
+    },
+    "CE": {
+      "codigoIbge": "23",
+      "alfabetizacao": 85.88,
+      "esgotoRede": 41.17
+    },
+    "RN": {
+      "codigoIbge": "24",
+      "alfabetizacao": 86.14,
+      "esgotoRede": 32.62
+    },
+    "PB": {
+      "codigoIbge": "25",
+      "alfabetizacao": 84.04,
+      "esgotoRede": 49.08
+    },
+    "PE": {
+      "codigoIbge": "26",
+      "alfabetizacao": 86.59,
+      "esgotoRede": 53.54
+    },
+    "AL": {
+      "codigoIbge": "27",
+      "alfabetizacao": 82.34,
+      "esgotoRede": 34.08
+    },
+    "SE": {
+      "codigoIbge": "28",
+      "alfabetizacao": 86.19,
+      "esgotoRede": 54.16
+    },
+    "BA": {
+      "codigoIbge": "29",
+      "alfabetizacao": 87.4,
+      "esgotoRede": 53.87
+    },
+    "MG": {
+      "codigoIbge": "31",
+      "alfabetizacao": 94.15,
+      "esgotoRede": 80.74
+    },
+    "ES": {
+      "codigoIbge": "32",
+      "alfabetizacao": 94.38,
+      "esgotoRede": 75.36
+    },
+    "RJ": {
+      "codigoIbge": "33",
+      "alfabetizacao": 96.72,
+      "esgotoRede": 84.38
+    },
+    "SP": {
+      "codigoIbge": "35",
+      "alfabetizacao": 96.89,
+      "esgotoRede": 91.3
+    },
+    "PR": {
+      "codigoIbge": "41",
+      "alfabetizacao": 95.69,
+      "esgotoRede": 70.25
+    },
+    "SC": {
+      "codigoIbge": "42",
+      "alfabetizacao": 97.33,
+      "esgotoRede": 54.34
+    },
+    "RS": {
+      "codigoIbge": "43",
+      "alfabetizacao": 96.89,
+      "esgotoRede": 63.48
+    },
+    "MS": {
+      "codigoIbge": "50",
+      "alfabetizacao": 94.61,
+      "esgotoRede": 50.36
+    },
+    "MT": {
+      "codigoIbge": "51",
+      "alfabetizacao": 94.19,
+      "esgotoRede": 33.98
+    },
+    "GO": {
+      "codigoIbge": "52",
+      "alfabetizacao": 94.51,
+      "esgotoRede": 53.57
+    },
+    "DF": {
+      "codigoIbge": "53",
+      "alfabetizacao": 97.23,
+      "esgotoRede": 86.22
+    }
+  }
+}

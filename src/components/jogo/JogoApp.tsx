@@ -1,16 +1,31 @@
 'use client';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Anel, Logo, Modal, Simbolo, TemaToggle, iniciais } from '@/components/ui/basicos';
+import { Anel, Logo, Modal, Simbolo, TemaToggle } from '@/components/ui/basicos';
 import { Caricatura } from '@/components/ui/Caricatura';
 import { Num } from '@/components/ui/anima';
+import {useNavegacaoMandato} from '@/components/ui/useNavegacaoMandato';
 import FundoVideo from '@/components/ui/FundoVideo';
+import {guardarCapitulo,capituloAtual} from '@/engine/narrativa';
+import {AbasGabinete,type AreaGabinete} from './AbasGabinete';
+import {CenaPresidencial,MesaMinistros,RegistroDecisao,NotificacaoMandato,PreferenciasEfeitos} from './GovernoVivo';
+import { AcessoCinema, CinemaPresidencial } from './CinemaPresidencial';
+import type { MomentoPresidencial } from '@/lib/cenas-presidenciais';
+import FederacaoPainel from './FederacaoPainel';
+import { ProjetosEmCurso, RotinaPresidencial } from './GestaoPainel';
+import { consultarBancada, negociarTexto, conversarGovernador, despachar, movimentarProjeto, vagasAgenda } from '@/engine/gestao';
 import EconomiaPainel from './EconomiaPainel';
+import Consequencias from './Consequencias';
+import GabineteGenerativo from './GabineteGenerativo';
+import { arquivarConsulta, encaminharMinuta, guardarConsulta, validarAnalise, type ConsultaGabinete } from '@/engine/gabinete-ia';
+import type {MudancaTexto} from '@/engine/negociacao';
+import Observatorio from './Observatorio';
+import LaboratorioEconomico from './LaboratorioEconomico';
 import { Congresso, Gabinete, Imprensa, Pais } from './Telas';
 import { Poderes } from './Poderes';
 import { Articulacao, Catalogo, Final, IndicacaoModal, Resumo, Sancao, Votacao } from './Modais';
 import {
   agendaCongresso, ajuizar, ajustarAliquota, ajustarDotacao, aplicarDenuncia, aplicarImpeachment, aplicarMP, aplicarPDL, aplicarSabatina, aplicarTramitacao, aplicarVeto,
-  assinar, avancarMes, criarPropria, convocarCongresso, dataMes, deveTerminar, desistirDaGaveta, eleicao, emendas, migrar, negociarPauta, notaFinal, novoJogo, pedirUrgencia,
+  assinar, avancarMes, criarPropria, convocarCongresso, dataMes, deveTerminar, desistirDaGaveta, eleicao, emendas, f, migrar, negociarPauta, notaFinal, novoJogo, pedirUrgencia,
   prepararMes, previsao, pronunciamento, pedirSelic, reforcarAGU, resolverEvento, sancionar, sugerirReservas,
   tramitar, tramitarEspecial, trocaMin, PARTIDOS_ESCOLHA, VERSAO_ESTADO, type ConfigPosse, type Decisao, type EstadoJogo, type FechamentoMes, type Tramitacao,
 } from '@/engine/jogo';
@@ -18,11 +33,14 @@ import { RITOS } from '@/engine/processo';
 import { COMPROMISSOS, DIFS, ELEICAO_MES, ESPECTROS, M, MESES, P, TOTAL_MESES, type CompromissoId, type DifId } from '@/engine/dados';
 import { CENARIOS, ELEICAO_2026, type ModoInicio } from '@/engine/cenarios';
 import { criaClienteNavegador } from '@/lib/supabase/client';
+import { ConflitoSalvamento, FilaSalvamento, type StatusSalvamento } from '@/lib/salvamento';
 
 export interface Usuario { id: string; nome: string; email: string }
 export interface ResumoMandato { id: string; nome_presidente: string; campo: string; dificuldade: string; mes: number; status: string; resultado: string | null; nota: number | null; letra: string | null; atualizado_em: string }
 
 type ModalJogo =
+  | { k: 'registro'; id:string }
+  | { k: 'cinema'; momento: MomentoPresidencial; automatico?:boolean }
   | { k: 'catalogo'; area?: string }
   | { k: 'articula'; id: string }
   | { k: 'votacao'; titulo: string; sub?: string; t: Tramitacao; base: EstadoJogo; resolve: () => void }
@@ -31,6 +49,7 @@ type ModalJogo =
   | { k: 'resumo'; fech: FechamentoMes }
   | { k: 'final' }
   | { k: 'conta' }
+  | { k: 'fechamento' }
   | null;
 
 const ICO: Record<string, JSX.Element> = {
@@ -43,7 +62,7 @@ const ICO: Record<string, JSX.Element> = {
 };
 /** Ilustração e frase de abertura de cada aba (imagens geradas no OpenArt, em public/arte). */
 const CENAS: Record<string, { img: string; t: string; sub: string; video?: string }> = {
-  gabinete: { img: '/arte/gabinete.webp', video: '/arte/video/gabinete.mp4', t: 'Gabinete', sub: 'Uma assinatura por mês. O resto é articulação.' },
+  gabinete: { img: '/arte/gabinete.webp', video: '/arte/video/gabinete.mp4', t: 'Gabinete', sub: 'Defina prioridades, distribua a agenda e acompanhe as consequências.' },
   economia: { img: '/arte/economia.webp', t: 'Economia', sub: 'Cada decisão aparece nos números, mais cedo ou mais tarde.' },
   congresso: { img: '/arte/congresso.webp', video: '/arte/video/congresso.mp4', t: 'Congresso', sub: '513 deputados e 81 senadores. Nenhum voto é de graça.' },
   poderes: { img: '/arte/poderes.webp', t: 'Poderes', sub: 'Supremo, TCU e PGR também governam.' },
@@ -51,33 +70,35 @@ const CENAS: Record<string, { img: string; t: string; sub: string; video?: strin
   imprensa: { img: '/arte/imprensa.webp', t: 'Imprensa', sub: 'O que dizem de você hoje vira voto em 2030.' },
 };
 
-function Cena({ id, mes }: { id: string; mes: number }) {
+function Cena({ id, mes, acao }: { id: string; mes: number; acao?: React.ReactNode }) {
   const c = CENAS[id];
   return (
-    <header className="cena" style={{ ['--img' as string]: `url(${c.img})` }}>
-      <div className="cena-fundo" aria-hidden="true" />
-      {c.video && <FundoVideo src={c.video} poster={c.img} />}
+    <header className="cena cena-simples" style={{ ['--img' as string]: `url(${c.img})` }}>
       <div className="cena-txt">
-        <span className="lbl">{dataMes(mes)}</span>
+        <span className="lbl">Seu mandato · simulação</span>
         <h1>{c.t}</h1>
         <p>{c.sub}</p>
+        {acao && <div className="cena-acoes">{acao}</div>}
       </div>
+      <div className="cena-arte" aria-hidden="true">{c.video && <FundoVideo src={c.video} poster={c.img} />}</div>
     </header>
   );
 }
 
 const TABS: [string, string][] = [['gabinete', 'Gabinete'], ['economia', 'Economia'], ['congresso', 'Congresso'], ['poderes', 'Poderes'], ['pais', 'País'], ['imprensa', 'Imprensa']];
+const DESCRICOES_SECOES:Record<string,string>={gabinete:'Decisões, crises e assessoria',economia:'Tributos, orçamento e desenvolvimento',congresso:'Projetos, votos, partidos e ministros',poderes:'STF, AGU, PGR, TCU e vetos',pais:'Estados, governadores e aprovação',imprensa:'Manchetes e reações dos políticos'};
 
 /* ---------- persistência ---------- */
 interface Persistencia {
   criar: (s: EstadoJogo) => Promise<string>;
-  salvar: (id: string, s: EstadoJogo, log: Decisao[]) => Promise<void>;
+  salvar: (id: string, s: EstadoJogo, log: Decisao[], operacao: string) => Promise<void>;
   carregar: (id: string) => Promise<EstadoJogo>;
   listar: () => Promise<ResumoMandato[]>;
   abandonar: (id: string) => Promise<void>;
 }
 function persistenciaNuvem(uid: string): Persistencia {
   const sb = criaClienteNavegador();
+  const revisoes = new Map<string, number>();
   const campos = (s: EstadoJogo) => {
     const n = s.fim ? notaFinal(s) : null;
     return {
@@ -90,36 +111,40 @@ function persistenciaNuvem(uid: string): Persistencia {
     async criar(s) {
       const { data, error } = await sb.from('mandatos').insert({ user_id: uid, nome_presidente: s.nome, campo: s.esp, dificuldade: s.dif, ...campos(s) }).select('id').single();
       if (error) throw new Error(/Limite/.test(error.message) ? 'Você já tem seis mandatos em andamento. Encerre ou abandone um para começar outro.' : 'Não foi possível criar o mandato. Verifique sua conexão.');
+      revisoes.set(data.id, 0);
       return data.id as string;
     },
-    async salvar(id, s, log) {
-      const { error } = await sb.from('mandatos').update(campos(s)).eq('id', id);
-      if (error) throw error;
-      if (log.length) {
-        const { error: e2 } = await sb.from('decisoes').insert(log.map((d) => ({ mandato_id: id, user_id: uid, mes: d.mes, tipo: d.tipo.slice(0, 40), descricao: d.descricao.slice(0, 500), dados: d.dados ?? null })));
-        if (e2) throw e2;
+    async salvar(id, s, log, operacao) {
+      const { data, error } = await sb.rpc('salvar_mandato', {
+        p_id: id, p_revisao: revisoes.get(id) ?? 0, p_operacao: operacao,
+        p_campos: campos(s),
+        p_decisoes: log.map((d) => ({ mes: d.mes, tipo: d.tipo.slice(0, 40), descricao: d.descricao.slice(0, 500), dados: d.dados ?? null })),
+        p_conquistas: s.fim ? notaFinal(s).carimbos.map(([c]) => c) : [],
+      });
+      if (error) {
+        if (error.message.includes('CONFLITO_SALVAMENTO')) throw new ConflitoSalvamento();
+        throw error;
       }
-      if (s.fim) {
-        const n = notaFinal(s);
-        await sb.from('conquistas').upsert(n.carimbos.map(([c]) => ({ user_id: uid, codigo: c, mandato_id: id })), { onConflict: 'user_id,codigo', ignoreDuplicates: true });
-      }
+      revisoes.set(id, Number(data));
     },
     async carregar(id) {
-      const { data, error } = await sb.from('mandatos').select('estado').eq('id', id).single();
+      const { data, error } = await sb.from('mandatos').select('estado,revisao').eq('id', id).single();
       if (error) throw error;
+      revisoes.set(id, data.revisao);
       return data.estado as EstadoJogo;
     },
     async listar() {
-      const { data } = await sb.from('mandatos').select('id,nome_presidente,campo,dificuldade,mes,status,resultado,nota,letra,atualizado_em').neq('status', 'abandonado').order('atualizado_em', { ascending: false });
+      const { data, error } = await sb.from('mandatos').select('id,nome_presidente,campo,dificuldade,mes,status,resultado,nota,letra,atualizado_em').neq('status', 'abandonado').order('atualizado_em', { ascending: false });
+      if (error) throw error;
       return (data ?? []) as ResumoMandato[];
     },
-    async abandonar(id) { await sb.from('mandatos').update({ status: 'abandonado' }).eq('id', id); },
+    async abandonar(id) { const { error } = await sb.from('mandatos').update({ status: 'abandonado' }).eq('id', id); if (error) throw error; },
   };
 }
 /** Modo local, só para desenvolvimento sem Supabase. */
 function persistenciaLocal(): Persistencia {
   const ler = (): Record<string, EstadoJogo> => { try { return JSON.parse(localStorage.getItem('rep-dev') || '{}'); } catch { return {}; } };
-  const grava = (x: Record<string, EstadoJogo>) => { try { localStorage.setItem('rep-dev', JSON.stringify(x)); } catch {} };
+  const grava = (x: Record<string, EstadoJogo>) => { localStorage.setItem('rep-dev', JSON.stringify(x)); };
   return {
     async criar(s) { const id = 'local-' + Date.now(); const x = ler(); x[id] = s; grava(x); return id; },
     async salvar(id, s) { const x = ler(); x[id] = { ...s, log: [] }; grava(x); },
@@ -136,56 +161,132 @@ export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario
   const [lista, setLista] = useState(mandatos);
   const [mid, setMid] = useState<string | null>(null);
   const [s, setS] = useState<EstadoJogo | null>(null);
-  const [tab, setTab] = useState('gabinete');
+  const navegacao=useNavegacaoMandato(mid);
+  const {tab}=navegacao;
+  const [areaGabinete,setAreaGabinete]=useState<AreaGabinete>('agora');
+  const setTab=(secao:string,ancora?:string)=>{
+    if(secao==='gabinete')setAreaGabinete(ancora==='assessoria-presidencial'?'ia':'agora');
+    navegacao.ir(secao,ancora);
+  };
+  const [menuAberto,setMenuAberto]=useState(false);
+  const topoRef=useRef<HTMLElement>(null);
   const [modal, setModal] = useState<ModalJogo>(null);
-  const [salvo, setSalvo] = useState<'salvo' | 'salvando' | 'erro'>('salvo');
+  const [salvo, setSalvo] = useState<StatusSalvamento>('salvo');
   const [erro, setErro] = useState('');
+  const [avisoGestao, setAvisoGestao] = useState('');
   const [explic, setExplic] = useState<FechamentoMes['explicacao'] | null>(null);
   const [lido, setLido] = useState(0);
   const [virada, setVirada] = useState<string | null>(null);
   const [encerrando, setEncerrando] = useState(false);
+  const [narracao,setNarracao]=useState<{chave:string;ocupado:boolean;erro?:string}>({chave:'',ocupado:false});
+  const capitulosTentados=useRef(new Set<string>());
   const logPend = useRef<Decisao[]>([]);
-  const timer = useRef<ReturnType<typeof setTimeout>>();
+  const filaRef = useRef<FilaSalvamento<EstadoJogo, Decisao> | null>(null);
   const sRef = useRef<EstadoJogo | null>(null);
   sRef.current = s;
+  const midRef=useRef(mid);midRef.current=mid;
+  const gabineteEmCurso=useRef(false);
+  useEffect(()=>{
+    const el=topoRef.current;if(!el)return;
+    const medir=()=>document.documentElement.style.setProperty('--altura-topo',`${el.getBoundingClientRect().height}px`);
+    const observer=new ResizeObserver(medir);observer.observe(el);medir();
+    return()=>{observer.disconnect();document.documentElement.style.removeProperty('--altura-topo');};
+  },[tela,mid]);
+
+  useEffect(() => {
+    if (!mid) return;
+    const fila = new FilaSalvamento<EstadoJogo, Decisao>((estado, log, operacao) => db.salvar(mid, estado, log, operacao), setSalvo);
+    filaRef.current = fila;
+    setSalvo('salvo');
+    return () => { fila.encerrar(); if (filaRef.current === fila) filaRef.current = null; };
+  }, [db, mid]);
 
   /** Toda mudança de estado passa por aqui: separa o log de decisões e agenda o salvamento. */
   const atualiza = useCallback((novo: EstadoJogo) => {
     if (novo.log.length) { logPend.current.push(...novo.log); novo = { ...novo, log: [] }; }
-    setS(novo);
+    sRef.current=novo;setS(novo);
   }, []);
 
   const salvarAgora = useCallback(async () => {
-    const atual = sRef.current; if (!atual || !mid) return;
+    const atual = sRef.current, fila = filaRef.current;
+    if (!atual || !fila) return true;
     const log = logPend.current; logPend.current = [];
-    setSalvo('salvando');
-    try { await db.salvar(mid, atual, log); setSalvo('salvo'); }
-    catch { logPend.current = [...log, ...logPend.current]; setSalvo('erro'); }
+    fila.agendar(atual, log);
+    return fila.salvarAgora();
   }, [db, mid]);
 
   useEffect(() => {
-    if (!s || !mid) return;
-    clearTimeout(timer.current);
-    timer.current = setTimeout(salvarAgora, 900);
-    return () => clearTimeout(timer.current);
-  }, [s, mid, salvarAgora]);
+    if (!s || !filaRef.current) return;
+    const log = logPend.current; logPend.current = [];
+    filaRef.current.agendar(s, log);
+  }, [s, db, mid]);
 
   useEffect(() => {
     const sai = () => { if (document.visibilityState === 'hidden') salvarAgora(); };
+    const online = () => { void salvarAgora(); };
+    const antesDeSair = (e: BeforeUnloadEvent) => {
+      if (!filaRef.current?.temPendencias && !logPend.current.length) return;
+      void salvarAgora();
+      e.preventDefault(); e.returnValue = '';
+    };
     document.addEventListener('visibilitychange', sai);
-    return () => document.removeEventListener('visibilitychange', sai);
+    window.addEventListener('online', online);
+    window.addEventListener('beforeunload', antesDeSair);
+    return () => {
+      document.removeEventListener('visibilitychange', sai);
+      window.removeEventListener('online', online);
+      window.removeEventListener('beforeunload', antesDeSair);
+    };
   }, [salvarAgora]);
 
   /* ---------- fluxos com votação ---------- */
+  const consultarGabinete=async(pedido:string,anterior?:string,recuperar=false):Promise<string|undefined>=>{
+    if(local||!mid)return 'Entre na sua conta e abra um mandato salvo para consultar a IA.';
+    if(gabineteEmCurso.current)return 'Aguarde a análise que já está em andamento.';
+    gabineteEmCurso.current=true;
+    const mandato=mid;
+    try{
+      if(!await salvarAgora())return 'Salve as alterações do mandato antes de reunir o gabinete.';
+      const res=await fetch(recuperar?`/api/gabinete?mandato=${mandato}`:'/api/gabinete',recuperar?{cache:'no-store',signal:AbortSignal.timeout(180000)}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mandato,operacao:crypto.randomUUID(),pedido,anterior}),signal:AbortSignal.timeout(180000)});
+      const r=await res.json();
+      if(!res.ok)return r.erro??'A assessoria não conseguiu concluir o pedido.';
+      const consulta=r.consulta as ConsultaGabinete;validarAnalise(consulta.analise);
+      if(midRef.current!==mandato||!sRef.current)return 'A análise foi salva na nuvem. Abra o mandato original e use “Recuperar última análise”.';
+      atualiza(guardarConsulta(sRef.current,consulta));
+      return r.aviso;
+    }catch{return 'A conexão foi interrompida. Seu pedido foi preservado. Use “Recuperar última análise” antes de gerar novamente.';}
+    finally{gabineteEmCurso.current=false;}
+  };
   const mostraVotacao = (titulo: string, t: Tramitacao, base: EstadoJogo, sub?: string) =>
     new Promise<void>((resolve) => setModal({ k: 'votacao', titulo, sub, t, base, resolve }));
 
+  const prepararCapitulo=async(repetir=false,recuperar=false)=>{
+    const base=sRef.current,mandato=midRef.current;if(local||!base||!mandato||base.fim)return;
+    const mes=base.mes,chave=`${mandato}:${mes}`;setNarracao({chave,ocupado:true});
+    const concluir=(erro?:string)=>setNarracao(atual=>atual.chave===chave?{chave,ocupado:false,erro}:atual);
+    try{
+      if(!await salvarAgora()){concluir('Salve o mandato antes de preparar o capítulo.');return;}
+      if(midRef.current!==mandato||sRef.current?.mes!==mes){concluir();return;}
+      const res=await fetch(recuperar?`/api/capitulo?mandato=${mandato}`:'/api/capitulo',recuperar?{cache:'no-store',signal:AbortSignal.timeout(180000)}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mandato,repetir}),signal:AbortSignal.timeout(180000)});
+      const r=await res.json();if(!res.ok){concluir(r.erro??'Não foi possível narrar o mês.');return;}
+      if(midRef.current===mandato&&sRef.current?.mes===mes)atualiza(guardarCapitulo(sRef.current,r.capitulo));
+      concluir();
+    }catch{concluir('A conexão foi interrompida. Recupere o capítulo antes de gerar uma nova tentativa.');}
+  };
+  useEffect(()=>{
+    if(local||!mid||!s||s.fim||capituloAtual(s))return;
+    const chave=`${mid}:${s.mes}`;if(capitulosTentados.current.has(chave))return;
+    capitulosTentados.current.add(chave);void prepararCapitulo();
+    // Uma chamada por mês observado; as leituras após await usam referências do mandato atual.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  },[local,mid,s?.mes]);
+
   const assinarMedida = (id: string, base: EstadoJogo | null = s) => {
     if (!base) return;
-    const r = assinar(base, id);
-    if (!r.precisaVotar) { atualiza(r.s); setModal(null); return; }
-    atualiza(r.s);
-    setModal({ k: 'articula', id });
+    const r = despachar(base, id);
+    if (r.erro) { setAvisoGestao(r.erro); return; }
+    setAvisoGestao(''); atualiza(r.s); setModal({k:'registro',id});
+    if (['PL','PLP','PEC'].includes(M[id].tipo)) { setTab('congresso'); window.scrollTo(0,0); }
   };
   const levarAoPlenario = async (id: string) => {
     if (!s) return;
@@ -256,6 +357,7 @@ export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario
     if (st.fim) { atualiza(st); setModal({ k: 'final' }); return; }
     if (deveTerminar(st)) { st = eleicao(st); atualiza(st); setModal({ k: 'final' }); return; }
     st = prepararMes(st);
+    setTab('gabinete');
     atualiza(st);
     setExplic(r.fech.explicacao);
     window.scrollTo(0, 0);
@@ -283,9 +385,14 @@ export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario
       const id = await db.criar(novo);
       logPend.current = [...novo.log];
       setMid(id); setS({ ...novo, log: [] }); setTab('gabinete'); setTela('jogo');
+      setModal({ k: 'cinema', momento: 'posse', automatico:true });
     } catch (e) { setErro((e as Error).message); }
   };
-  const voltarLista = async () => { await salvarAgora(); setModal(null); setS(null); setMid(null); setLista(await db.listar()); setTela('lista'); };
+  const voltarLista = async () => {
+    if (!await salvarAgora()) return;
+    try { const mandatos = await db.listar(); setLista(mandatos); setModal(null); setS(null); setMid(null); setTela('lista'); }
+    catch { setErro('Não foi possível carregar a lista de mandatos. Tente novamente.'); }
+  };
 
   /* ---------- render ---------- */
   if (tela !== 'jogo' || !s) {
@@ -294,7 +401,10 @@ export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario
         <TopoSimples usuario={usuario} onConta={() => setModal({ k: 'conta' })} local={local} />
         <main className="wrap">
           {erro && <p className="erro" style={{ marginTop: 16 }} role="alert">{erro}</p>}
-          {tela === 'lista' ? <ListaMandatos lista={lista} onAbrir={abrir} onNovo={() => setTela('posse')} onAbandonar={async (id) => { await db.abandonar(id); setLista(await db.listar()); }} />
+          {tela === 'lista' ? <ListaMandatos lista={lista} onAbrir={abrir} onNovo={() => setTela('posse')} onAbandonar={async (id) => {
+            try { await db.abandonar(id); setLista(await db.listar()); }
+            catch { setErro('Não foi possível abandonar o mandato. Tente novamente.'); }
+          }} />
             : <Posse nomePadrao={usuario.nome} onPosse={tomarPosse} onVoltar={lista.length ? () => setTela('lista') : undefined} />}
         </main>
         {modal?.k === 'conta' && <ContaModal usuario={usuario} onFechar={() => setModal(null)} local={local} />}
@@ -305,11 +415,21 @@ export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario
   const base = Math.round(previsao(s, s.ideo, 'PL').camara.mean);
   const novas = s.feed.some((i) => i.mes >= lido) && tab !== 'imprensa';
   const pode = !s.ev || s.evRes != null;
-  const irTab = (t: string) => { setTab(t); if (t === 'imprensa') setLido(s.mes + 1); window.scrollTo(0, 0); };
+  const pedirFechamento = () => {
+    if (encerrando) return;
+    if (!pode) {
+      setTab('gabinete');
+      requestAnimationFrame(() => document.getElementById('decisao-crise')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }));
+      return;
+    }
+    setModal({ k: 'fechamento' });
+  };
+  const irTab = (t: string) => { setTab(t); if (t === 'imprensa') setLido(s.mes + 1); };
+  const nomeSecao=(id?:string)=>TABS.find(([k])=>k===id)?.[1]??'';
 
   return (
     <>
-      <header className="apptop">
+      <header className="apptop" ref={topoRef}>
         <div className="wrap">
           <Logo href={local ? '#' : '/'} curto />
           <div className="quando"><b>{dataMes(s.mes).replace(/^./, (c) => c.toUpperCase())}</b><span>Mês {s.mes + 1} de {TOTAL_MESES} · {s.urna ? 'transição até 5 de janeiro de 2031' : s.mes === ELEICAO_MES ? 'eleição neste mês' : `eleição em ${ELEICAO_MES - s.mes} meses`}</span></div>
@@ -318,13 +438,20 @@ export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario
             <div className="med-i mcp" title="Capital político"><Anel v={s.cp} cor="var(--ouro)" /><div><b><Num v={s.cp} fmt={(n) => `${Math.round(n)}`} bom={1} /></b><span>Capital</span></div></div>
             <div className="med-i" title="Votos com o governo na Câmara"><Anel v={base / 5.13} cor={base >= 308 ? 'var(--verde)' : base >= 257 ? 'var(--ouro)' : 'var(--red)'} /><div><b><Num v={base} fmt={(n) => `${Math.round(n)}`} bom={1} /></b><span>Base</span></div></div>
           </div>
-          <span className="salvo" aria-live="polite">{salvo === 'salvando' ? 'Salvando…' : salvo === 'erro' ? 'Sem conexão: tentando de novo' : 'Salvo'}</span>
+          <span className="salvo" data-status={salvo} aria-live="polite">{salvo === 'salvando' ? 'Salvando…' : salvo === 'erro' ? 'Falha ao salvar' : salvo === 'conflito' ? 'Conflito de versão' : 'Salvo'}</span>
+          <button className="abrir-menu-app" aria-label="Abrir navegação do governo" aria-expanded={menuAberto} aria-haspopup="dialog" onClick={()=>setMenuAberto(true)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
           <button onClick={() => setModal({ k: 'conta' })} aria-label="Sua conta" style={{ borderRadius: '50%', overflow: 'hidden' }}><Caricatura semente={`pres:${s.nome}`} fem={s.avatar.fem} variacao={s.avatar.variacao} cor="#F2C14E" humor={(s.op.aprov - 40) / 20} tamanho={36} /></button>
         </div>
         <div className="mandato-prog" aria-hidden="true"><i style={{ width: `${((s.mes + 1) / TOTAL_MESES) * 100}%` }} /></div>
         <div className="tabsbar"><div className="wrap"><nav className="tabs" role="tablist" style={{ ['--ativa' as string]: TABS.findIndex(([id]) => id === tab) }}>
           {TABS.map(([id, n]) => (
-            <button key={id} className="tab" role="tab" aria-selected={tab === id} onClick={() => irTab(id)}>
+            <button key={id} id={`aba-${id}`} className="tab" role="tab" aria-selected={tab === id} aria-controls={`painel-${id}`} tabIndex={tab === id ? 0 : -1} onClick={() => irTab(id)} onKeyDown={(e) => {
+              if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+              e.preventDefault();
+              const i = TABS.findIndex(([k]) => k === id);
+              const n = e.key === 'Home' ? 0 : e.key === 'End' ? TABS.length - 1 : (i + (e.key === 'ArrowRight' ? 1 : -1) + TABS.length) % TABS.length;
+              irTab(TABS[n][0]); document.getElementById(`aba-${TABS[n][0]}`)?.focus();
+            }}>
               {ICO[id]}{n}{((id === 'imprensa' && novas) || (id === 'gabinete' && s.ev && s.evRes == null && tab !== 'gabinete')) && <span className="badge" />}
             </button>
           ))}
@@ -332,77 +459,125 @@ export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario
         </nav></div></div>
       </header>
       <div className="aurora" aria-hidden="true" />
-      <main className="wrap app" key={tab}>
-        <Cena id={tab} mes={s.mes} />
-        {tab === 'gabinete' && <Gabinete s={s} onCatalogo={() => setModal({ k: 'catalogo' })} onEvento={(i) => atualiza(resolverEvento(s, i))} onPronun={() => atualiza(pronunciamento(s))} onEncerrar={encerrarMes} irPara={irTab}
+      <main className="wrap app pagina-mandato" key={tab} role="tabpanel" id={`painel-${tab}`} aria-labelledby={`aba-${tab}`} data-direcao={navegacao.direcao} data-area-gabinete={areaGabinete}>
+        <div className="navegacao-contexto" id="conteudo-mandato" tabIndex={-1}>
+          <nav aria-label="Ir e voltar no mandato"><button disabled={!navegacao.anterior} onClick={navegacao.voltar} aria-label={navegacao.anterior?`Voltar para ${nomeSecao(navegacao.anterior)}`:'Voltar: você está no início'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m14 5-7 7 7 7M7 12h14"/></svg><span>Voltar</span></button><button disabled={!navegacao.proxima} onClick={navegacao.avancar} aria-label={navegacao.proxima?`Avançar para ${nomeSecao(navegacao.proxima)}`:'Avançar: sem seção posterior'}><span>Avançar</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m10 5 7 7-7 7M17 12H3"/></svg></button></nav>
+          <span className="local-atual" aria-live="polite"><small>Seu mandato</small><b>{nomeSecao(tab)}</b></span>
+          <button className="btn ghost sm" onClick={()=>setMenuAberto(true)} aria-haspopup="dialog" aria-expanded={menuAberto}>Menu</button>
+        </div>
+        {erro && <p className="erro" role="alert">{erro}</p>}
+        {(salvo === 'erro' || salvo === 'conflito') && <p className="erro" role="alert">{salvo === 'conflito'
+          ? 'Este mandato foi salvo em outra aba ou aparelho. Para abrir a versão mais recente, recarregue a página. As alterações desta aba ainda não foram salvas.'
+          : 'Não foi possível salvar. Estamos tentando novamente; mantenha esta página aberta até aparecer “Salvo”.'}</p>}
+        {tab==='gabinete'?<CenaPresidencial s={s} onCena={()=>setModal({k:'cinema',momento:'gabinete'})} onEscrever={()=>setTab('gabinete','assessoria-presidencial')} onEncerrar={pedirFechamento}/>:<Cena id={tab} mes={s.mes} acao={<button className="btn ghost encerrar-desktop" onClick={pedirFechamento} disabled={encerrando}>{pode ? `Encerrar ${MESES[s.mes % 12]}` : 'Responder acontecimento'} <span aria-hidden="true">→</span></button>} />}
+        {tab==='gabinete'&&<>
+          <AbasGabinete area={areaGabinete} onMudar={setAreaGabinete}/>
+          <div className="gabinete-area gabinete-agora" role="tabpanel" id="gabinete-area-agora" aria-labelledby="gabinete-aba-agora" hidden={areaGabinete!=='agora'}>
+            {tab === 'gabinete' && <Gabinete s={s} onCatalogo={() => setModal({ k: 'catalogo' })} onEvento={(i) => atualiza(resolverEvento(s, i))} onPronun={() => {
+          const n = pronunciamento(s); atualiza(n);
+          if (n.pronun !== s.pronun) setModal({ k: 'cinema', momento: 'pronunciamento', automatico:true });
+        }} onEncerrar={pedirFechamento} irPara={irTab}
+          narracao={{ocupado:narracao.chave===`${mid}:${s.mes}`&&narracao.ocupado,erro:narracao.chave===`${mid}:${s.mes}`?narracao.erro:undefined,local,onRecuperar:()=>void prepararCapitulo(false,true),onRepetir:()=>void prepararCapitulo(true)}} onGabineteIA={()=>setTab('gabinete','assessoria-presidencial')}
           onNegociar={() => { const id = s.medida!.id; const n = negociarPauta(s); atualiza(n); if (n.pautaLiberada) assinarMedida(id, n); }}
           onUrgencia={() => { const id = s.medida!.id; const n = pedirUrgencia(s); atualiza(n); if (n.pautaLiberada) assinarMedida(id, n); }}
           onDesistir={() => atualiza(desistirDaGaveta(s))} onConvocar={() => atualiza(convocarCongresso(s))}
           onSancao={(n) => setModal({ k: 'sancao', n })} onIndicacao={(cargo) => setModal({ k: 'indicacao', cargo })} onVotarMP={votarMPAgora} />}
+            <details className="card gabinete-detalhe"><summary>Agenda, compromissos e projetos</summary><RotinaPresidencial s={s} onMedidas={()=>setModal({k:'catalogo'})} onEstados={()=>irTab('pais')} onCongresso={()=>irTab('congresso')}/></details>
+            <AcessoCinema s={s} onAbrir={()=>setModal({k:'cinema',momento:'gabinete'})}/>
+          </div>
+          <div className="gabinete-area" role="tabpanel" id="gabinete-area-ia" aria-labelledby="gabinete-aba-ia" hidden={areaGabinete!=='ia'}>
+            {tab === 'gabinete' && mid && <GabineteGenerativo key={mid} s={s} mandato={mid} local={local} contextoMensal={capituloAtual(s)?`Analise esta prioridade do mês e proponha alternativas executáveis, custos e ritos: ${capituloAtual(s)!.texto.proximoPasso}`:undefined}
+          onConsultar={(pedido,anterior)=>consultarGabinete(pedido,anterior)} onRecuperar={()=>consultarGabinete('',undefined,true)}
+          onEncaminhar={(id,indice)=>{const atual=sRef.current;if(!atual)return 'Mandato indisponível.';const r=encaminharMinuta(atual,id,indice);if(!r.erro){atualiza(r.s);const d=r.s.gestao?.despachos.at(-1);if(d)setModal({k:'registro',id:d.medida});}return r.erro;}}
+          onArquivar={id=>{if(sRef.current)atualiza(arquivarConsulta(sRef.current,id));}}/>}
+            <details className="card gabinete-detalhe"><summary>Conhecer os ministros do seu governo</summary><MesaMinistros s={s} onEscrever={()=>setTab('gabinete','assessoria-presidencial')}/></details>
+          </div>
+          <div className="gabinete-area" role="tabpanel" id="gabinete-area-indicadores" aria-labelledby="gabinete-aba-indicadores" hidden={areaGabinete!=='indicadores'}>
+            <Observatorio s={s}/>
+            {s.ultimoBalanco&&<details className="card"><summary>Consequências da última rodada</summary><Consequencias b={s.ultimoBalanco}/></details>}
+          </div>
+        </>}
         {tab === 'poderes' && <Poderes s={s} onCatalogo={(area) => setModal({ k: 'catalogo', area })} onAGU={(n) => atualiza(reforcarAGU(s, n))} onAjuizar={(i) => atualiza(ajuizar(s, i))} onSancao={(n) => setModal({ k: 'sancao', n })} onIndicacao={(cargo) => setModal({ k: 'indicacao', cargo })} onVotarMP={votarMPAgora} />}
-        {tab === 'economia' && <EconomiaPainel s={s} acoes={{ aliquota: (k, v) => atualiza(ajustarAliquota(s, k, v)), dotacao: (k, v) => atualiza(ajustarDotacao(s, k, v)), selic: (v) => atualiza(pedirSelic(s, v)), reservas: (v) => atualiza(sugerirReservas(s, v)) }} />}
-        {tab === 'congresso' && <Congresso s={s} onEmenda={(p) => atualiza(emendas(s, p))} onMin={(pa, p) => atualiza(trocaMin(s, pa, p))} />}
-        {tab === 'pais' && <Pais s={s} ultimaExplicacao={explic} />}
+        {tab === 'economia' && <>{avisoGestao&&<p role="alert" className="erro">{avisoGestao}</p>}<LaboratorioEconomico s={s} onPropor={cfg=>{const r=criarPropria(s,cfg);assinarMedida(r.id,r.s);}}/><Observatorio s={s}/><details className="card"><summary>Painel detalhado e controles · inclui diagnóstico do motor sem atraso</summary><EconomiaPainel s={s} acoes={{ aliquota: (k, v) => atualiza(ajustarAliquota(s, k, v)), dotacao: (k, v) => atualiza(ajustarDotacao(s, k, v)), selic: (v) => atualiza(pedirSelic(s, v)), reservas: (v) => atualiza(sugerirReservas(s, v)) }} /></details></>}
+        {tab === 'congresso' && <><ProjetosEmCurso s={s} onSancao={n=>setModal({k:'sancao',n})} onAcao={async(id,acao)=>{
+          const r=acao.startsWith('texto:')?negociarTexto(s,id,acao.slice(6) as MudancaTexto):acao.startsWith('consulta:')?consultarBancada(s,id,acao.slice(9)):movimentarProjeto(s,id,acao as 'parecer'|'pauta'|'substitutivo'|'votar');if(r.erro)return r.erro;
+          if(r.t)await mostraVotacao(M[s.gestao!.projetos.find(p=>p.id===id)!.medida].n,r.t,s,'Etapa do projeto · resultado simulado');
+          atualiza(r.s);return undefined;
+        }}/><Congresso s={s} onEmenda={(p) => atualiza(emendas(s, p))} onMin={(pa, p) => atualiza(trocaMin(s, pa, p))} /></>}
+        {tab === 'pais' && <><FederacaoPainel s={s} onAcao={(uf,acao,tema,id)=>{const r=conversarGovernador(s,uf,acao,tema,id);if(!r.erro)atualiza(r.s);return r.erro;}}/><Pais s={s} ultimaExplicacao={explic} /></>}
         {tab === 'imprensa' && <Imprensa s={s} />}
       </main>
 
       <Dock tab={tab} irTab={irTab} pode={pode} encerrando={encerrando} mes={s.mes} novas={novas} crise={!!(s.ev && s.evRes == null)}
-        onCupula={() => { if (pode) encerrarMes(); else { irTab('gabinete'); setTimeout(() => document.querySelector('.crise')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80); } }} />
+        indicadores={{aprov:s.op.aprov,cp:s.cp,base}}
+        onEncerrar={pedirFechamento} onConta={() => setModal({ k: 'conta' })} mais={menuAberto} setMais={setMenuAberto}
+        onProposta={()=>setModal({k:'catalogo'})} onIA={()=>setTab('gabinete','assessoria-presidencial')} onMandatos={()=>{void voltarLista();}} />
       {virada && <Virada txt={virada} />}
+      <NotificacaoMandato s={s}/>
+      {modal?.k==='registro'&&<RegistroDecisao s={s} id={modal.id} onFechar={()=>setModal(null)} onAcompanhar={()=>{const projeto=['PL','PLP','PEC'].includes(M[modal.id]?.tipo);setModal(null);if(projeto)irTab('congresso');}}/>}
+      {modal?.k === 'cinema' && <CinemaPresidencial s={s} inicial={modal.momento} automatico={modal.automatico} onFechar={() => setModal(null)} />}
 
-      {modal?.k === 'catalogo' && <Catalogo s={s} onFechar={() => setModal(null)} onAssinar={assinarMedida} areaInicial={modal.area} onCriar={(cfg) => { const r = criarPropria(s, cfg); atualiza(r.s); assinarMedida(r.id, r.s); }} />}
-      {modal?.k === 'articula' && <Articulacao s={s} id={modal.id} onEmenda={(p) => atualiza(emendas(s, p))} onVotar={() => levarAoPlenario(modal.id)} onRetirar={() => setModal(null)} />}
+      {modal?.k === 'fechamento' && <Modal onFechar={() => setModal(null)} rotulo="Revisar encerramento do mês" estreito>
+        <span className="lbl">Antes de avançar</span><h2>Encerrar {MESES[s.mes % 12]}?</h2>
+        <p className="muted">A economia, as votações pendentes e os acontecimentos serão processados. Você verá um resumo do que mudou.</p>
+        <div className="revisao-mes">
+          <div><span>Agenda estratégica</span><b>{3-vagasAgenda(s)} de 3 compromissos utilizados</b></div>
+          <div><span>Acontecimento</span><b>{s.ev ? s.evRes != null ? 'Resposta registrada' : 'Aguarda resposta' : 'Sem resposta pendente'}</b></div>
+          <div><span>Sanções e indicações</span><b>{s.autografos.length + s.indicacoes.length} pendentes</b></div>
+        </div>
+        {vagasAgenda(s)>0 && <p className="muted">Há {vagasAgenda(s)} compromissos livres. Você pode avançar, mas a capacidade não se acumula. Projetos e acordos continuam na próxima rodada.</p>}
+        <button className="btn gold wide" onClick={() => { setModal(null); void encerrarMes(); }}>Confirmar encerramento</button>
+        <button className="btn ghost wide" onClick={() => setModal(null)}>Continuar neste mês</button>
+      </Modal>}
+      {modal?.k === 'catalogo' && <Catalogo s={s} erroGestao={avisoGestao} onFechar={() => {setModal(null);setAvisoGestao('');}} onAssinar={assinarMedida} areaInicial={modal.area} onCriar={(cfg) => { const r = criarPropria(s, cfg); assinarMedida(r.id, r.s); }} />}
+      {modal?.k === 'articula' && <Articulacao s={s} id={modal.id} onFechar={()=>setModal(null)} onEmenda={(p) => atualiza(emendas(s, p))} onVotar={() => levarAoPlenario(modal.id)} onRetirar={() => setModal(null)} />}
       {modal?.k === 'votacao' && <Votacao s={modal.base} titulo={modal.titulo} sub={modal.sub} t={modal.t} onFim={() => { const r = modal.resolve; setModal(null); r(); }} />}
       {modal?.k === 'sancao' && (() => { const a = s.autografos.find((x) => x.n === modal.n); return a ? <Sancao s={s} a={a} onDepois={() => setModal(null)} onDecidir={(v, total, motivo) => { atualiza(sancionar(s, a.n, v, total, motivo)); setModal(null); }} /> : null; })()}
       {modal?.k === 'indicacao' && (() => { const ind = s.indicacoes.find((x) => x.cargo === modal.cargo); return ind ? <IndicacaoModal s={s} ind={ind} onFechar={() => setModal(null)} onIndicar={(i) => indicar(modal.cargo, i)} /> : null; })()}
       {modal?.k === 'resumo' && <Resumo s={s} fech={modal.fech} onFechar={() => setModal(null)} />}
-      {modal?.k === 'final' && s.fim && <Final s={s} onNovo={async () => { await salvarAgora(); setModal(null); setS(null); setMid(null); setTela('posse'); }} onLista={voltarLista} />}
-      {modal?.k === 'conta' && <ContaModal usuario={usuario} onFechar={() => setModal(null)} onLista={voltarLista} local={local} />}
+      {modal?.k === 'final' && s.fim && <Final s={s} onNovo={async () => { if (!await salvarAgora()) return; setModal(null); setS(null); setMid(null); setTela('posse'); }} onLista={voltarLista} />}
+      {modal?.k === 'conta' && <ContaModal usuario={usuario} onFechar={() => setModal(null)} onLista={voltarLista} onSalvar={salvarAgora} local={local} />}
     </>
   );
 }
 
 /* ===================== peças ===================== */
 
-/**
- * Menu do celular: doca flutuante de vidro com seis abas e, no centro, a cúpula que encerra o mês.
- * O anel em volta da cúpula mostra quanto do mandato já passou.
- */
-function Dock({ tab, irTab, pode, encerrando, mes, novas, crise, onCupula }: {
-  tab: string; irTab: (t: string) => void; pode: boolean; encerrando: boolean; mes: number; novas: boolean; crise: boolean; onCupula: () => void;
+/** Quatro destinos frequentes e um menu complementar, com a passagem de mês separada. */
+function Dock({ tab, irTab, pode, encerrando, mes, novas, crise, onEncerrar, onConta, mais,setMais,onProposta,onIA,onMandatos,indicadores }: {
+  tab: string; irTab: (t: string) => void; pode: boolean; encerrando: boolean; mes: number;
+  novas: boolean; crise: boolean; onEncerrar: () => void; onConta: () => void;
+  mais:boolean;setMais:(v:boolean)=>void;onProposta:()=>void;onIA:()=>void;onMandatos:()=>void;
+  indicadores:{aprov:number;cp:number;base:number};
 }) {
-  const r = 29, c = 2 * Math.PI * r, prog = (mes + 1) / TOTAL_MESES;
-  const idx = TABS.findIndex(([id]) => id === tab);
-  const col = idx < 3 ? idx : idx + 1;
-  const botao = ([id, n]: [string, string]) => (
-    <button key={id} className="dock-b" aria-current={tab === id ? 'page' : undefined} onClick={() => irTab(id)}>
-      <span className="dock-ico">{ICO[id]}</span>
-      <span className="dock-n">{n}</span>
-      {((id === 'imprensa' && novas) || (id === 'gabinete' && crise && tab !== 'gabinete')) && <span className="badge" />}
-    </button>
-  );
-  return (
-    <nav className="dock" aria-label="Seções do jogo">
-      <div className="dock-in" style={{ ['--col' as string]: col }}>
-        <i className="dock-lente" aria-hidden="true" />
-        {TABS.slice(0, 3).map(botao)}
-        <button className={`cupula ${pode ? '' : 'trava'} ${encerrando ? 'gira' : ''}`} onClick={onCupula} disabled={encerrando}
-          aria-label={pode ? `Encerrar ${MESES[mes % 12]}` : 'Há uma crise esperando resposta'}>
-          <svg viewBox="0 0 66 66" aria-hidden="true" className="cupula-anel">
-            <circle cx="33" cy="33" r={r} className="trilho" />
-            <circle cx="33" cy="33" r={r} className="feito" strokeDasharray={c.toFixed(1)} strokeDashoffset={(c * (1 - prog)).toFixed(1)} transform="rotate(-90 33 33)" />
-          </svg>
-          <span className="cupula-c">
-            {pode
-              ? <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15a9 9 0 0 1 18 0" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M12 15V5M8.5 8.5 12 5l3.5 3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /><path d="M2 19h20" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
-              : <b>!</b>}
-          </span>
-          <span className="cupula-n">{pode ? MESES[mes % 12].slice(0, 3) : 'Crise'}</span>
+  const dockRef=useRef<HTMLDivElement>(null);
+  useEffect(()=>{const el=dockRef.current;if(!el)return;const medir=()=>document.documentElement.style.setProperty('--altura-navegacao',`${el.getBoundingClientRect().height}px`);const ro=new ResizeObserver(medir);ro.observe(el);medir();return()=>{ro.disconnect();document.documentElement.style.removeProperty('--altura-navegacao');};},[]);
+  const primarias = ['gabinete', 'economia', 'congresso', 'pais'];
+  return <>
+    <div className="navegacao-mobile" ref={dockRef}>
+      <div className="avanco-mobile"><span>{mes + 1}<small> / 48 meses</small></span><button onClick={onEncerrar} disabled={encerrando} className={pode ? 'pronto' : 'pendente'}>{encerrando ? 'Encerrando…' : pode ? `Encerrar ${MESES[mes % 12]}` : 'Responder acontecimento'}<span aria-hidden="true">→</span></button></div>
+      <nav className="menu-mobile" aria-label="Seções do jogo">
+        {TABS.filter(([id]) => primarias.includes(id)).map(([id, nome]) => <button key={id} aria-current={tab === id ? 'page' : undefined} onClick={() => irTab(id)}>
+          {ICO[id]}<span>{nome}</span>{id === 'gabinete' && crise && <i className="badge" />}
+        </button>)}
+        <button aria-expanded={mais} aria-haspopup="dialog" aria-label="Mais seções" aria-current={!primarias.includes(tab) ? 'page' : undefined} onClick={() => setMais(true)}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg><span>Menu</span>{novas && <i className="badge" />}
         </button>
-        {TABS.slice(3).map(botao)}
-      </div>
-    </nav>
-  );
+        <button className={`avancar-doca ${pode?'pronto':'pendente'}`} onClick={onEncerrar} disabled={encerrando} aria-label={encerrando?'Encerrando…':pode?`Encerrar ${MESES[mes%12]}`:'Responder acontecimento'}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m10 8 4 4-4 4M6 12h8"/></svg><span>{encerrando?'Aguarde':pode?'Encerrar':'Responder'}</span>
+        </button>
+      </nav>
+    </div>
+    {mais && <Modal onFechar={() => setMais(false)} rotulo="Menu do governo" estreito>
+      <header className="menu-mandato-cabecalho"><span className="lbl">Presidência · {dataMes(mes)}</span><h2>Seu governo, à mão.</h2></header>
+      <dl className="menu-indicadores" aria-label="Situação do mandato"><div><dt>Aprovação</dt><dd>{f(indicadores.aprov,0)}<small>%</small></dd></div><div><dt>Capital político</dt><dd>{f(indicadores.cp,0)}<small> / 100</small></dd></div><div><dt>Base na Câmara</dt><dd>{f(indicadores.base,0)}<small> / 513</small></dd></div></dl>
+      <div className="menu-complementar">{TABS.map(([id,nome]) => <button key={id} aria-current={tab===id?'page':undefined} onClick={() => { irTab(id); setMais(false); }}>
+        {ICO[id]}<span><b>{nome}</b><small>{DESCRICOES_SECOES[id]}</small></span><span aria-hidden="true">→</span>
+      </button>)}</div><div className="atalhos-menu"><span className="lbl">Acesso direto</span><button className="btn gold" onClick={()=>{setMais(false);onProposta();}}>Preparar proposta</button><button className="btn ghost" onClick={()=>{setMais(false);onIA();}}>Conversar com o gabinete</button><button className="btn ghost" onClick={()=>{setMais(false);onMandatos();}}>Meus mandatos</button><button className="btn ghost" onClick={()=>{setMais(false);onConta();}}>Minha conta</button></div>
+      <div className="between"><span className="muted">Aparência</span><TemaToggle /></div>
+      <PreferenciasEfeitos/>
+    </Modal>}
+  </>;
 }
 
 /** Transição de um mês para o outro: o nome do novo mês atravessa a tela. */
@@ -420,32 +595,33 @@ function TopoSimples({ usuario, onConta, local }: { usuario: Usuario; onConta: (
   return (
     <header className="apptop"><div className="wrap">
       <Logo href={local ? '#' : '/'} />
-      <div style={{ marginLeft: 'auto', display: 'flex', gap: 10, alignItems: 'center' }}>
+      <div className="topo-identidade" style={{ marginLeft: 'auto', display: 'flex', gap: 10, alignItems: 'center' }}>
         <TemaToggle />
         <span className="muted" style={{ fontSize: 13 }}>{usuario.nome}</span>
-        <button className="avatar" onClick={onConta} aria-label="Sua conta">{iniciais(usuario.nome)}</button>
+        <button className="avatar" onClick={onConta} aria-label="Sua conta"><Caricatura semente={`conta:${usuario.nome}`} tamanho={34} /></button>
       </div>
     </div></header>
   );
 }
 
-function ListaMandatos({ lista, onAbrir, onNovo, onAbandonar }: { lista: ResumoMandato[]; onAbrir: (id: string) => void; onNovo: () => void; onAbandonar: (id: string) => void }) {
+export function ListaMandatos({ lista, onAbrir, onNovo, onAbandonar }: { lista: ResumoMandato[]; onAbrir: (id: string) => void; onNovo: () => void; onAbandonar: (id: string) => void }) {
   const [confirma, setConfirma] = useState<string | null>(null);
   const ativos = lista.filter((m) => m.status === 'ativo');
   const encerrados = lista.filter((m) => m.status === 'encerrado');
   const campo = (id: string) => ESPECTROS.find((e) => e.id === id)?.nome ?? id;
   return (
-    <div className="posse">
-      <div><span className="eyebrow">Seus mandatos</span><h1 style={{ marginTop: 12 }}>De volta ao Planalto.</h1></div>
+    <div className="posse central-mandatos">
+      <header className="mandatos-hero"><div className="mandatos-manifesto"><span className="eyebrow">República / Seus mandatos</span><h1>O BRASIL.<br/><em>SUAS</em><br/>DECISÕES.</h1><p>Governe, negocie e acompanhe os resultados do seu mandato.</p></div><figure className="mandatos-arquitetura"><img src="/arte/gabinete.webp" alt="Ilustração do gabinete presidencial com a arquitetura de Brasília ao fundo"/><figcaption><span>01 / PODER EXECUTIVO</span><b>O trabalho começa aqui.</b></figcaption></figure></header><div className="mandatos-numeros"><div><b>{ativos.length.toString().padStart(2,'0')}</b><span>Mandatos ativos</span></div><div><b>{encerrados.length.toString().padStart(2,'0')}</b><span>Legados registrados</span></div><div><b>48</b><span>Meses de governo</span></div></div>
       <section className="card">
         <div className="head"><h2>Em andamento</h2><button className="btn gold sm" onClick={onNovo} disabled={ativos.length >= 6}>Novo mandato</button></div>
         {!ativos.length && <p className="muted">Nenhum mandato em andamento.</p>}
         {ativos.map((m) => (
-          <div className="mandato-l" key={m.id}>
-            <div><b>{m.nome_presidente}</b><div className="muted" style={{ fontSize: 13 }}>{campo(m.campo)} · {DIFS[m.dificuldade as DifId]?.nome} · {dataMes(m.mes)}</div></div>
+          <div className="mandato-l mandato-cartao" key={m.id}>
+            <div><span className="lbl">Presidência da República</span><h3>{m.nome_presidente}</h3><div className="mandato-progresso" aria-label={`Mês ${m.mes+1} de 48`}><i style={{width:`${Math.min(100,(m.mes+1)/48*100)}%`}}/></div><div className="muted" style={{ fontSize: 13 }}>{campo(m.campo)} · {DIFS[m.dificuldade as DifId]?.nome} · {dataMes(m.mes)}</div></div>
             <div className="row">
-              <button className="btn ghost sm" style={{ color: 'var(--red)' }} onClick={() => (confirma === m.id ? onAbandonar(m.id) : setConfirma(m.id))}>{confirma === m.id ? 'Confirmar' : 'Abandonar'}</button>
-              <button className="btn gold sm" onClick={() => onAbrir(m.id)}>Continuar</button>
+              <button className="btn ghost sm" style={{ color: 'var(--red)' }} onClick={() => (confirma === m.id ? onAbandonar(m.id) : setConfirma(m.id))}>{confirma === m.id ? 'Confirmar abandono' : 'Abandonar'}</button>
+              {confirma===m.id&&<button className="btn ghost sm" onClick={()=>setConfirma(null)}>Cancelar abandono</button>}
+              <button className="btn gold sm" onClick={() => onAbrir(m.id)}>Retomar governo →</button>
             </div>
           </div>
         ))}
@@ -455,7 +631,7 @@ function ListaMandatos({ lista, onAbrir, onNovo, onAbandonar }: { lista: ResumoM
           <div className="head"><h2>Mandatos encerrados</h2></div>
           {encerrados.map((m) => (
             <div className="mandato-l" key={m.id}>
-              <div><b>{m.nome_presidente}</b><div className="muted" style={{ fontSize: 13 }}>{campo(m.campo)} · {m.resultado}</div></div>
+              <div><span className="lbl">Presidência da República</span><h3>{m.nome_presidente}</h3><div className="mandato-progresso" aria-label={`Mês ${m.mes+1} de 48`}><i style={{width:`${Math.min(100,(m.mes+1)/48*100)}%`}}/></div><div className="muted" style={{ fontSize: 13 }}>{campo(m.campo)} · {m.resultado}</div></div>
               <button className="btn ghost sm" onClick={() => onAbrir(m.id)}><span className="num" style={{ color: 'var(--ouro-txt)' }}>{m.letra} · {m.nota}</span></button>
             </div>
           ))}
@@ -569,18 +745,18 @@ function Posse({ nomePadrao, onPosse, onVoltar }: { nomePadrao: string; onPosse:
   );
 }
 
-function ContaModal({ usuario, onFechar, onLista, local }: { usuario: Usuario; onFechar: () => void; onLista?: () => void; local?: boolean }) {
+function ContaModal({ usuario, onFechar, onLista, onSalvar, local }: { usuario: Usuario; onFechar: () => void; onLista?: () => void; onSalvar?: () => Promise<boolean>; local?: boolean }) {
   return (
     <Modal onFechar={onFechar} estreito>
       <div className="between">
-        <div className="row" style={{ gap: 12, minWidth: 0 }}><div className="avatar" style={{ width: 44, height: 44, fontSize: 15 }}>{iniciais(usuario.nome)}</div><div style={{ minWidth: 0 }}><b>{usuario.nome}</b><div className="muted" style={{ fontSize: 13, overflowWrap: 'anywhere' }}>{usuario.email}</div></div></div>
+        <div className="row" style={{ gap: 12, minWidth: 0 }}><Caricatura semente={`conta:${usuario.nome}`} tamanho={44} /><div style={{ minWidth: 0 }}><b>{usuario.nome}</b><div className="muted" style={{ fontSize: 13, overflowWrap: 'anywhere' }}>{usuario.email}</div></div></div>
         <button className="xbtn" onClick={onFechar} aria-label="Fechar">✕</button>
       </div>
       <div className="stack" style={{ gap: 8 }}>
         {onLista && <button className="btn ghost wide" onClick={onLista}>Meus mandatos</button>}
-        {!local && <a className="btn ghost wide" href="/conta">Perfil, histórico e conquistas</a>}
+        {!local && <a className="btn ghost wide" href="/conta" onClick={async (e) => { if (!onSalvar) return; e.preventDefault(); if (await onSalvar()) window.location.assign('/conta'); }}>Perfil, histórico e conquistas</a>}
         <div className="row" style={{ justifyContent: 'center' }}><TemaToggle /><span className="muted" style={{ fontSize: 13 }}>Tema claro ou escuro</span></div>
-        {!local && <form action="/auth/sair" method="post"><button className="btn ghost wide">Sair desta conta</button></form>}
+        {!local && <form action="/auth/sair" method="post" onSubmit={async (e) => { if (!onSalvar) return; e.preventDefault(); const form = e.currentTarget; if (await onSalvar()) form.submit(); }}><button className="btn ghost wide">Sair desta conta</button></form>}
       </div>
     </Modal>
   );

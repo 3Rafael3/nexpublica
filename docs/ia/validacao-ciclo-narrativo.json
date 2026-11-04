@@ -1,0 +1,350 @@
+{
+  "data": "2026-11-03",
+  "origem": "Duas chamadas reais à API com a chave local previamente autorizada; sem chave ou credencial neste arquivo.",
+  "limite": "Não é prova de fluxo autenticado na Vercel; ambiente de prévia ainda sem OPENAI_API_KEY.",
+  "cenario": "Mandato sintético de revisão, dados e nomes do jogo; todos os acontecimentos e falas são ficcionais.",
+  "primeiroCapitulo": {
+    "id": "11111111-1111-4111-8111-111111111111",
+    "mes": 2,
+    "evento": "enchente",
+    "modelo": "gpt-6-astra",
+    "titulares": [
+      {
+        "pasta": "faz",
+        "nome": "Fernando Haddad",
+        "partido": "PT",
+        "fem": false
+      },
+      {
+        "pasta": "casa",
+        "nome": "Gleisi Hoffmann",
+        "partido": "PT",
+        "fem": true
+      },
+      {
+        "pasta": "saude",
+        "nome": "Geraldo Alckmin",
+        "partido": "PSB",
+        "fem": false
+      },
+      {
+        "pasta": "educ",
+        "nome": "Perpétua Almeida",
+        "partido": "PT",
+        "fem": true
+      },
+      {
+        "pasta": "cid",
+        "nome": "Dorinaldo Malafaia",
+        "partido": "PDT",
+        "fem": false
+      },
+      {
+        "pasta": "agri",
+        "nome": "Guilherme Boulos",
+        "partido": "PSOL-Rede",
+        "fem": false
+      },
+      {
+        "pasta": "minas",
+        "nome": "Simone Tebet",
+        "partido": "MDB",
+        "fem": true
+      },
+      {
+        "pasta": "transp",
+        "nome": "Gilberto Kassab",
+        "partido": "PSD",
+        "fem": false
+      },
+      {
+        "pasta": "just",
+        "nome": "Professora Marcivânia",
+        "partido": "PT",
+        "fem": true
+      },
+      {
+        "pasta": "rel",
+        "nome": "Afonso Florence",
+        "partido": "PT",
+        "fem": false
+      },
+      {
+        "pasta": "trabm",
+        "nome": "Mario Negromonte Jr",
+        "partido": "PSB",
+        "fem": false
+      },
+      {
+        "pasta": "esp",
+        "nome": "Josenildo",
+        "partido": "PDT",
+        "fem": false
+      }
+    ],
+    "texto": {
+      "titulo": "Rio Grande do Sul: o alcance da resposta federal",
+      "abertura": "Neste março da partida, Porto Alegre está debaixo d’água, moradores estão desalojados e o aeroporto permanece fechado. Na reunião ministerial, o dilema é concreto: qual compromisso a União assumirá diante da emergência?\n\nA Presidência pode recorrer a crédito extraordinário fora da meta fiscal, oferecer ajuda menor dentro do orçamento ou cobrar a atuação do governo estadual, enfatizando a responsabilidade compartilhada. A escolha envolve tanto a dimensão da ajuda quanto a relação entre os entes federativos.",
+      "continuidade": "O governo chega à decisão com um ministério dividido entre o partido presidencial e aliados, mas com apoio desigual na coalizão. Ainda sem decisões anteriores registradas nesta partida, a herança é de crescimento moderado, déficit primário e dívida elevada. A emergência coloca essa margem fiscal estreita diante de uma demanda imediata por resposta pública.",
+      "proximoPasso": "Defina a posição federal: crédito extraordinário, ajuda temporária dentro do orçamento ou cobrança ao governo estadual. O compromisso escolhido e suas repercussões serão acompanhados na partida.",
+      "vozes": [
+        {
+          "pasta": "faz",
+          "fala": "O crédito extraordinário fica fora da meta, mas não fora da dívida. A ajuda orçamentária assume um alcance menor. Precisamos distinguir essas escolhas com clareza."
+        },
+        {
+          "pasta": "cid",
+          "fala": "Com moradores fora de casa e o aeroporto fechado, o alcance da participação federal importa. A divisão de responsabilidades não elimina a necessidade de uma posição da União."
+        },
+        {
+          "pasta": "casa",
+          "fala": "Cobrar o estado é uma posição política distinta de oferecer recursos. Nossa coalizão terá de sustentar a alternativa escolhida, sem tratar responsabilidades compartilhadas como responsabilidades iguais."
+        }
+      ],
+      "opcoes": [
+        {
+          "indice": 0,
+          "titulo": "Crédito extraordinário de R$ 50 bi",
+          "descricao": "Destinar ajuda por crédito extraordinário, fora da meta fiscal e com impacto direto na dívida.",
+          "direcao": "O governo decide recorrer ao crédito extraordinário para responder à emergência, assumindo o compromisso fiscal correspondente fora da meta."
+        },
+        {
+          "indice": 1,
+          "titulo": "Ajuda de R$ 10 bi dentro do orçamento",
+          "descricao": "Oferecer ajuda emergencial temporária dentro do orçamento, como alternativa intermediária ao crédito extraordinário.",
+          "direcao": "O governo decide oferecer a ajuda de menor porte pelo orçamento, com caráter temporário, em vez de recorrer ao crédito extraordinário."
+        },
+        {
+          "indice": 2,
+          "titulo": "Cobrar o governo do estado",
+          "descricao": "Cobrar a atuação estadual e afirmar que a responsabilidade pela resposta à emergência é dividida.",
+          "direcao": "O governo assume a posição de cobrar o governo estadual, enfatizando a responsabilidade compartilhada entre os entes federativos."
+        }
+      ]
+    }
+  },
+  "escolhaExecutada": [
+    {
+      "mes": 2,
+      "evento": "enchente",
+      "titulo": "Rio Grande do Sul: o alcance da resposta federal",
+      "escolha": "Ajuda temporária dentro do orçamento",
+      "direcao": "O governo decide oferecer a ajuda de menor porte pelo orçamento, com caráter temporário, em vez de recorrer ao crédito extraordinário."
+    }
+  ],
+  "balancoDoMotor": {
+    "mes": 2,
+    "variacoes": [
+      {
+        "nome": "Inflação",
+        "antes": 4.58,
+        "depois": 4.476795108691606,
+        "unidade": "%"
+      },
+      {
+        "nome": "Crescimento",
+        "antes": 1.8,
+        "depois": 1.643525742976386,
+        "unidade": "%"
+      },
+      {
+        "nome": "Desemprego",
+        "antes": 5.3,
+        "depois": 5.347461051554585,
+        "unidade": "%"
+      },
+      {
+        "nome": "Dívida bruta",
+        "antes": 82.9,
+        "depois": 83.10639245673276,
+        "unidade": "% do PIB"
+      },
+      {
+        "nome": "Aprovação",
+        "antes": 49.37984999999999,
+        "depois": 47.74807142332968,
+        "unidade": "%"
+      }
+    ],
+    "decisoes": [],
+    "vigencias": [],
+    "pendencias": [
+      "Fim da ajuda emergencial ao RS · mês 15 do mandato"
+    ],
+    "inflacao": [
+      {
+        "nome": "Expectativas",
+        "valor": 4.072051724964396
+      },
+      {
+        "nome": "Câmbio",
+        "valor": -0.3335297696240204
+      },
+      {
+        "nome": "Atividade",
+        "valor": 0.1726193412727899
+      },
+      {
+        "nome": "Tributos sobre preços",
+        "valor": 0.005040000000000095
+      },
+      {
+        "nome": "Choques de oferta",
+        "valor": 0
+      },
+      {
+        "nome": "Impulso fiscal",
+        "valor": 0
+      }
+    ],
+    "atividade": [
+      {
+        "nome": "Juros reais",
+        "valor": -0.913
+      },
+      {
+        "nome": "Confiança",
+        "valor": -0.030735019598046802
+      },
+      {
+        "nome": "Política fiscal",
+        "valor": -0.006157000000000408
+      },
+      {
+        "nome": "Condições externas",
+        "valor": 0
+      },
+      {
+        "nome": "Choques",
+        "valor": 0
+      }
+    ],
+    "limite": "Variações observadas são diferentes de efeitos causais isolados. As pressões abaixo são componentes do alvo de inflação e do hiato-alvo do motor; não somam a variação mensal. Anúncios, projetos protocolados e leis em vigor são etapas distintas. Juros, condições externas, defasagens e choques também influenciam os resultados."
+  },
+  "capituloSeguinte": {
+    "id": "22222222-2222-4222-8222-222222222222",
+    "mes": 3,
+    "evento": "ldo",
+    "modelo": "gpt-6-astra",
+    "titulares": [
+      {
+        "pasta": "faz",
+        "nome": "Fernando Haddad",
+        "partido": "PT",
+        "fem": false
+      },
+      {
+        "pasta": "casa",
+        "nome": "Gleisi Hoffmann",
+        "partido": "PT",
+        "fem": true
+      },
+      {
+        "pasta": "saude",
+        "nome": "Geraldo Alckmin",
+        "partido": "PSB",
+        "fem": false
+      },
+      {
+        "pasta": "educ",
+        "nome": "Perpétua Almeida",
+        "partido": "PT",
+        "fem": true
+      },
+      {
+        "pasta": "cid",
+        "nome": "Dorinaldo Malafaia",
+        "partido": "PDT",
+        "fem": false
+      },
+      {
+        "pasta": "agri",
+        "nome": "Guilherme Boulos",
+        "partido": "PSOL-Rede",
+        "fem": false
+      },
+      {
+        "pasta": "minas",
+        "nome": "Simone Tebet",
+        "partido": "MDB",
+        "fem": true
+      },
+      {
+        "pasta": "transp",
+        "nome": "Gilberto Kassab",
+        "partido": "PSD",
+        "fem": false
+      },
+      {
+        "pasta": "just",
+        "nome": "Professora Marcivânia",
+        "partido": "PT",
+        "fem": true
+      },
+      {
+        "pasta": "rel",
+        "nome": "Afonso Florence",
+        "partido": "PT",
+        "fem": false
+      },
+      {
+        "pasta": "trabm",
+        "nome": "Mario Negromonte Jr",
+        "partido": "PSB",
+        "fem": false
+      },
+      {
+        "pasta": "esp",
+        "nome": "Josenildo",
+        "partido": "PDT",
+        "fem": false
+      }
+    ],
+    "texto": {
+      "titulo": "LDO: a meta no papel e o espaço no orçamento",
+      "abertura": "Na reunião sobre a LDO, a Fazenda põe o prazo sobre a mesa: até 15 de abril, o governo precisa enviar ao Congresso a proposta para 2028. O plano atual prevê superávit primário de 1% do PIB, com margem de 0,25 ponto. Manter essa ambição exige cortes; reduzi-la abre espaço orçamentário, mas cobra um preço na percepção de compromisso fiscal.\n\nA Casa Civil olha para uma coalizão de apoio desigual. Não basta escolher uma mensagem para o mercado: será preciso sustentar politicamente a meta. Seu descumprimento aciona os gatilhos do arcabouço e entra no parecer do TCU.",
+      "continuidade": "A ajuda ao Rio Grande do Sul foi mantida temporária e dentro do orçamento, sem crédito extraordinário; seu encerramento segue previsto para março de 2028. Essa escolha acompanha agora a discussão sobre o espaço fiscal do próximo ano. No último balanço, a inflação recuou, mas o crescimento perdeu ritmo, enquanto desemprego e dívida subiram e a aprovação caiu. São movimentos observados, não efeitos isolados da resposta às enchentes.",
+      "proximoPasso": "Qual meta de resultado primário o governo colocará no projeto de LDO? A escolha define o compromisso da proposta enviada ao Congresso, não sua aprovação nem o resultado fiscal que será alcançado.",
+      "vozes": [
+        {
+          "pasta": "faz",
+          "fala": "Com déficit primário e dívida em alta no balanço, reduzir a meta tem custo de credibilidade. Manter o plano exige assumir a necessidade de cortes, não apenas anunciar rigor."
+        },
+        {
+          "pasta": "casa",
+          "fala": "Os aliados terão de defender essa proposta no Congresso. Uma meta mais exigente traz a disputa pelos cortes; uma mais baixa exige explicar por que o governo mudou o plano."
+        },
+        {
+          "pasta": "cid",
+          "fala": "A resposta ao Rio Grande do Sul ficou dentro do orçamento. O espaço para atender demandas locais precisa entrar nessa conversa, sem tratar uma meta mais flexível como dinheiro já disponível."
+        }
+      ],
+      "opcoes": [
+        {
+          "indice": 0,
+          "titulo": "Meta de 0% do PIB",
+          "descricao": "Busca equilíbrio primário, com maior folga para gastar. O mercado lê a mudança como afrouxamento, com maior pressão sobre risco e confiança entre as alternativas.",
+          "direcao": "O governo decide propor meta de resultado primário de 0% do PIB na LDO, reduzindo o compromisso de ajuste em relação ao plano atual."
+        },
+        {
+          "indice": 1,
+          "titulo": "Meta de 0,25% do PIB",
+          "descricao": "Adota um meio-termo, com pequeno superávit. A flexibilização ainda pesa sobre risco e confiança, mas menos que a meta de equilíbrio.",
+          "direcao": "O governo decide propor superávit primário de 0,25% do PIB na LDO, assumindo uma posição intermediária entre equilíbrio e ajuste mais exigente."
+        },
+        {
+          "indice": 2,
+          "titulo": "Meta de 0,50% do PIB",
+          "descricao": "Exige controle de despesa, embora reduza a meta planejada. A pressão sobre risco e confiança é menor que nas alternativas mais flexíveis.",
+          "direcao": "O governo decide propor superávit primário de 0,50% do PIB na LDO e assumir o controle de despesa necessário para perseguir essa meta."
+        },
+        {
+          "indice": 3,
+          "titulo": "Meta de 1% do PIB",
+          "descricao": "Mantém o plano atual e dá um sinal forte de ajuste. Vai exigir cortes, sem acrescentar a pressão sobre risco e confiança associada à redução da meta.",
+          "direcao": "O governo decide manter a meta de superávit primário de 1% do PIB na proposta de LDO, assumindo a necessidade de cortes para buscá-la."
+        }
+      ]
+    }
+  }
+}

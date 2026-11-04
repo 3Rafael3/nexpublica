@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 /** Respeita quem pediu menos movimento no sistema. */
-export const menosMovimento = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+export const menosMovimento = () => typeof window !== 'undefined' && (document.documentElement.dataset.efeitos==='reduzidos'||!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 
 /** Valor que desliza até o alvo (easing cúbico) sempre que o alvo muda. */
 export function useContador(alvo: number, dur = 750) {

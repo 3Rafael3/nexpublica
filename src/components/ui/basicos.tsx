@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import {travarFundoDoDialogo} from './rolagemDialogo';
 
 /** Símbolo da República: torres do Congresso, cúpula e faixa presidencial formando um R. */
 export function Simbolo({ className, style, cor = 'var(--ink)', faixa = 'var(--ouro)', titulo }: { className?: string; style?: React.CSSProperties; cor?: string; faixa?: string; titulo?: string }) {
@@ -18,7 +19,7 @@ export function Simbolo({ className, style, cor = 'var(--ink)', faixa = 'var(--o
 
 export function Logo({ href = '/', curto }: { href?: string; curto?: boolean }) {
   return (
-    <a className="logo" href={href}>
+    <a className="logo" href={href} aria-label="República — início">
       <Simbolo />
       <span className={curto ? 'lg-t' : undefined}>REPÚBLICA</span>
     </a>
@@ -140,7 +141,7 @@ export function Hemiciclo({ cores, rotulo, sub, onToque, versao, corTexto, n = 5
       SEATS.forEach((s, i) => { c.fillStyle = resolve(cores(i)); c.beginPath(); c.arc(cx + s.x * R, cy - s.y * R, dot, 0, Math.PI * 2); c.fill(); });
       c.textAlign = 'center'; c.fillStyle = corTexto ?? cssv('--ink');
       const lb = rotulo ?? String(n);
-      c.font = `700 ${Math.max(13, w * (lb.length > 5 ? 0.03 : 0.05))}px ${cssv('--mono') || 'monospace'}`; c.fillText(lb, cx, cy - R * 0.12);
+      c.font = `700 ${Math.max(13, w * (lb.length > 5 ? 0.03 : 0.05))}px ${cssv('--number') || 'sans-serif'}`; c.fillText(lb, cx, cy - R * 0.12);
       // a legenda fica fora do desenho: dentro do arco ela invadia as cadeiras em telas estreitas
     };
     desenha();
@@ -160,15 +161,32 @@ export function Hemiciclo({ cores, rotulo, sub, onToque, versao, corTexto, n = 5
   return <div className="hc-box">{canvas}<div className="hc-sub" style={corTexto ? { color: 'rgba(255,255,255,.75)' } : undefined}>{sub}</div></div>;
 }
 
-export function Modal({ children, onFechar, estreito }: { children: React.ReactNode; onFechar?: () => void; estreito?: boolean }) {
+export function Modal({ children, onFechar, onVoltar, estreito, rotulo = 'Detalhes do jogo' }: { children: React.ReactNode; onFechar?: () => void; onVoltar?:()=>void; estreito?: boolean; rotulo?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const fechar = useRef(onFechar);
+  fechar.current = onFechar;
   useEffect(() => {
-    if (!onFechar) return;
-    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onFechar(); };
-    window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);
-  }, [onFechar]);
+    const anterior = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const liberarRolagem=travarFundoDoDialogo();
+    const focaveis = () => Array.from(ref.current?.querySelectorAll<HTMLElement>('button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),textarea:not(:disabled),summary,video[controls],[tabindex="0"]') ?? []).filter((el) => el.getClientRects().length > 0);
+    if (!ref.current?.contains(document.activeElement)) (focaveis()[0] ?? ref.current)?.focus();
+    const k = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && fechar.current) { e.preventDefault(); fechar.current(); }
+      if (e.key !== 'Tab') return;
+      const itens = focaveis(), primeiro = itens[0], ultimo = itens[itens.length - 1];
+      if (!primeiro) { e.preventDefault(); ref.current?.focus(); return; }
+      if (e.shiftKey && (document.activeElement === primeiro || document.activeElement === ref.current)) { e.preventDefault(); ultimo.focus(); }
+      else if (!e.shiftKey && document.activeElement === ultimo) { e.preventDefault(); primeiro.focus(); }
+    };
+    window.addEventListener('keydown', k);
+    return () => { liberarRolagem(); window.removeEventListener('keydown', k); if (anterior?.isConnected) anterior.focus({ preventScroll: true }); };
+  }, []);
   return (
     <div className="ov" onClick={(e) => { if (e.target === e.currentTarget && onFechar) onFechar(); }}>
-      <div className={`md${estreito ? ' estreito' : ''}`} role="dialog" aria-modal="true">{children}</div>
+      <div ref={ref} tabIndex={-1} className={`md${estreito ? ' estreito' : ''}`} role="dialog" aria-modal="true" aria-label={rotulo}>
+        {onFechar&&<nav className="modal-navegacao" aria-label="Navegação desta janela"><button onClick={onVoltar??onFechar} aria-label={onVoltar?'Voltar à etapa anterior':'Voltar à página anterior'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m14 5-7 7 7 7M7 12h14"/></svg><span>Voltar</span></button><span>{rotulo}</span><button onClick={onFechar} aria-label="Fechar janela"><span>Fechar</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></nav>}
+        <div className="modal-conteudo">{children}</div>
+      </div>
     </div>
   );
 }
