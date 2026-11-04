@@ -1,5 +1,18 @@
 # Histórico do projeto
 
+## 2026-11-03 · Ciclo narrativo e gabinete compacto — rascunho
+- Agora, Gabinete IA e Indicadores em áreas preservadas; histórico de pareceres e detalhes recolhidos. Doca de uma faixa no celular e acontecimento mensal antes dos relatórios.
+- Narrativa generativa por mês, com memória de decisões, vozes dos titulares, cenário e balanço anterior. Efeitos e índices continuam no motor; sem novos sorteios ou deltas executáveis vindos da IA.
+- Endpoint autenticado, operação mensal estável, cache assinado e um slot de repetição manual. Reutiliza RLS/reserva/cotas existentes; fallback explícito quando a IA não estiver disponível.
+- Rótulos de ajuda emergencial não fixam uma quantia nominal diferente da verba calculada pelo PIB.
+- Geração real testada com GPT-6 Astra. Ativação de IA na prévia da Vercel e importação das seis imagens/dois vídeos concluídos no OpenArt permanecem pendentes; ver docs/CICLO-NARRATIVO.md e docs/PERFIS-E-CENAS.md.
+
+## 2026-11-03 · Perfis 3D, números e cenas por ato — rascunho
+- Removido o fallback SVG: nomes personalizados, perfis de conta e personagens sem imagem dedicada usam retratos 3D estáveis. Gênero e variação dos saves preservados.
+- Instrument Sans com números tabulares em indicadores, placares e gráficos, atendendo à mudança de tipografia solicitada.
+- Registro da posse e do pronunciamento separado da galeria. Player automático de uma passagem, com pausa/repetição, sem retrato sobreposto e respeitando movimento reduzido/economia de dados. Recibos de despacho preparados para cena própria.
+- Seis retratos e duas cenas solicitados no OpenArt. Download bloqueado por HTTP 403 e ERR_BLOCKED_BY_CLIENT; mídias novas não inseridas no registro de publicadas. Coleção 3D anterior mantida apenas como fallback provisório na prévia, com origem explícita. Substituição OpenArt pendente; ver docs/PERFIS-E-CENAS.md.
+
 ## 2026-11-03 · Governo vivo e elenco ampliado
 - Gabinete com presidente jogável, ambiente em vídeo opcional e acesso ao conselho: titulares vêm do mandato e não de nomes inventados na interface. Fichas de pasta não executam reuniões nem fazem chamadas de IA.
 - Recibo visual após despacho bem-sucedido, com assinatura ilustrativa, carimbo de protocolo/edição e caminho institucional. Não confunde projeto protocolado com lei aprovada nem repete efeitos.

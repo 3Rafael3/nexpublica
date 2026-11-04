@@ -141,7 +141,7 @@ export function Hemiciclo({ cores, rotulo, sub, onToque, versao, corTexto, n = 5
       SEATS.forEach((s, i) => { c.fillStyle = resolve(cores(i)); c.beginPath(); c.arc(cx + s.x * R, cy - s.y * R, dot, 0, Math.PI * 2); c.fill(); });
       c.textAlign = 'center'; c.fillStyle = corTexto ?? cssv('--ink');
       const lb = rotulo ?? String(n);
-      c.font = `700 ${Math.max(13, w * (lb.length > 5 ? 0.03 : 0.05))}px ${cssv('--mono') || 'monospace'}`; c.fillText(lb, cx, cy - R * 0.12);
+      c.font = `700 ${Math.max(13, w * (lb.length > 5 ? 0.03 : 0.05))}px ${cssv('--number') || 'sans-serif'}`; c.fillText(lb, cx, cy - R * 0.12);
       // a legenda fica fora do desenho: dentro do arco ela invadia as cadeiras em telas estreitas
     };
     desenha();

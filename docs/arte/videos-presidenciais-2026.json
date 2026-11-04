@@ -13,7 +13,7 @@
   },
   "creditosEstimadosPorCena": 175,
   "creditosEstimadosTotais": 1050,
-  "nota": "Não inserir no registro CLIPES_PUBLICADOS antes de baixar, revisar identidade/anatomia e exportar. Não confundir conteúdo simulado com registro real. Personagens personalizados usam o próprio retrato sobre o ambiente.",
+  "nota": "Somente clipes baixados, revisados e exportados entram no registro de publicados. Não confundir conteúdo simulado com registro real. Personagens personalizados não recebem outro ator nem retrato sobreposto ao vídeo. Novas gerações OpenArt e pendências em perfis-atos-openart.json.",
   "cenas": [
     {
       "id": "lula-posse",

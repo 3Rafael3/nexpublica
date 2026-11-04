@@ -118,7 +118,7 @@ O jogo usa pessoas e instituições reais. Regras:
 ## 8. Design
 
 - Estilo **Brasília modernista**: verde-noite, dourado, vidro fosco, curvas de cúpula. Fontes: Unbounded (títulos),
-  Instrument Sans (texto), JetBrains Mono (números). Tokens de cor em `:root` no topo de `globals.css`, com tema claro.
+  Instrument Sans (texto e números, com algarismos tabulares nos indicadores). Tokens de cor em `:root` no topo de `globals.css`, com tema claro.
 - Celular primeiro: confira em **320px, 390px e computador**. Menu do celular = doca com a cúpula (encerrar o mês).
 - **Legibilidade**: nada de reticências cortando rótulo (quebre linha); texto sobre foto sempre com véu e sombra;
   rode `npm run auditar` depois de mexer em tela.

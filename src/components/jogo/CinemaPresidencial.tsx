@@ -1,64 +1,63 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { Caricatura } from '@/components/ui/Caricatura';
 import { Modal } from '@/components/ui/basicos';
 import { dataMes, type EstadoJogo } from '@/engine/jogo';
 import { RITOS } from '@/engine/processo';
 import { cenaPresidencial, MOMENTOS, type MomentoPresidencial } from '@/lib/cenas-presidenciais';
 
-export function AcessoCinema({ s, onAbrir }: { s: EstadoJogo; onAbrir: () => void }) {
-  return <section className="acesso-cinema" aria-label="Cenas da Presidência">
-    <Caricatura semente={`pres:${s.nome}`} fem={s.avatar.fem} variacao={s.avatar.variacao} tamanho={56} />
-    <div><span className="lbl">Você na Presidência</span><h2>{s.nome}</h2><p>Reveja a posse, visite o gabinete e acompanhe os ritos do mandato.</p></div>
-    <button className="btn ghost" onClick={onAbrir}>Cenas e ritos do mandato <span aria-hidden="true">↗</span></button>
-  </section>;
+export function AcessoCinema({ onAbrir }: { s: EstadoJogo; onAbrir: () => void }) {
+  return <details className="acesso-memoria"><summary>Memória e ritos do mandato</summary><p>Consulte as etapas das instituições e reveja as cenas disponíveis.</p><button className="btn ghost sm" onClick={onAbrir}>Abrir memória do mandato ↗</button></details>;
 }
 
-export function CinemaPresidencial({ s, inicial, onFechar }: { s: EstadoJogo; inicial: MomentoPresidencial; onFechar: () => void }) {
+export function CinemaPresidencial({ s, inicial, automatico=false, onFechar }: { s: EstadoJogo; inicial: MomentoPresidencial; automatico?:boolean; onFechar: () => void }) {
   const [momento, setMomento] = useState(inicial);
-  const disponiveis = MOMENTOS.filter((m) => m.id !== 'pronunciamento' || s.pronun >= 0);
-  return <Modal onFechar={onFechar} rotulo="Cenas e ritos do mandato">
-    <div className="cinema-cabecalho"><span className="lbl">República · cena de simulação</span><h2>A Presidência por dentro</h2><p className="muted">{s.nome} · {dataMes(s.mes)}. Animações ilustrativas, sem falas ou imagens de acontecimentos reais.</p></div>
-    <div className="cinema-escolhas" role="group" aria-label="Escolher cena">
-      {disponiveis.map((m) => <button key={m.id} className={`btn ${momento === m.id ? 'gold' : 'ghost'}`} aria-pressed={momento === m.id} onClick={() => setMomento(m.id)}>{m.titulo}</button>)}
-    </div>
-    <ReprodutorPresidencial key={`${s.nome}:${momento}`} s={s} momento={momento} />
-    {s.pronun < 0 && <p className="cinema-nota">A cena de pronunciamento fica disponível depois que você realizar essa ação no Gabinete.</p>}
-    <RitosDoMandato />
-    <button className="btn gold wide" onClick={onFechar}>Voltar ao mandato</button>
+  const disponiveis = MOMENTOS.filter(m=>m.id!=='despacho'&&(m.id!=='pronunciamento'||s.pronun>=0));
+  const titulo=automatico?(momento==='posse'?'Seu mandato começa agora.':'Pronunciamento realizado.'):'Memória do mandato';
+  return <Modal onFechar={onFechar} rotulo={automatico?'Ato presidencial registrado':'Memória e ritos do mandato'}>
+    <div className="cinema-cabecalho"><span className="lbl">{dataMes(s.mes)} · Presidência</span><h2>{titulo}</h2><p className="muted">{s.nome} · {automatico?(momento==='posse'?'A agenda do governo já está disponível.':'A ação foi registrada. Acompanhe as reações no mandato.'):'Cenas ilustrativas da sua partida.'}</p></div>
+    {!automatico&&<div className="cinema-escolhas" role="group" aria-label="Escolher cena">{disponiveis.map(m=><button key={m.id} className={`btn ${momento===m.id?'gold':'ghost'}`} aria-pressed={momento===m.id} onClick={()=>setMomento(m.id)}>{m.titulo}</button>)}</div>}
+    <ReprodutorPresidencial key={`${s.nome}:${momento}`} s={s} momento={momento}/>
+    <button className="btn gold wide" onClick={onFechar}>{automatico?'Continuar o mandato':'Voltar ao mandato'} →</button>
+    {!automatico&&<RitosDoMandato/>}
   </Modal>;
 }
 
-function ReprodutorPresidencial({ s, momento }: { s: EstadoJogo; momento: MomentoPresidencial }) {
-  const cena = cenaPresidencial(s.nome, momento);
-  const dados = MOMENTOS.find((m) => m.id === momento)!;
-  const [solicitado, setSolicitado] = useState(false);
-  const [erro, setErro] = useState(false);
-  const [pronto, setPronto] = useState(false);
-  const ref = useRef<HTMLVideoElement>(null);
-  useEffect(() => {
-    const pausar = () => { if (document.hidden) ref.current?.pause(); };
-    document.addEventListener('visibilitychange', pausar);
-    return () => document.removeEventListener('visibilitychange', pausar);
-  }, []);
-  return <figure className="cinema-figura">
-    <div className={`cinema-tela ${cena.video ? 'cinema-com-ator' : 'cinema-com-retrato'}`} style={{ backgroundImage: `url(${cena.poster})` }}>
-      {!cena.video && <div className="cinema-identidade">
-        <Caricatura semente={`pres:${s.nome}`} fem={s.avatar.fem} variacao={s.avatar.variacao} tamanho={104} />
-        <strong>{s.nome}</strong><span>Presidência da República · simulação</span>
-      </div>}
-      {solicitado && !erro && <video ref={ref} src={cena.video ?? cena.ambiente} poster={cena.poster} controls autoPlay muted playsInline preload="none" aria-label={`${dados.titulo}: animação ilustrativa de ${s.nome}`} onCanPlay={() => setPronto(true)} onError={() => setErro(true)} />}
-      {solicitado && !pronto && !erro && <span className="cinema-carregando" role="status">Carregando cena…</span>}
-      {!solicitado && <button className="btn gold cinema-reproduzir" onClick={() => setSolicitado(true)}><span aria-hidden="true">▶</span> {cena.video ? 'Reproduzir cena' : 'Reproduzir ambiente'}</button>}
-      {erro && <div className="cinema-erro" role="status"><p>O vídeo não carregou. Seu mandato continua disponível.</p><button className="btn ghost" onClick={() => { setErro(false); setPronto(false); setSolicitado(false); }}>Tentar novamente</button></div>}
-      {!cena.video && <span className="cinema-retrato">Personagem representado pelo retrato</span>}
-    </div>
-    <figcaption><b>{dados.titulo}</b><p>{dados.descricao}</p>
-      {momento === 'posse' && <p>Cena ilustrativa do início da partida em janeiro de 2027.</p>}
-      {momento === 'pronunciamento' && <p>Última ação registrada em {dataMes(s.pronun)}. Rever a cena não gasta capital político nem repete seus efeitos.</p>}
-      <small>Vídeo opcional e sem narração. Só carrega ao reproduzir. Você pode pausar ou voltar ao jogo a qualquer momento.</small>
-    </figcaption>
-  </figure>;
+/** Cenas tocam uma vez, depois do ato; jamais executam ou repetem uma ação do motor. */
+export function ReprodutorPresidencial({s,momento}:{s:EstadoJogo;momento:MomentoPresidencial}) {
+  const cena=cenaPresidencial(s.nome,momento);
+  const [automatico,setAutomatico]=useState(false);
+  const [pedido,setPedido]=useState(false);
+  const [tocando,setTocando]=useState(false);
+  const [concluido,setConcluido]=useState(false);
+  const [erro,setErro]=useState(false);
+  const [bloqueado,setBloqueado]=useState(false);
+  const ref=useRef<HTMLVideoElement>(null);
+  const intencao=useRef(true);
+  const permitido=automatico||pedido;
+  useEffect(()=>{
+    const conexao=(navigator as Navigator&{connection?:EventTarget&{saveData?:boolean}}).connection;
+    const movimento=window.matchMedia('(prefers-reduced-motion: reduce)');
+    const atualizar=()=>{setAutomatico(!movimento.matches&&!conexao?.saveData&&document.documentElement.dataset.efeitos!=='reduzidos');setPedido(false);};
+    atualizar();movimento.addEventListener('change',atualizar);conexao?.addEventListener('change',atualizar);window.addEventListener('republica-efeitos',atualizar);
+    return()=>{movimento.removeEventListener('change',atualizar);conexao?.removeEventListener('change',atualizar);window.removeEventListener('republica-efeitos',atualizar);};
+  },[]);
+  useEffect(()=>{
+    const video=ref.current;if(!video||!permitido||erro)return;
+    let visivel=false,ativo=true;
+    const atualizar=()=>{
+      if(!document.hidden&&visivel&&intencao.current&&!video.ended){void video.play().catch(()=>{if(ativo)setBloqueado(true);});}else video.pause();
+    };
+    const observer=new IntersectionObserver(([entrada])=>{visivel=entrada.isIntersecting;atualizar();});observer.observe(video);document.addEventListener('visibilitychange',atualizar);
+    return()=>{ativo=false;observer.disconnect();document.removeEventListener('visibilitychange',atualizar);video.pause();};
+  },[permitido,erro,cena.video]);
+  const reproduzir=()=>{intencao.current=true;setBloqueado(false);setPedido(true);setConcluido(false);const video=ref.current;if(video){if(video.ended)video.currentTime=0;void video.play().catch(()=>setBloqueado(true));}};
+  // Uma identidade sem clipe publicado recebe o registro do ato, nunca outro ator ou um avatar flutuante.
+  if(!cena.video)return <div className="ato-sem-cena"><span aria-hidden="true">✓</span><p>{momento==='posse'?'Mandato iniciado':momento==='pronunciamento'?'Pronunciamento registrado':'Despacho registrado'}<small>Acompanhe os próximos passos no governo.</small></p></div>;
+  return <figure className="cena-do-ato"><div className="cena-do-ato-tela" style={{backgroundImage:`url(${cena.poster})`}}>
+    {permitido&&!erro&&<video ref={ref} src={cena.video} poster={cena.poster} autoPlay muted playsInline preload="metadata" aria-label="Cena ilustrativa do ato presidencial" onPlay={()=>{setTocando(true);setBloqueado(false);}} onPause={()=>setTocando(false)} onEnded={()=>{setConcluido(true);setTocando(false);intencao.current=false;}} onError={()=>{setErro(true);setTocando(false);}}/>}
+    <span className="cena-selo">Cena ilustrativa · simulação</span>
+    {erro&&<div className="cena-falha" role="status"><b>A cena não carregou.</b><span>O ato já está registrado. Você pode continuar.</span><button className="btn ghost sm" onClick={()=>{setErro(false);intencao.current=true;setPedido(true);}}>Tentar novamente</button></div>}
+  </div><figcaption><span>{momento==='despacho'?'Despacho presidencial':MOMENTOS.find(m=>m.id===momento)?.titulo}<small>{erro?'Registro preservado':concluido?'Cena concluída':bloqueado?'Toque para reproduzir':'Sem áudio'}</small></span>{!erro&&<button className="btn ghost sm" onClick={tocando?()=>{intencao.current=false;ref.current?.pause();}:reproduzir} aria-label={tocando?'Pausar cena':concluido?'Rever cena':'Reproduzir cena'}><span aria-hidden="true">{tocando?'Ⅱ':'▷'}</span> {tocando?'Pausar':concluido?'Rever':'Reproduzir'}</button>}</figcaption></figure>;
 }
 
 function RitosDoMandato() {

@@ -1,3 +1,4 @@
+import {registrarEscolhaNarrativa,tituloOpcaoEvento} from './narrativa';
 /**
  * Orquestra um mandato: liga economia, Congresso, opinião pública, eventos e imprensa.
  * Todas as funções recebem o estado e devolvem um estado novo (o original não é alterado).
@@ -68,6 +69,8 @@ export interface Contestavel { k: 'item' | 'pdl'; titulo: string; risco: number;
 export interface MPEmTramite { id: string; ed: number; vota: number; tranca: number }
 
 export interface EstadoJogo {
+  capituloIA?:import('./narrativa').CapituloIA;
+  memoriaNarrativa?:import('./narrativa').MemoriaNarrativa[];
   /** Pareceres ficcionais de IA, sem efeitos até uma decisão explícita. */
   gabineteIA?: import('./gabinete-ia').ConsultaGabinete[];
   /** Agenda, cooperação por UF e projetos persistentes; ausente em saves anteriores. */
@@ -1010,7 +1013,7 @@ export function sorteiaEvento(s: EstadoJogo) {
 }
 export function resolverEvento(s0: EstadoJogo, i: number): EstadoJogo {
   const s = clone(s0);
-  if (!s.ev || s.evRes != null) return s;
+  if (!s.ev || s.evRes != null || !Number.isInteger(i) || !s.ev.o[i]) return s;
   const o = s.ev.o[i];
   if (o.cpMin && s.cp < o.cpMin) return s;
   aplicarEfeito(s, o.ef);
@@ -1038,9 +1041,10 @@ export function resolverEvento(s0: EstadoJogo, i: number): EstadoJogo {
   s.evRes = i;
   // manchete: tira a pergunta do título e só baixa a primeira letra da opção (preserva siglas como PIB e PRF)
   const tituloEv = s.ev.t.replace(/[?!.:\s]+$/, '');
-  const escolha = inicialMinuscula(o.t);
+  const escolha = inicialMinuscula(tituloOpcaoEvento(s,i));
   s.feed.unshift({ mes: s.mes, k: 'm', txt: `${tituloEv}: governo decide ${escolha}` });
-  registraDecisao(s, 'crise', `${s.ev.t} → ${o.t}`);
+  registraDecisao(s, 'crise', `${s.ev.t} → ${tituloOpcaoEvento(s,i)}`);
+  registrarEscolhaNarrativa(s,i);
   return s;
 }
 

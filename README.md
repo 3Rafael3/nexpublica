@@ -1,5 +1,8 @@
 # República — Simulador da Presidência do Brasil
 
+Em revisão: ciclo de acontecimentos narrados por IA, memória das decisões e gabinete em três áreas (Agora, Gabinete IA, Indicadores). A narração contextual usa efeitos e ritos do motor. A ativação da API na prévia da Vercel e a importação das novas mídias OpenArt ainda estão pendentes. Veja [o ciclo narrativo](docs/CICLO-NARRATIVO.md) e [perfis e cenas](docs/PERFIS-E-CENAS.md).
+
+
 > **Vai mexer no código (pessoa ou IA)?** Comece pelo [AGENTS.md](./AGENTS.md): regras, comandos, arquitetura e fluxo de trabalho.
 
 Next.js 14 + Supabase (login, banco de dados e segurança) + motor de simulação em TypeScript com testes.

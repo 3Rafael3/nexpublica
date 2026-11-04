@@ -1,7 +1,8 @@
 import { realPorNome } from '@/engine/reais';
 
-export type MomentoPresidencial = 'posse' | 'gabinete' | 'pronunciamento';
+export type MomentoPresidencial = 'posse' | 'gabinete' | 'pronunciamento' | 'despacho';
 export const MOMENTOS: { id: MomentoPresidencial; titulo: string; descricao: string }[] = [
+  { id: 'despacho', titulo: 'Despacho', descricao: 'Registro de um ato presidencial.' },
   { id: 'posse', titulo: 'Posse', descricao: 'Início do mandato e compromisso com a Constituição.' },
   { id: 'gabinete', titulo: 'No gabinete', descricao: 'Preparação das decisões e coordenação do governo.' },
   { id: 'pronunciamento', titulo: 'Pronunciamento', descricao: 'Comunicação do governo em rede nacional.' },
@@ -22,7 +23,6 @@ export function cenaPresidencial(nome: string, momento: MomentoPresidencial) {
   return {
     personagem: pessoa?.id ?? null,
     video,
-    ambiente: `/arte/video/${momento === 'pronunciamento' ? 'gabinete' : momento}.mp4`,
-    poster: video ? video.replace(/\.mp4$/, '.webp') : `/arte/${momento === 'pronunciamento' ? 'imprensa' : momento}.webp`,
+    poster: video ? video.replace(/\.mp4$/, '.webp') : `/arte/${momento === 'pronunciamento' ? 'imprensa' : momento === 'despacho' ? 'gabinete' : momento}.webp`,
   };
 }

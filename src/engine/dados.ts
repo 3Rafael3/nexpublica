@@ -195,8 +195,8 @@ export const EVENTOS: EventoDef[] = [
     { t: 'Acelerar as obras hídricas', d: 'Resolve, mas só daqui a um ano e meio.', ef: { despesa: { investimento: 0.04 }, g: { pobres: -2 }, depois: { meses: 18, rotulo: 'Obras hídricas concluídas no semiárido', g: { pobres: 7 } } } },
     { t: 'Deixar com os governos estaduais', d: 'Nada sai do Tesouro.', ef: { g: { pobres: -9, trab: -2 } } }] },
   { id: 'enchente', t: 'Enchentes no Rio Grande do Sul', x: 'Porto Alegre debaixo d’água. 400 mil desalojados e o aeroporto fechado.', o: [
-    { t: 'Crédito extraordinário de R$ 50 bi', d: 'Fora da meta fiscal. Vai direto para a dívida.', ef: { divida: 0.4, risco: 5, demanda: 0.1, g: { todos: 3 } } },
-    { t: 'Ajuda de R$ 10 bi dentro do orçamento', d: 'Meio-termo.', ef: { despesa: { outras: 0.08 }, depois: temp({ outras: 0.08 }, 'Fim da ajuda emergencial ao RS'), g: { todos: 1 } } },
+    { t: 'Crédito extraordinário para a emergência', d: 'Fora da meta fiscal. Vai direto para a dívida.', ef: { divida: 0.4, risco: 5, demanda: 0.1, g: { todos: 3 } } },
+    { t: 'Ajuda temporária dentro do orçamento', d: 'Meio-termo.', ef: { despesa: { outras: 0.08 }, depois: temp({ outras: 0.08 }, 'Fim da ajuda emergencial ao RS'), g: { todos: 1 } } },
     { t: 'Cobrar o governo do estado', d: 'A responsabilidade é dividida, você diz.', ef: { g: { todos: -5 } } }] },
   { id: 'escandalo', dyn: 'escandalo' },
   { id: 'dolar', t: 'O dólar disparou', x: 'Crise em mercados emergentes. O real perdeu 8% em duas semanas.', o: [

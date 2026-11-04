@@ -1,21 +1,21 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
 import {Caricatura} from '@/components/ui/Caricatura';
-import FundoVideo from '@/components/ui/FundoVideo';
 import {Modal} from '@/components/ui/basicos';
 import {dataMes,f,type EstadoJogo} from '@/engine/jogo';
 import {identidadePolitica} from '@/engine/federacao';
 import {M,P,PASTAS} from '@/engine/dados';
 import {ministroReal} from '@/engine/reais';
+import {ReprodutorPresidencial} from './CinemaPresidencial';
 import {RITOS} from '@/engine/processo';
 
 export function CenaPresidencial({s,onCena,onEscrever,onEncerrar}:{s:EstadoJogo;onCena:()=>void;onEscrever:()=>void;onEncerrar:()=>void}) {
  const cor=identidadePolitica(s).governo;
  return <header className="gabinete-vivo" style={{['--cor-governo' as string]:cor}}>
-  <div className="gabinete-vivo-ambiente" aria-hidden="true"><FundoVideo src="/arte/video/gabinete.mp4" poster="/arte/gabinete.webp"/><i className="luz-planalto"/></div>
+  <div className="gabinete-vivo-ambiente" aria-hidden="true"><i className="luz-planalto"/></div>
   <div className="gabinete-vivo-topo"><span className="etiqueta-ao-vivo"><i/>Gabinete presidencial</span><span>{dataMes(s.mes)} · simulação</span></div>
   <div className="gabinete-vivo-conteudo"><div className="gabinete-vivo-retrato"><Caricatura semente={`pres:${s.nome}`} fem={s.avatar.fem} variacao={s.avatar.variacao} tamanho={112} cor={cor}/><span>{s.partido}</span></div><div><span className="lbl">O próximo capítulo é seu.</span><h1>Presidente,<br/>o país espera.</h1><p>{s.nome} · mês {s.mes+1} de 48</p></div></div>
-  <div className="gabinete-vivo-rodape"><button className="btn gold" onClick={onEscrever}>Escrever ao gabinete <span aria-hidden="true">↗</span></button><button className="btn ghost" onClick={onCena}>Entrar em cena <span aria-hidden="true">▷</span></button><button className="btn ghost encerrar-desktop" onClick={onEncerrar}>Revisar o mês</button></div>
+  <div className="gabinete-vivo-rodape"><button className="btn gold" onClick={onEscrever}>Escrever ao gabinete <span aria-hidden="true">↗</span></button><button className="btn ghost" onClick={onCena}>Memória do mandato <span aria-hidden="true">↗</span></button><button className="btn ghost encerrar-desktop" onClick={onEncerrar}>Revisar o mês</button></div>
  </header>;
 }
 
@@ -36,7 +36,7 @@ export function RegistroDecisao({s,id,onFechar,onAcompanhar}:{s:EstadoJogo;id:st
  const m=M[id];if(!m)return null;
  const projeto=['PL','PLP','PEC'].includes(m.tipo);
  const selo=projeto?'PROTOCOLADO':m.tipo==='MP'?'MP EDITADA':'DECRETO ASSINADO';
- return <Modal onFechar={onFechar} rotulo="Decisão presidencial registrada"><article className="documento-presidencial"><header><span>República / Presidência</span><span>{dataMes(s.mes)}</span></header><span className="lbl">{m.tipo} · registro da sua partida</span><h2>{m.n}</h2><p>{projeto?'O texto foi apresentado à Câmara. Seus efeitos dependem da conclusão do rito.':m.tipo==='MP'?'A medida foi editada. Vigência, Congresso e eventuais controles seguem as regras do jogo.':'O decreto foi despachado. Efeitos e prazos seguem o que está previsto nesta medida.'}</p><div className="assinatura-ilustrativa" aria-label="Assinatura ilustrativa"><svg viewBox="0 0 300 55" fill="none" aria-hidden="true"><path d="M9 41C39 12 21 6 18 37S49 17 59 14s-17 34-1 23S78 6 86 21s-5 21 8 12 8-14 20-10 6 19 15 10 8-20 14-12 4 19 16 8 15-10 20-4 5 13 17 6 17-7 25-2 14 4 21 0m-207 20 237-13"/></svg><b>{s.nome}</b><small>Assinatura ilustrativa · simulação</small></div><div className="selo-decisao">{selo}</div></article><ol className="percurso-decisao" aria-label="Próximas etapas">{RITOS[m.tipo].caminho.map((etapa,i)=><li key={etapa}><b>{String(i+1).padStart(2,'0')}</b><span>{etapa}</span></li>)}</ol><p className="dim">{RITOS[m.tipo].quorum} A animação não repete a decisão nem garante aprovação.</p><button className="btn gold wide" onClick={onAcompanhar}>{projeto?'Acompanhar no Congresso':'Voltar ao mandato'} →</button></Modal>;
+ return <Modal onFechar={onFechar} rotulo="Decisão presidencial registrada"><ReprodutorPresidencial s={s} momento="despacho"/><article className="documento-presidencial"><header><span>República / Presidência</span><span>{dataMes(s.mes)}</span></header><span className="lbl">{m.tipo} · registro da sua partida</span><h2>{m.n}</h2><p>{projeto?'O texto foi apresentado à Câmara. Seus efeitos dependem da conclusão do rito.':m.tipo==='MP'?'A medida foi editada. Vigência, Congresso e eventuais controles seguem as regras do jogo.':'O decreto foi despachado. Efeitos e prazos seguem o que está previsto nesta medida.'}</p><div className="assinatura-ilustrativa" aria-label="Assinatura ilustrativa"><svg viewBox="0 0 300 55" fill="none" aria-hidden="true"><path d="M9 41C39 12 21 6 18 37S49 17 59 14s-17 34-1 23S78 6 86 21s-5 21 8 12 8-14 20-10 6 19 15 10 8-20 14-12 4 19 16 8 15-10 20-4 5 13 17 6 17-7 25-2 14 4 21 0m-207 20 237-13"/></svg><b>{s.nome}</b><small>Assinatura ilustrativa · simulação</small></div><div className="selo-decisao">{selo}</div></article><ol className="percurso-decisao" aria-label="Próximas etapas">{RITOS[m.tipo].caminho.map((etapa,i)=><li key={etapa}><b>{String(i+1).padStart(2,'0')}</b><span>{etapa}</span></li>)}</ol><p className="dim">{RITOS[m.tipo].quorum} A animação não repete a decisão nem garante aprovação.</p><button className="btn gold wide" onClick={onAcompanhar}>{projeto?'Acompanhar no Congresso':'Voltar ao mandato'} →</button></Modal>;
 }
 
 /** Notificação de rodada: compara apenas estados observados, sem inferir causalidade. */

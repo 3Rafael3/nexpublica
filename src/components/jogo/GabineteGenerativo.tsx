@@ -9,7 +9,7 @@ import { montarPropria } from '@/engine/propria';
 import { moedaBilhoes } from '@/lib/valores';
 
 interface Props {
-  s: EstadoJogo; mandato: string; local?: boolean;
+  s: EstadoJogo; mandato: string; local?: boolean; contextoMensal?:string;
   onConsultar: (pedido: string, anterior?: string) => Promise<string | undefined>;
   onRecuperar: () => Promise<string | undefined>;
   onEncaminhar: (id: string, indice: number) => string | undefined;
@@ -21,11 +21,12 @@ const EXEMPLOS = ['Quero ampliar o SUS com R$ 20 bilhões por ano, sem elevar o 
   'Crie um plano de educação e infraestrutura para o Nordeste, com implantação gradual e custos claros.',
   'Quero reduzir o IOF. O que perco em arrecadação e qual instrumento devo usar?'];
 
-export default function GabineteGenerativo({s, mandato, local, onConsultar, onRecuperar, onEncaminhar, onArquivar}: Props) {
+export default function GabineteGenerativo({s, mandato, local, contextoMensal, onConsultar, onRecuperar, onEncaminhar, onArquivar}: Props) {
   const [pedido, setPedido] = useState(''), [selecionada, setSelecionada] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false), [aviso, setAviso] = useState('');
   const [anterior, setAnterior] = useState<string | undefined>(), [confirmar, setConfirmar] = useState<number | null>(null);
   const [filtro, setFiltro] = useState('todos');
+  const [mostrarParecer,setMostrarParecer]=useState(false);
   const consultas = s.gabineteIA ?? [], consulta = consultas.find(c => c.id === selecionada) ?? consultas[0];
   const obsoleta = !!consulta && consulta.contexto !== contextoGabinete(s);
   useEffect(() => { try { setPedido(localStorage.getItem(`republica-gabinete-v1:${mandato}`) ?? ''); } catch {} }, [mandato]);
@@ -33,11 +34,11 @@ export default function GabineteGenerativo({s, mandato, local, onConsultar, onRe
   const consultar = async (e: React.FormEvent) => {
     e.preventDefault(); if (ocupado || local) return;
     setOcupado(true); setAviso(''); setConfirmar(null);
-    try { const erro = await onConsultar(pedido, anterior); if (erro) setAviso(erro); else {setSelecionada(null);setAnterior(undefined);} }
+    try { const erro = await onConsultar(pedido, anterior); if (erro) setAviso(erro); else {setSelecionada(null);setAnterior(undefined);setMostrarParecer(true);} }
     catch {setAviso('A conexão foi interrompida. Seu texto foi preservado. Use “Recuperar última análise” antes de tentar novamente.');}
     finally {setOcupado(false);}
   };
-  const recuperar = async () => {setOcupado(true);setAviso('');try {const erro = await onRecuperar();if(erro)setAviso(erro);else setSelecionada(null);}catch{setAviso('Não foi possível recuperar. Verifique sua conexão.');}finally{setOcupado(false);}};
+  const recuperar = async () => {setOcupado(true);setAviso('');try {const erro = await onRecuperar();if(erro)setAviso(erro);else {setSelecionada(null);setMostrarParecer(true);}}catch{setAviso('Não foi possível recuperar. Verifique sua conexão.');}finally{setOcupado(false);}};
   const revisar = (c: ConsultaGabinete) => {setAnterior(c.id);escrever(`Reveja a proposta anterior considerando o estado atual do mandato. ${c.pedido}`);document.getElementById('pedido-gabinete')?.focus();};
   return <section className="gabinete-generativo" id="assessoria-presidencial" aria-labelledby="titulo-gabinete-ia">
     <header className="gg-abertura"><div><span className="lbl">Presidência da República · assessoria</span><h2 id="titulo-gabinete-ia">A sua ideia.<br/><em>À mesa do governo.</em></h2><p>Escreva o que você quer fazer. Ouça seu gabinete, ajuste o plano e decida o próximo passo.</p></div><span className="gg-selo" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor"><path d="M7 37h34M10 34V20h28v14M7 18h34M14 18a10 10 0 0 1 20 0M16 23v8M24 23v8M32 23v8M24 4v4"/></svg>CONSELHO<br/>DE GOVERNO</span></header>
@@ -45,6 +46,7 @@ export default function GabineteGenerativo({s, mandato, local, onConsultar, onRe
     <form onSubmit={consultar} className="gg-redacao" aria-busy={ocupado}>
       <label htmlFor="pedido-gabinete">Qual é a sua proposta, presidente?</label>
       {anterior && <div className="gg-discussao"><span>Revisando uma discussão anterior</span><button type="button" onClick={()=>setAnterior(undefined)}>Começar outro assunto</button></div>}
+      {contextoMensal&&<button type="button" className="gg-tema-mensal" disabled={ocupado||pedido.includes(contextoMensal)} onClick={()=>escrever(pedido.trim()?`${pedido}\n\n${contextoMensal}`:contextoMensal)}>{pedido.trim()?'Acrescentar o tema do mês ao rascunho':'Usar o tema deste mês'} ↗</button>}
       <textarea id="pedido-gabinete" value={pedido} onChange={e=>escrever(e.target.value)} minLength={10} maxLength={10000} rows={5} placeholder="Descreva a mudança, quem será atendido, onde e quanto pretende investir. Você também pode pedir alternativas e fazer perguntas aos ministros." disabled={ocupado||!!s.fim}/>
       <div className="gg-redacao-rodape"><span>{pedido.length.toLocaleString('pt-BR')} / 10.000 caracteres</span><button className="btn gold" type="submit" disabled={ocupado||local||!!s.fim||pedido.trim().length<10}>{ocupado?'Gabinete em reunião…':anterior?'Pedir nova rodada de pareceres':'Reunir o gabinete'}<span aria-hidden="true">↗</span></button></div>
       {ocupado && <p className="gg-status" role="status">Analisando custos, competência e impactos. A reunião pode levar alguns minutos. Nenhuma medida será tomada automaticamente.</p>}
@@ -53,8 +55,8 @@ export default function GabineteGenerativo({s, mandato, local, onConsultar, onRe
     </form>
     {aviso && <p className="erro" role="alert">{aviso}</p>}
     {!local && <button className="gg-recuperar" onClick={recuperar} disabled={ocupado}>Recuperar última análise sem gerar novamente</button>}
-    {consultas.length>0 && <nav className="gg-historico" aria-label="Discussões do gabinete">{consultas.map(c=><button key={c.id} aria-pressed={consulta?.id===c.id} onClick={()=>{setSelecionada(c.id);setConfirmar(null);setFiltro('todos');}}><small>{dataMes(c.mes)}{c.arquivada?' · arquivada':''}</small>{c.analise.titulo}</button>)}</nav>}
-    {consulta && <div className="gg-parecer" key={consulta.id}>
+    {consultas.length>0 && <nav className="gg-historico" aria-label="Discussões do gabinete">{consultas.map(c=><button key={c.id} aria-expanded={consulta?.id===c.id&&mostrarParecer} onClick={()=>{setMostrarParecer(consulta?.id===c.id?!mostrarParecer:true);setSelecionada(c.id);setConfirmar(null);setFiltro('todos');}}><small>{dataMes(c.mes)}{c.arquivada?' · arquivada':''}</small>{c.analise.titulo}</button>)}</nav>}
+    {consulta && mostrarParecer && <div className="gg-parecer" key={consulta.id}>
       <header className="gg-documento"><span className="lbl">Parecer do gabinete · {dataMes(consulta.mes)}</span><span className="pill">{VIABILIDADE[consulta.analise.viabilidade]}</span><h3>{consulta.analise.titulo}</h3><p>{consulta.analise.resumo}</p><small>Gerado com {consulta.modelo} · nomes e nomeações do cenário · falas ficcionais</small></header>
       <a className="gg-atalho" href="#gg-minutas">Ir às minutas para decidir <span aria-hidden="true">↓</span></a>
       {obsoleta && <p className="gg-alerta">O mandato mudou depois desta reunião. Peça pareceres atualizados antes de encaminhar uma minuta.<button className="btn ghost" onClick={()=>revisar(consulta)} disabled={ocupado}>Atualizar pareceres</button></p>}

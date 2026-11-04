@@ -76,7 +76,7 @@ export function validarAnalise(v: unknown): AnaliseGabinete {
 
 /** Sem relógio ou sorteio: resiste a alterações de gabinete, orçamento e legislação durante a consulta. */
 export function contextoGabinete(s: EstadoJogo): string {
-  const { gabineteIA: _historico, log: _log, feed: _feed, lido: _lido, ...contexto } = s;
+  const { gabineteIA: _historico, capituloIA:_capitulo, memoriaNarrativa:_memoria, log: _log, feed: _feed, lido: _lido, ...contexto } = s;
   const str = JSON.stringify(contexto);
   let h = 2166136261;
   for (let i = 0; i < str.length; i++) h = Math.imul(h ^ str.charCodeAt(i), 16777619);

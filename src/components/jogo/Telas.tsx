@@ -1,4 +1,6 @@
 'use client';
+import {NarrativaMensal,type EstadoNarracao} from './NarrativaMensal';
+import {capituloAtual,tituloOpcaoEvento} from '@/engine/narrativa';
 import { moedaBilhoes } from '@/lib/valores';
 import { REAIS, ministroReal, realPorNome } from '@/engine/reais';
 import { identidadePolitica } from '@/engine/federacao';
@@ -44,12 +46,14 @@ const ARTE_EVENTO: Record<string, string> = {
 };
 const imagemEvento = (id: string) => ARTE_EVENTO[id] ?? 'gabinete';
 
-export function Gabinete({ s, onCatalogo, onEvento, onPronun, onEncerrar, irPara, onNegociar, onDesistir, onUrgencia, onConvocar, onSancao, onIndicacao, onVotarMP }: {
+export function Gabinete({ s, onCatalogo, onEvento, onPronun, onEncerrar, irPara, onNegociar, onDesistir, onUrgencia, onConvocar, onSancao, onIndicacao, onVotarMP, narracao, onGabineteIA }: {
+  narracao?:EstadoNarracao; onGabineteIA?:()=>void;
   s: EstadoJogo; onCatalogo: () => void; onEvento: (i: number) => void; onPronun: () => void; onEncerrar: () => void; irPara: (t: string) => void; onNegociar: () => void; onDesistir: () => void;
   onUrgencia: () => void; onConvocar: () => void; onSancao: (n: number) => void; onIndicacao: (cargo: 'STF' | 'PGR') => void; onVotarMP: (id: string) => void;
 }) {
   const tranca = mpTrancando(s);
   const ev = s.ev;
+  const capitulo=capituloAtual(s);
   const pode = !ev || s.evRes != null;
   const D = useMemo(() => dicas(s), [s]);
   const m = s.medida ? M[s.medida.id] : null;
@@ -57,8 +61,25 @@ export function Gabinete({ s, onCatalogo, onEvento, onPronun, onEncerrar, irPara
   const resposta = escolha?.mes === s.mes && escolha.evento === ev?.id ? escolha.i : null;
   return (
     <>
-    <PulsoMandato s={s} irPara={irPara} />
-    <AgendaMandato s={s} onCatalogo={onCatalogo} irPara={irPara} />
+    <div className="pulso-gabinete-resumo"><PulsoMandato s={s} irPara={irPara} /></div>
+    {ev && (
+          <section className="card crise" id="decisao-crise" tabIndex={-1}>
+            <div className="crise-img" style={{ ['--img' as string]: `url(/arte/${imagemEvento(ev.id)}.webp)` }} aria-hidden="true" />
+            <NarrativaMensal s={s} narracao={narracao}/>
+            {s.evRes == null ? (
+              <div className="opts opcoes-crise">{ev.o.map((o, i) => (
+                <button key={i} className={`opt ${resposta === i ? 'selecionada' : ''}`} aria-pressed={resposta === i} onClick={() => setEscolha({ mes: s.mes, evento: ev.id, i })} disabled={!!o.cpMin && s.cp < o.cpMin}>
+                  <span className="opcao-topo"><span className="opcao-num">{String(i + 1).padStart(2, '0')}</span><b>{tituloOpcaoEvento(s,i,capitulo?.texto.opcoes.find(x=>x.indice===i)?.titulo)}</b></span>{resposta===i&&<><small>{capitulo?.texto.opcoes.find(x=>x.indice===i)?.descricao??o.d}</small><ChipsEfeito ef={o.ef} pibNominal={s.econ.pibNominal}/></>}
+                  {!!o.cpMin && s.cp < o.cpMin && <small>Precisa de {o.cpMin} de capital político.</small>}
+                </button>
+              ))}
+              {resposta !== null && <div className="confirmacao-decisao"><span className="lbl">Resposta selecionada</span><b>{tituloOpcaoEvento(s,resposta)}</b><p>Os efeitos serão aplicados ao confirmar esta decisão.</p><button className="btn gold wide" disabled={!!ev.o[resposta].cpMin && s.cp < ev.o[resposta].cpMin!} onClick={() => onEvento(resposta)}>Confirmar resposta</button></div>}
+              </div>
+            ) : <div className="decidido" style={{ marginTop: 12 }}><span className="lbl">Decidido</span><div style={{ marginTop: 4, fontWeight: 600 }}>{tituloOpcaoEvento(s,s.evRes)}</div>{capitulo&&<p className="direcao-assumida">{capitulo.texto.opcoes.find(x=>x.indice===s.evRes)?.direcao}</p>}<p className="muted">A decisão foi registrada. Encerre o mês para ver o balanço e continuar o mandato.</p></div>}
+          </section>
+        )}
+    {!ev&&<section className="card capitulo-mensal"><NarrativaMensal s={s} narracao={narracao}/><div className="row"><button className="btn gold" onClick={onGabineteIA??onCatalogo}>Definir prioridade com o gabinete</button><button className="btn ghost" onClick={()=>irPara('congresso')}>Acompanhar projetos</button></div></section>}
+    <div className="atalhos-agenda-secundarios"><AgendaMandato s={s} onCatalogo={onCatalogo} irPara={irPara}/></div>
     <div className="g2 gabinete-colunas">
       <div className="col">
         <section className="card despacho" id="despacho-mes" tabIndex={-1}>
@@ -116,27 +137,7 @@ export function Gabinete({ s, onCatalogo, onEvento, onPronun, onEncerrar, irPara
           </section>
         )}
 
-        {ev && (
-          <section className="card crise" id="decisao-crise" tabIndex={-1}>
-            <div className="crise-img" style={{ ['--img' as string]: `url(/arte/${imagemEvento(ev.id)}.webp)` }} aria-hidden="true" />
-            <div className="lbl tag">{['mesa', 'ldo'].includes(ev.id) ? 'Agenda institucional · exige decisão' : ev.id === 'tcu' ? 'Tribunal de Contas · exige resposta' : 'Crise · exige resposta'}</div>
-            <h2 className="crise-t">{ev.t}</h2>
-            <p className="muted" style={{ marginTop: 8 }}>{ev.x}</p>
-            {s.evRes == null ? (
-              <div className="opts opcoes-crise">{ev.o.map((o, i) => (
-                <button key={i} className={`opt ${resposta === i ? 'selecionada' : ''}`} aria-pressed={resposta === i} onClick={() => setEscolha({ mes: s.mes, evento: ev.id, i })} disabled={!!o.cpMin && s.cp < o.cpMin}>
-                  <span className="opcao-topo"><span className="opcao-num">{String(i + 1).padStart(2, '0')}</span><b>{o.t}</b></span><small>{o.d}</small><ChipsEfeito ef={o.ef} pibNominal={s.econ.pibNominal} />
-                  {!!o.cpMin && s.cp < o.cpMin && <small>Precisa de {o.cpMin} de capital político.</small>}
-                </button>
-              ))}
-              {resposta !== null && <div className="confirmacao-decisao"><span className="lbl">Resposta selecionada</span><b>{ev.o[resposta].t}</b><p>Os efeitos serão aplicados ao confirmar esta decisão.</p><button className="btn gold wide" disabled={!!ev.o[resposta].cpMin && s.cp < ev.o[resposta].cpMin!} onClick={() => onEvento(resposta)}>Confirmar resposta</button></div>}
-              </div>
-            ) : <div className="decidido" style={{ marginTop: 12 }}><span className="lbl">Decidido</span><div style={{ marginTop: 4, fontWeight: 600 }}>{ev.o[s.evRes].t}</div></div>}
-          </section>
-        )}
-
-        <section className="card">
-          <div className="head" style={{ marginBottom: 0 }}><h3>Outras atribuições do governo</h3></div>
+        <details className="card gabinete-detalhe atribuicoes-governo"><summary>Outras atribuições do governo</summary>
           <div className="opts">
             <button className="opt" onClick={() => irPara('economia')}><b>Decretos econômicos e Banco Central</b><small>IPI, IOF, Imposto de Importação, orçamento, Selic e reservas, com prévia do efeito.</small></button>
             <button className="opt" onClick={() => irPara('congresso')}><b>Emendas e ministérios</b><small>Compre apoio no Congresso com capital político.</small></button>
@@ -144,24 +145,23 @@ export function Gabinete({ s, onCatalogo, onEvento, onPronun, onEncerrar, irPara
             <button className="opt" onClick={() => irPara('poderes')}><b>Supremo, TCU, PGR e vetos</b><small>Ações no STF, contas no TCU, indicações e o que o Congresso ainda vai votar.</small></button>
             <button className="opt" onClick={onPronun} disabled={s.cp < 8 || s.mes - s.pronun < 4 || defesoEleitoral(s)}><b>Pronunciamento em rede nacional</b><small>{defesoEleitoral(s) ? 'Vedado nos três meses antes da eleição (Lei 9.504/1997, art. 73, VI).' : '8 de capital político · +3 em todos os grupos · um a cada 4 meses'}</small></button>
           </div>
-        </section>
+        </details>
         <div className="encerrar"><button className="btn gold wide" onClick={onEncerrar} disabled={!pode}>{pode ? `Encerrar ${MESES[s.mes % 12]} →` : 'Responda à crise para encerrar o mês'}</button></div>
       </div>
 
       <div className="col">
-        <section className="card assessor">
+        <details className="card assessor gabinete-detalhe"><summary>Conselhos da assessora-chefe</summary>
           <div className="row" style={{ marginBottom: 6 }}>
             <Caricatura semente="assessora-chefe-do-gabinete" fem cor="#F2C14E" humor={0.3} tamanho={44} />
             <div><b style={{ fontSize: 14 }}>Helena Ribeiro, assessora-chefe</b><div className="muted" style={{ fontSize: 12.5 }}>Leitura do cenário deste mês, calculada pelo motor</div></div>
           </div>
           {D.map(([c, t], i) => <div key={i} className={`dica ${c}`}><i /><span>{t}</span></div>)}
-        </section>
-        <section className="card">
-          <div className="head" style={{ marginBottom: 4 }}><h3>Compromissos de campanha</h3></div>
+        </details>
+        <details className="card gabinete-detalhe"><summary>Compromissos de campanha</summary>
           {s.comp.map((id) => { const c = COMPROMISSOS.find((x) => x.id === id)!; const ok = compromissoOk(s, id); return (
             <div className="prom" key={id}><div><b style={{ fontSize: 14 }}>{c.n}</b><div className="muted" style={{ fontSize: 12.5 }}>{c.d}</div></div><span className={`pill ${ok ? 'ok' : 'no'}`}>{ok ? 'Cumprindo' : 'Em risco'}</span></div>
           ); })}
-        </section>
+        </details>
         {(s.mps.length > 0 || s.pend.length > 0) && (
           <section className="card">
             <div className="head" style={{ marginBottom: 4 }}><h3>Na pauta e no forno</h3></div>
