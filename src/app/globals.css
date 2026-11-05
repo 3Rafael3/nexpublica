@@ -1,4 +1,4 @@
-/* República — tokens da marca. Escuro é o padrão; claro sob [data-theme="light"] ou preferência do sistema. */
+/* República — tokens da marca. Escuro nativo; claro somente por escolha explícita em [data-theme="light"]. */
 :root {
   --bg: #061310; --bg2: #0A1B17; --panel: #0E231E; --panel2: #143029; --line: rgba(226, 240, 232, .11); --line2: rgba(226, 240, 232, .2);
   --ink: #E8F1EB; --muted: #8FA59B; --dim: #6B8177;
@@ -17,15 +17,6 @@
   --ouro: #E2AC2E; --ouro-ink: #1B1404; --ouro-txt: #8A6200; --verde: #0F8A4C; --azul: #2F55B8; --red: #C4372D;
   --sim: #0F8A4C; --nao: #C4372D; --abst: #B8860B; --vazio: #D8D2C4; --sombra: 0 30px 60px -30px rgba(6, 19, 16, .25);
   color-scheme: light;
-}
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]) {
-    --bg: #F1EDE3; --bg2: #FBF9F4; --panel: #F4F0E6; --panel2: #E6E0D2; --line: rgba(6, 19, 16, .11); --line2: rgba(6, 19, 16, .22);
-    --ink: #0B1A15; --muted: #4E5E56; --dim: #6A7770;
-    --ouro: #E2AC2E; --ouro-ink: #1B1404; --ouro-txt: #8A6200; --verde: #0F8A4C; --azul: #2F55B8; --red: #C4372D;
-    --sim: #0F8A4C; --nao: #C4372D; --abst: #B8860B; --vazio: #D8D2C4; --sombra: 0 30px 60px -30px rgba(6, 19, 16, .25);
-    color-scheme: light;
-  }
 }
 
 * { box-sizing: border-box }
@@ -326,8 +317,7 @@ details.help p { margin-top: 8px; max-width: 66ch }
   --br-sombra: 0 24px 60px -28px rgba(0, 60, 25, .35);
   background: var(--br-bg); color: var(--br-ink);
 }
-:root[data-theme="dark"] .br { --br-bg: #041026; --br-bg2: #071A3A; --br-card: #0A2148; --br-ink: #EEF3FA; --br-muted: #9DB0CC; --br-line: rgba(238, 243, 250, .1); --br-line2: rgba(238, 243, 250, .22); --br-verde: #18C35A; --br-azul: #3E6FD1; --br-sombra: 0 24px 60px -28px rgba(0, 0, 0, .7) }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .br { --br-bg: #041026; --br-bg2: #071A3A; --br-card: #0A2148; --br-ink: #EEF3FA; --br-muted: #9DB0CC; --br-line: rgba(238, 243, 250, .1); --br-line2: rgba(238, 243, 250, .22); --br-verde: #18C35A; --br-azul: #3E6FD1; --br-sombra: 0 24px 60px -28px rgba(0, 0, 0, .7) } }
+:root:not([data-theme="light"]) .br { --br-bg: #041026; --br-bg2: #071A3A; --br-card: #0A2148; --br-ink: #EEF3FA; --br-muted: #9DB0CC; --br-line: rgba(238, 243, 250, .1); --br-line2: rgba(238, 243, 250, .22); --br-verde: #18C35A; --br-azul: #3E6FD1; --br-sombra: 0 24px 60px -28px rgba(0, 0, 0, .7) }
 .br .muted { color: var(--br-muted) }
 .br .btn.gold { background: var(--br-amarelo); color: var(--br-amarelo-ink) }
 .br .btn.verde { background: var(--br-verde); color: #fff }
@@ -1145,7 +1135,7 @@ main.app > :nth-child(n+6), main.app .col > :nth-child(n+5) { animation-delay: .
    ===================================================================== */
 :root { --muted: #A7B9AF; --dim: #90A69A; --suave: cubic-bezier(.22, 1, .36, 1) }
 :root[data-theme="light"] { --muted: #4E5E56; --dim: #5B6D62 }
-@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --muted: #4E5E56; --dim: #5B6D62 } }
+
 body { line-height: 1.6 }
 button:disabled { cursor: not-allowed }
 .btn, .xbtn { min-height: 44px }
@@ -2019,3 +2009,10 @@ html[data-efeitos=reduzidos] .assinatura-papel path,html[data-efeitos=reduzidos]
 @keyframes entrada-rodada{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media(max-width:760px){.menu-mobile{grid-template-columns:repeat(5,minmax(0,1fr))}.rodada-boasvindas{padding:18px 18px 0;gap:12px}.rodada-boasvindas .caricatura{flex-shrink:0}.rodada-situacao{display:none}.rodada-boasvindas .lbl{font-size:10px}.rodada-chamada{display:grid;gap:14px;padding:12px 18px 18px}.rodada-chamada .btn{width:100%;min-height:48px}.rodada-chamada p{font-size:14px}.rodada-etapas button{display:grid;gap:6px;padding:14px 10px;min-height:84px}.rodada-etapas span{display:none}.rodada-etapas b{font-size:12px}.rodada-atalho{font-size:12px;padding:12px 18px;line-height:1.5}.jogar-simples .navegacao-contexto{margin-bottom:12px}.rodada-inicio{margin-bottom:14px;border-radius:18px}.governo-escolhas{gap:10px}.governo-escolhas>button{padding:18px 14px;border-radius:16px}.governo-escolhas h2{font-size:17px}.governo-escolhas p{font-size:13px}.governo-escrever{padding:24px 20px}.governo-escolhas>button>b{right:14px;top:16px}.governo-atalhos{grid-template-columns:1fr}.mudancas-rodada{grid-template-columns:repeat(2,minmax(0,1fr))}.gg-compacto .gg-abertura h2{font-size:24px}.gg-compacto .gg-abertura h2 br{display:none}.jogar-simples .relato-abertura{font-size:15px;line-height:1.6}.jogar-simples .crise-img{height:64px}.jogar-simples .pulso-gabinete-resumo{order:4}.jogar-simples .gabinete-agora{display:flex;flex-direction:column}.jogar-simples .gabinete-agora[hidden]{display:none}.jogar-simples .gabinete-agora>.cols{order:1}.jogar-simples .gabinete-agora>.gabinete-detalhe{order:3}.governo-extras summary{min-height:44px;line-height:1.5}}
 @media(prefers-reduced-motion:reduce){.rodada-inicio,.jogar-simples .decidido{animation:none}.governo-escolhas>button,.jogar-simples .opcoes-crise .opt{transition:none;transform:none!important}}
+
+/* Superfícies do jogo acompanham o escuro nativo, sem placas claras fixas. */
+:root:not([data-theme="light"]) .mandatos-manifesto,:root:not([data-theme="light"]) .lab-cab{background:var(--panel);color:var(--ink)}
+:root:not([data-theme="light"]) .mandatos-manifesto .eyebrow,:root:not([data-theme="light"]) .lab-cab .eyebrow{color:var(--ouro-txt)}
+:root:not([data-theme="light"]) .mandatos-manifesto p,:root:not([data-theme="light"]) .lab-cab p{color:var(--muted)}
+:root:not([data-theme="light"]) .mandatos-manifesto h1 em{color:transparent;-webkit-text-stroke:1.5px var(--ink)}
+:root:not([data-theme="light"]) .lab-selo{color:var(--ink);border-color:var(--line2)}

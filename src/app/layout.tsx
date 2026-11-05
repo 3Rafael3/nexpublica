@@ -12,15 +12,15 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: [{ media: '(prefers-color-scheme: dark)', color: '#061310' }, { media: '(prefers-color-scheme: light)', color: '#F1EDE3' }],
+  themeColor: '#061310',
 };
 
-/** Aplica o tema salvo antes da primeira pintura, sem piscar. */
-const scriptTema = `try{var t=localStorage.getItem('rep-tema');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;document.documentElement.dataset.efeitos=localStorage.getItem('rep-efeitos')==='reduzidos'?'reduzidos':'completos'}catch(e){}`;
+/** Escuro desde o HTML; claro apenas por escolha explícita na nova preferência. */
+const scriptTema = `document.documentElement.dataset.theme='dark';try{var t=localStorage.getItem('rep-tema-v2');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',t==='light'?'#F1EDE3':'#061310');document.documentElement.dataset.efeitos=localStorage.getItem('rep-efeitos')==='reduzidos'?'reduzidos':'completos'}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" suppressHydrationWarning>
+    <html lang="pt-BR" data-theme="dark" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />

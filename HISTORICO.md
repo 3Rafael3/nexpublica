@@ -1,5 +1,10 @@
 # Histórico do projeto
 
+## 2026-11-05 · Escuro nativo
+- Escuro desde o HTML e sem seguir a aparência do sistema. Preferências antigas são substituídas pelo novo padrão; claro continua disponível por escolha manual.
+- Preferência manual versionada, campos com color-scheme correspondente e cor da barra do navegador sincronizada ao alternar.
+
+
 ## 2026-11-05 · Jogar com clareza
 - Três entradas principais: Agora, Governo e País; ferramentas avançadas preservadas por contexto.
 - Rodada orientada por decisão, proposta e resultados, com atalhos reais, pendências e ações após a resposta.
