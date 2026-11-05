@@ -9,6 +9,9 @@ Next.js 14 + Supabase (login, banco de dados e segurança) + motor de simulaçã
 
 ## O que já funciona
 
+- **Jogar com clareza:** Agora, Governo e País organizam a partida. A rodada guia decisão, proposta e resultados; ferramentas, histórico e experiências continuam disponíveis por contexto.
+
+
 - **Governo vivo:** gabinete com presidente, conselho de ministros navegável, recibo animado de decisões já registradas, mapa com aproximação por UF, contagem de votos com progresso e registros recentes, imprensa com filtros e galeria pesquisável de 28 caricaturas. Efeitos respeitam movimento reduzido e podem ser reduzidos no menu.
 
 - **Celular e navegação:** seis seções em menu completo, atalhos, histórico de voltar/avançar com posição de leitura, janelas com comandos fixos, tabelas em cartões, campos e botões próprios para toque. Layout considera teclado, áreas seguras e paisagem; animações respeitam movimento reduzido. Verificação e limites em [Revisão de celular](docs/REVISAO-CELULAR.md).
