@@ -86,15 +86,16 @@ export function Grafico({ hist, proj = [], faixa, unidade = '%', casas = 1, rotu
 }
 
 export function TemaToggle() {
-  const [tema, setTema] = useState<'light' | 'dark' | null>(null);
+  const [tema, setTema] = useState<'light' | 'dark'>('dark');
   useEffect(() => {
     const t = document.documentElement.dataset.theme as 'light' | 'dark' | undefined;
-    setTema(t ?? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'));
+    setTema(t === 'light' ? 'light' : 'dark');
   }, []);
   const troca = () => {
     const novo = tema === 'light' ? 'dark' : 'light';
     document.documentElement.dataset.theme = novo;
-    try { localStorage.setItem('rep-tema', novo); } catch {}
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', novo === 'light' ? '#F1EDE3' : '#061310');
+    try { localStorage.setItem('rep-tema-v2', novo); } catch {}
     setTema(novo);
   };
   return (
