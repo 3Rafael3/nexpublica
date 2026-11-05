@@ -1,5 +1,9 @@
 # Histórico do projeto
 
+## 2026-11-05 · Leitura compacta dos relatos
+- Resumo da IA visível com análise completa recolhida, acessível por toque ou teclado. Preserva opiniões e alertas separados, reduzindo a rolagem após respostas longas.
+- Campos da Central usam a mesma fonte de leitura da interface.
+
 ## 2026-11-04 · Integração do pacote de experiências
 - Central com 17 destinos e atalhos protegidos reutilizando o mesmo mandato. Dados de exemplo substituídos por estado, histórico, efeitos e titulares da partida.
 - Relatos de Justiça, Social, Diário, Ministros, Documentário e Podcast com API real, contratos, cache assinado, recuperação e cotas existentes; sem nova tabela ou privilégio.
