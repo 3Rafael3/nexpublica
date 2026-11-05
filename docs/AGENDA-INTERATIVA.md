@@ -11,3 +11,5 @@ A negociação legislativa apresenta versões realmente suportadas pelo motor, c
 Despachos confirmados recebem recibo breve na página. Documento, assinatura animada e cena ficam acessíveis no botão Ver registro. A votação continua sendo uma etapa solicitada pelo jogador. Todas as animações novas respeitam movimento reduzido.
 
 Não há migração ou alteração de permissões no banco. Os compromissos permanecem nos registros de gestão existentes. Testes cobrem prioridades, integridade do save, destino estadual, conclusão explícita, etapas legislativas e encadeamento limitado de conversas.
+
+Novas consultas usam assinatura versão 2 sobre JSON canônico, tolerando a reordenação de chaves do JSONB. Assinaturas legadas só são aceitas se verificarem com o contrato original; não há fallback sem verificação. A mudança não reescreve históricos antigos.

@@ -65,15 +65,22 @@ export async function analisarComIA(s: EstadoJogo, pedido: string, anterior?: Co
   catch { throw new FalhaGabinete('A análise veio incompleta ou fora dos limites do jogo. Nenhuma medida foi tomada.'); }
 }
 
+/** JSONB pode reordenar chaves; a assinatura nova usa representação canônica. */
+function jsonCanonico(v:unknown):string {
+ if(Array.isArray(v))return '['+v.map(x=>jsonCanonico(x===undefined?null:x)).join(',')+']';
+ if(v!==null&&typeof v==='object')return '{'+Object.entries(v).filter(([,x])=>x!==undefined).sort(([a],[b])=>a<b?-1:a>b?1:0).map(([k,x])=>JSON.stringify(k)+':'+jsonCanonico(x)).join(',')+'}';
+ return JSON.stringify(v);
+}
 export function assinarConsulta(consulta: ConsultaGabinete, usuario: string, mandato: string) {
-  const assinatura = createHmac('sha256', process.env.OPENAI_API_KEY!).update(JSON.stringify({usuario, mandato, consulta})).digest('hex');
-  return {consulta, assinatura};
+ const assinatura=createHmac('sha256',process.env.OPENAI_API_KEY!).update(jsonCanonico({versao:2,usuario,mandato,consulta})).digest('hex');
+ return {consulta,assinatura,versao:2};
 }
 export function lerConsultaAssinada(v: unknown, usuario: string, mandato: string): ConsultaGabinete | null {
   try {
-    const {consulta, assinatura} = v as ReturnType<typeof assinarConsulta>;
+    const {consulta, assinatura,versao} = v as ReturnType<typeof assinarConsulta>;
     if (typeof assinatura !== 'string' || !/^[a-f0-9]{64}$/.test(assinatura)) return null;
-    const esperado = assinarConsulta(consulta, usuario, mandato).assinatura;
+    if(versao!==undefined&&versao!==2)return null;
+    const esperado = versao===2?assinarConsulta(consulta, usuario, mandato).assinatura:createHmac('sha256',process.env.OPENAI_API_KEY!).update(JSON.stringify({usuario,mandato,consulta})).digest('hex');
     if (!timingSafeEqual(Buffer.from(esperado), Buffer.from(assinatura))) return null;
     validarAnalise(consulta.analise);
     return consulta;

@@ -3,6 +3,7 @@
 ## 2026-11-05 · Agenda e conversas com continuidade
 - Três prioridades derivadas de eventos, sanções, projetos e acordos estaduais, com destinos diretos e prazos reais do save.
 - Compromissos acompanháveis, incluindo pendências, atrasos, etapas futuras e conclusões registradas.
+- Recuperação de consultas novas tolera reordenação JSONB com assinatura canônica versionada; assinatura legada válida continua aceita.
 - Discussões do gabinete encadeadas por referência assinada à consulta anterior; condições dos ministros viram pedidos explícitos de contraproposta.
 - Negociação do texto com alternativas comparáveis e confirmação de custo; recibo de despacho na tela, com cena e documento apenas por escolha.
 
