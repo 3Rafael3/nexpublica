@@ -3,6 +3,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Anel, Logo, Modal, Simbolo, TemaToggle } from '@/components/ui/basicos';
 import { Caricatura } from '@/components/ui/Caricatura';
 import { Num } from '@/components/ui/anima';
+import dynamic from 'next/dynamic';
+const CentralMandato=dynamic(()=>import('./CentralMandato'),{loading:()=> <p role="status">Abrindo a central…</p>});
+import {guardarRelato,type PaginaCentral,type PedidoRelato} from '@/engine/experiencias';
 import {useNavegacaoMandato} from '@/components/ui/useNavegacaoMandato';
 import FundoVideo from '@/components/ui/FundoVideo';
 import {guardarCapitulo,capituloAtual} from '@/engine/narrativa';
@@ -53,6 +56,7 @@ type ModalJogo =
   | null;
 
 const ICO: Record<string, JSX.Element> = {
+ central:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>,
   gabinete: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M4 20h16M6 20V9l6-5 6 5v11M10 20v-5h4v5" /></svg>,
   economia: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M4 20h16M6 16l4-5 3 3 5-7" /></svg>,
   congresso: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M3 18a9 9 0 0 1 18 0M7 18a5 5 0 0 1 10 0" /></svg>,
@@ -62,6 +66,7 @@ const ICO: Record<string, JSX.Element> = {
 };
 /** Ilustração e frase de abertura de cada aba (imagens geradas no OpenArt, em public/arte). */
 const CENAS: Record<string, { img: string; t: string; sub: string; video?: string }> = {
+  central:{img:'/arte/gabinete.webp',t:'Central do mandato',sub:'Ouça, investigue e registre. A história acompanha suas decisões.'},
   gabinete: { img: '/arte/gabinete.webp', video: '/arte/video/gabinete.mp4', t: 'Gabinete', sub: 'Defina prioridades, distribua a agenda e acompanhe as consequências.' },
   economia: { img: '/arte/economia.webp', t: 'Economia', sub: 'Cada decisão aparece nos números, mais cedo ou mais tarde.' },
   congresso: { img: '/arte/congresso.webp', video: '/arte/video/congresso.mp4', t: 'Congresso', sub: '513 deputados e 81 senadores. Nenhum voto é de graça.' },
@@ -85,8 +90,8 @@ function Cena({ id, mes, acao }: { id: string; mes: number; acao?: React.ReactNo
   );
 }
 
-const TABS: [string, string][] = [['gabinete', 'Gabinete'], ['economia', 'Economia'], ['congresso', 'Congresso'], ['poderes', 'Poderes'], ['pais', 'País'], ['imprensa', 'Imprensa']];
-const DESCRICOES_SECOES:Record<string,string>={gabinete:'Decisões, crises e assessoria',economia:'Tributos, orçamento e desenvolvimento',congresso:'Projetos, votos, partidos e ministros',poderes:'STF, AGU, PGR, TCU e vetos',pais:'Estados, governadores e aprovação',imprensa:'Manchetes e reações dos políticos'};
+const TABS: [string, string][] = [['gabinete', 'Gabinete'], ['economia', 'Economia'], ['congresso', 'Congresso'], ['poderes', 'Poderes'], ['pais', 'País'], ['imprensa', 'Imprensa'], ['central', 'Central']];
+const DESCRICOES_SECOES:Record<string,string>={central:'Justiça, diário, cartas, social e experiências',gabinete:'Decisões, crises e assessoria',economia:'Tributos, orçamento e desenvolvimento',congresso:'Projetos, votos, partidos e ministros',poderes:'STF, AGU, PGR, TCU e vetos',pais:'Estados, governadores e aprovação',imprensa:'Manchetes e reações dos políticos'};
 
 /* ---------- persistência ---------- */
 interface Persistencia {
@@ -155,7 +160,9 @@ function persistenciaLocal(): Persistencia {
 }
 
 /* ===================== APP ===================== */
-export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario; mandatos: ResumoMandato[]; local?: boolean }) {
+export default function JogoApp({ usuario, mandatos, local,secaoInicial }: { usuario: Usuario; mandatos: ResumoMandato[]; local?: boolean;secaoInicial?:PaginaCentral }) {
+  const [paginaCentro,setPaginaCentro]=useState<PaginaCentral>(secaoInicial??'hub');
+  const inicialCentro=useRef('');
   const db = useMemo(() => (local ? persistenciaLocal() : persistenciaNuvem(usuario.id)), [local, usuario.id]);
   const [tela, setTela] = useState<'lista' | 'posse' | 'jogo'>(mandatos.some((m) => m.status === 'ativo') ? 'lista' : 'posse');
   const [lista, setLista] = useState(mandatos);
@@ -168,6 +175,7 @@ export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario
     if(secao==='gabinete')setAreaGabinete(ancora==='assessoria-presidencial'?'ia':'agora');
     navegacao.ir(secao,ancora);
   };
+  useEffect(()=>{const chave=`${mid}:${secaoInicial}`;if(secaoInicial&&mid&&tela==='jogo'&&inicialCentro.current!==chave){inicialCentro.current=chave;setPaginaCentro(secaoInicial);navegacao.ir('central');}},[mid,tela,secaoInicial]);
   const [menuAberto,setMenuAberto]=useState(false);
   const topoRef=useRef<HTMLElement>(null);
   const [modal, setModal] = useState<ModalJogo>(null);
@@ -241,6 +249,7 @@ export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario
 
   /* ---------- fluxos com votação ---------- */
   const consultarGabinete=async(pedido:string,anterior?:string,recuperar=false):Promise<string|undefined>=>{
+    if(sRef.current?.vidaPresidencial?.iaAtiva===false&&!recuperar)return 'Reative a IA na central para solicitar análises.';
     if(local||!mid)return 'Entre na sua conta e abra um mandato salvo para consultar a IA.';
     if(gabineteEmCurso.current)return 'Aguarde a análise que já está em andamento.';
     gabineteEmCurso.current=true;
@@ -255,6 +264,23 @@ export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario
       atualiza(guardarConsulta(sRef.current,consulta));
       return r.aviso;
     }catch{return 'A conexão foi interrompida. Seu pedido foi preservado. Use “Recuperar última análise” antes de gerar novamente.';}
+    finally{gabineteEmCurso.current=false;}
+  };
+  const solicitarRelato=async(pedido:PedidoRelato,recuperar=false):Promise<string|undefined>=>{
+    const mandato=midRef.current,base=sRef.current;
+    if(local||!mandato||!base)return 'Entre na sua conta e abra um mandato salvo.';
+    if(base.vidaPresidencial?.iaAtiva===false&&!recuperar)return 'Reative a IA na central para solicitar relatos.';
+    if(gabineteEmCurso.current)return 'Há uma análise em andamento. Aguarde antes de solicitar outra.';
+    gabineteEmCurso.current=true;
+    try{
+      if(!await salvarAgora())return 'Salve as alterações do mandato antes da análise.';
+      if(midRef.current!==mandato)return 'O mandato foi trocado. Nenhuma análise foi enviada.';
+      const res=await fetch(recuperar?`/api/relatos?mandato=${mandato}&tipo=${pedido.tipo}&alvo=${encodeURIComponent(pedido.alvo)}`:'/api/relatos',recuperar?{cache:'no-store',signal:AbortSignal.timeout(180000)}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mandato,...pedido}),signal:AbortSignal.timeout(180000)});
+      const r=await res.json();if(!res.ok)return r.erro??'A análise não pôde ser concluída.';
+      if(midRef.current!==mandato||!sRef.current)return 'O relato foi salvo. Recupere-o no mandato original.';
+      const novo=guardarRelato(sRef.current,r.relato);if(novo===sRef.current)return 'O contexto mudou enquanto a IA analisava. O relato anterior está salvo, mas não foi aplicado ao contexto atual.';
+      atualiza(novo);return r.aviso;
+    }catch{return 'A conexão com a análise foi interrompida. Use recuperar relato antes de uma nova tentativa.';}
     finally{gabineteEmCurso.current=false;}
   };
   const mostraVotacao = (titulo: string, t: Tramitacao, base: EstadoJogo, sub?: string) =>
@@ -274,18 +300,20 @@ export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario
     }catch{concluir('A conexão foi interrompida. Recupere o capítulo antes de gerar uma nova tentativa.');}
   };
   useEffect(()=>{
-    if(local||!mid||!s||s.fim||capituloAtual(s))return;
+    if(local||!mid||!s||s.fim||s.vidaPresidencial?.iaAtiva===false||s.vidaPresidencial?.iaAutomatica===false||capituloAtual(s))return;
     const chave=`${mid}:${s.mes}`;if(capitulosTentados.current.has(chave))return;
     capitulosTentados.current.add(chave);void prepararCapitulo();
     // Uma chamada por mês observado; as leituras após await usam referências do mandato atual.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  },[local,mid,s?.mes]);
+  },[local,mid,s?.mes,s?.vidaPresidencial?.iaAtiva,s?.vidaPresidencial?.iaAutomatica]);
 
   const assinarMedida = (id: string, base: EstadoJogo | null = s) => {
     if (!base) return;
     const r = despachar(base, id);
     if (r.erro) { setAvisoGestao(r.erro); return; }
-    setAvisoGestao(''); atualiza(r.s); setModal({k:'registro',id});
+    setAvisoGestao(''); atualiza(r.s);
+    if('vibrate' in navigator&&!matchMedia('(prefers-reduced-motion: reduce)').matches)navigator.vibrate(18);
+    setModal({k:'registro',id});
     if (['PL','PLP','PEC'].includes(M[id].tipo)) { setTab('congresso'); window.scrollTo(0,0); }
   };
   const levarAoPlenario = async (id: string) => {
@@ -506,6 +534,7 @@ export default function JogoApp({ usuario, mandatos, local }: { usuario: Usuario
         }}/><Congresso s={s} onEmenda={(p) => atualiza(emendas(s, p))} onMin={(pa, p) => atualiza(trocaMin(s, pa, p))} /></>}
         {tab === 'pais' && <><FederacaoPainel s={s} onAcao={(uf,acao,tema,id)=>{const r=conversarGovernador(s,uf,acao,tema,id);if(!r.erro)atualiza(r.s);return r.erro;}}/><Pais s={s} ultimaExplicacao={explic} /></>}
         {tab === 'imprensa' && <Imprensa s={s} />}
+        {tab==='central'&&mid&&<CentralMandato key={mid} s={s} mandato={mid} local={local} pagina={paginaCentro} onPagina={setPaginaCentro} onEstado={atualiza} onIr={irTab} onCatalogo={()=>setModal({k:'catalogo'})} onRelato={solicitarRelato} onLegados={async()=>{const resumo=await db.listar();const anteriores=resumo.filter(x=>x.id!==mid&&x.status==='encerrado');const estados=await Promise.all(anteriores.slice(0,6).map(x=>db.carregar(x.id)));return estados.map(x=>migrar(x)).filter((x):x is EstadoJogo=>!!x);}}/>}
       </main>
 
       <Dock tab={tab} irTab={irTab} pode={pode} encerrando={encerrando} mes={s.mes} novas={novas} crise={!!(s.ev && s.evRes == null)}

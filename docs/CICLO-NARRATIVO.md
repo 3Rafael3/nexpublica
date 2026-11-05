@@ -24,7 +24,7 @@ Uma operação derivada de usuário/mandato/mês torna recarregamentos idempoten
 
 As cotas atuais permanecem compartilhadas: até30 chamadas por conta/dia e300 globais, contando assessoria e narrativa. Assim, um mandato de48 meses pode atingir a cota diária. O jogo continua com os acontecimentos do motor quando a API/cota estiver indisponível; não apresenta o fallback como geração de IA. Nenhuma chamada paga ocorre na prévia local. As cotas não foram alteradas; publicação em produção segue a revisão prévia prevista no repositório.
 
-A chave continua exclusivamente no servidor. Na inspeção feita, a variável `OPENAI_API_KEY` não estava listada no ambiente de prévia da Vercel. A integração foi testada com a chave local já autorizada; ativação da prévia depende dessa configuração. Não afirmar que o fluxo autenticado da Vercel foi validado antes disso.
+A chave permanece exclusivamente no servidor. Em 4/11/2026 foi configurada em prévia e produção. A geração autenticada do capítulo da CBS e sua recuperação sem duplicação foram verificadas no jogo oficial. O modo local continua sem chamadas pagas.
 
 ## Celular
 

@@ -27,6 +27,7 @@ export async function POST(req:NextRequest) {
  const {data:m,error}=await sb.from('mandatos').select('estado,revisao,status').eq('id',corpo.mandato).eq('user_id',user.id).maybeSingle();
  if(error||!m||m.status!=='ativo')return json({erro:'Mandato indisponível.'},404);
  const s=migrar(m.estado as EstadoJogo);if(!s||s.fim)return json({erro:'Mandato encerrado ou incompatível.'},409);
+ if(s.vidaPresidencial?.iaAtiva===false||s.vidaPresidencial?.iaAutomatica===false)return json({erro:'A narração automática está desativada neste mandato.'},409);
  const pedido=`::capitulo-mensal::${s.mes}`;
  const {data:anteriores,error:falhaLeitura}=await sb.from('consultas_gabinete').select('resposta').eq('mandato_id',corpo.mandato).eq('user_id',user.id).eq('pedido',pedido).eq('estado','concluida').order('criado_em',{ascending:false}).limit(2);
  if(falhaLeitura)return json({erro:'Não foi possível verificar o capítulo salvo. Nenhuma geração foi iniciada.'},503);

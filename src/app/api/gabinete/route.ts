@@ -35,6 +35,7 @@ export async function POST(req: NextRequest) {
   if (error || !m || m.status !== 'ativo') return json({erro: 'Mandato indisponível.'}, 404);
   const s = migrar(m.estado as EstadoJogo);
   if (!s || s.fim) return json({erro: 'Mandato incompatível ou encerrado.'}, 409);
+  if(s.vidaPresidencial?.iaAtiva===false)return json({erro:'Reative a IA na central para consultar o gabinete.'},409);
   let anterior: ConsultaGabinete | undefined;
   if (corpo.anterior) {
     const {data: a} = await sb.from('consultas_gabinete').select('resposta').eq('id', corpo.anterior).eq('mandato_id', corpo.mandato).eq('user_id', user.id).maybeSingle();
@@ -74,7 +75,7 @@ export async function GET(req: NextRequest) {
   if (!process.env.OPENAI_API_KEY || !process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) return json({erro: 'Assessoria indisponível neste ambiente.'}, 503);
   const sb = criaClienteServidor(), {data: {user}} = await sb.auth.getUser();
   if (!user || user.is_anonymous) return json({erro: 'Entre na sua conta.'}, 401);
-  const {data, error} = await sb.from('consultas_gabinete').select('resposta,estado').eq('mandato_id', mandato).eq('user_id', user.id).not('pedido','like','::capitulo-mensal::%').order('criado_em', {ascending: false}).limit(1).maybeSingle();
+  const {data, error} = await sb.from('consultas_gabinete').select('resposta,estado').eq('mandato_id', mandato).eq('user_id', user.id).not('pedido','like','::%').order('criado_em', {ascending: false}).limit(1).maybeSingle();
   if (error) return json({erro: 'Não foi possível recuperar a consulta.'}, 503);
   const consulta = lerConsultaAssinada(data?.resposta, user.id, mandato);
   return consulta ? json({consulta}) : json({erro: data?.estado === 'processando' ? 'A análise ainda está em andamento.' : 'Nenhuma análise concluída foi encontrada.'}, 404);

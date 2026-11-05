@@ -1,5 +1,15 @@
 # Histórico do projeto
 
+## 2026-11-04 · Integração do pacote de experiências
+- Central com 17 destinos e atalhos protegidos reutilizando o mesmo mandato. Dados de exemplo substituídos por estado, histórico, efeitos e titulares da partida.
+- Relatos de Justiça, Social, Diário, Ministros, Documentário e Podcast com API real, contratos, cache assinado, recuperação e cotas existentes; sem nova tabela ou privilégio.
+- Cartas, notas, metas e vínculo de legado persistidos no estado opcional. Debate de legado único em mês tranquilo; cópia isolada para o modo espectador.
+- Caneta em CSS 3D/SVG, perspectiva do mapa e leitura em voz alta com início manual. Limites de Gini/IDH, áudio/vídeo e continuidade entre partidas explicitados em docs/INTEGRACAO-PACOTE.md.
+
+## 2026-11-04 · Publicação oficial da IA
+- PR13 integrado à main, commit 242bb3c. Chave da IA configurada como segredo em produção.
+- Geração autenticada do capítulo da CBS com vozes do gabinete e recuperação sem duplicação verificadas no endereço oficial.
+
 ## 2026-11-03 · Ciclo narrativo e gabinete compacto — rascunho
 - Agora, Gabinete IA e Indicadores em áreas preservadas; histórico de pareceres e detalhes recolhidos. Doca de uma faixa no celular e acontecimento mensal antes dos relatórios.
 - Narrativa generativa por mês, com memória de decisões, vozes dos titulares, cenário e balanço anterior. Efeitos e índices continuam no motor; sem novos sorteios ou deltas executáveis vindos da IA.

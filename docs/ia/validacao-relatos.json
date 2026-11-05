@@ -1,0 +1,193 @@
+{
+  "origem": "API real; contexto fictício de teste, sem dados de jogadores",
+  "resultados": [
+    {
+      "id": "validacao-ministro",
+      "mes": 2,
+      "tipo": "ministro",
+      "alvo": "faz",
+      "pergunta": "Como priorizar investimento sem ignorar a situação fiscal da partida?",
+      "referencia": "fe853ca9",
+      "modelo": "gpt-6-astra",
+      "participantes": [
+        {
+          "id": "faz",
+          "nome": "Gilberto Kassab",
+          "fem": false,
+          "cargo": "Fazenda"
+        }
+      ],
+      "texto": {
+        "titulo": "Fazenda: priorizar investimento com financiamento identificado e execução gradual",
+        "resumo": "Na simulação de março de 2027, a orientação da Fazenda é selecionar investimentos, não ampliar despesas indiscriminadamente. O investimento público está em 0,6% do PIB, enquanto a dívida alcança 82,9% do PIB e o resultado primário é deficitário em 0,62% do PIB. A prioridade deve combinar benefício público, maturidade de execução e custo de manutenção, condicionada à verificação do espaço fiscal.",
+        "paragrafos": [
+          "Presidente, pela Fazenda, recomendo começar pela seleção dos projetos, antes de definir qualquer ampliação do orçamento. Com crescimento de 1,8% e IPCA de 4,58%, precisamos considerar tanto a atividade econômica quanto os riscos fiscais e inflacionários. Esses indicadores, isoladamente, não demonstram que mais investimento se pagaria nem permitem antecipar seu impacto.",
+          "Proponho solicitar às pastas uma carteira comparável: custo total, cronograma, benefício esperado, condições de execução e despesas futuras de operação. Projetos maduros, com benefício demonstrável e financiamento identificado, devem ter preferência. Como não há uma carteira registrada no contexto, não é possível indicar uma obra específica ou afirmar que alguma está pronta para começar.",
+          "A concessão possível é negociar execução por etapas e remanejamentos de custeio, desde que a revisão identifique espaço efetivo e preserve serviços essenciais. O próximo passo seria conferir a compatibilidade com o limite fiscal de 2027 e pactuar prioridades com a Casa Civil e as pastas envolvidas. O campo de receita real está sem informação; portanto, não trataria o limite informado como autorização automática para novas despesas."
+        ],
+        "alertas": [
+          "Dívida elevada e déficit primário exigem cautela com compromissos permanentes. Investimentos também podem gerar despesas recorrentes de manutenção e pessoal.",
+          "Não há economia de custeio identificada nem receita adicional confirmada no contexto. Remanejamentos e novas fontes são opções a avaliar, não recursos disponíveis.",
+          "A negociação política pode ajudar a ordenar prioridades, mas não garante apoio parlamentar. Não há efeitos pendentes registrados que possam ser contabilizados como entregas."
+        ],
+        "vozes": [
+          {
+            "id": "faz",
+            "fala": "Presidente, minha recomendação é proteger a qualidade do investimento antes de ampliar seu volume. Posso defender uma carteira menor, com critérios claros e execução por etapas, em vez de dispersar recursos. Admitiria rever custeio para abrir espaço, mas apenas após identificar despesas ajustáveis e seus impactos. Primeiro, precisamos conferir o limite fiscal e o financiamento de cada proposta; depois, negociar prioridades. Esta é uma fala ficcional da Fazenda na simulação, não uma decisão de gasto."
+          }
+        ]
+      }
+    },
+    {
+      "id": "validacao-justica",
+      "mes": 2,
+      "tipo": "justica",
+      "alvo": "geral",
+      "pergunta": "",
+      "referencia": "fe853ca9",
+      "modelo": "gpt-6-astra",
+      "participantes": [
+        {
+          "id": "stf-0",
+          "nome": "Edson Fachin",
+          "fem": false,
+          "cargo": "Ministro do STF · composição da partida",
+          "perfil": "Leitura formal do texto · perfil ficcional, não biografia jurídica"
+        },
+        {
+          "id": "stf-1",
+          "nome": "Alexandre de Moraes",
+          "fem": false,
+          "cargo": "Ministro do STF · composição da partida",
+          "perfil": "Ponderação de direitos · perfil ficcional, não biografia jurídica"
+        },
+        {
+          "id": "stf-2",
+          "nome": "Gilmar Mendes",
+          "fem": false,
+          "cargo": "Ministro do STF · composição da partida",
+          "perfil": "Deferência institucional · perfil ficcional, não biografia jurídica"
+        },
+        {
+          "id": "stf-3",
+          "nome": "Luiz Fux",
+          "fem": false,
+          "cargo": "Ministro do STF · composição da partida",
+          "perfil": "Leitura formal do texto · perfil ficcional, não biografia jurídica"
+        },
+        {
+          "id": "stf-4",
+          "nome": "Dias Toffoli",
+          "fem": false,
+          "cargo": "Ministro do STF · composição da partida",
+          "perfil": "Ponderação de direitos · perfil ficcional, não biografia jurídica"
+        },
+        {
+          "id": "stf-5",
+          "nome": "Cármen Lúcia",
+          "fem": true,
+          "cargo": "Ministro do STF · composição da partida",
+          "perfil": "Deferência institucional · perfil ficcional, não biografia jurídica"
+        },
+        {
+          "id": "stf-6",
+          "nome": "Nunes Marques",
+          "fem": false,
+          "cargo": "Ministro do STF · composição da partida",
+          "perfil": "Leitura formal do texto · perfil ficcional, não biografia jurídica"
+        },
+        {
+          "id": "stf-7",
+          "nome": "André Mendonça",
+          "fem": false,
+          "cargo": "Ministro do STF · composição da partida",
+          "perfil": "Ponderação de direitos · perfil ficcional, não biografia jurídica"
+        },
+        {
+          "id": "stf-8",
+          "nome": "Cristiano Zanin",
+          "fem": false,
+          "cargo": "Ministro do STF · composição da partida",
+          "perfil": "Deferência institucional · perfil ficcional, não biografia jurídica"
+        },
+        {
+          "id": "stf-9",
+          "nome": "Flávio Dino",
+          "fem": false,
+          "cargo": "Ministro do STF · composição da partida",
+          "perfil": "Leitura formal do texto · perfil ficcional, não biografia jurídica"
+        },
+        {
+          "id": "stf-10",
+          "nome": "Jorge Messias",
+          "fem": false,
+          "cargo": "Ministro do STF · composição da partida",
+          "perfil": "Ponderação de direitos · perfil ficcional, não biografia jurídica"
+        }
+      ],
+      "texto": {
+        "titulo": "Justiça em março de 2027: composição da Corte e condições para uma futura análise",
+        "resumo": "A simulação fornece onze integrantes do STF e nenhum processo para análise. Não há controvérsia concreta, julgamento ou voto registrado neste recorte. Os perfis ficcionais distribuem-se entre leitura formal do texto, ponderação de direitos e deferência institucional. Essas orientações permitem identificar possíveis diferenças de abordagem, mas não antecipar decisões. Uma análise futura dependerá do ato questionado, dos pedidos, dos fundamentos e das regras de competência aplicáveis na partida.",
+        "paragrafos": [
+          "A composição fornecida reúne Edson Fachin, Alexandre de Moraes, Gilmar Mendes, Luiz Fux, Dias Toffoli, Cármen Lúcia, Nunes Marques, André Mendonça, Cristiano Zanin, Flávio Dino e Jorge Messias. Todos são considerados aqui exclusivamente conforme os titulares e perfis atribuídos pelo jogo, sem descrição de suas posições jurídicas reais.",
+          "Edson Fachin, Luiz Fux, Nunes Marques e Flávio Dino compartilham o perfil de leitura formal do texto. Em eventual processo, essa orientação favoreceria o exame da redação, dos requisitos e dos limites de competência. Sua possível tensão com outras abordagens estaria na extensão admitida para interpretações que ultrapassem a literalidade; o perfil comum não implica votos iguais.",
+          "Alexandre de Moraes, Dias Toffoli, André Mendonça e Jorge Messias têm perfil de ponderação de direitos. Uma análise futura poderia concentrar-se nos direitos em conflito, na justificativa das restrições e nas alternativas disponíveis. A divergência possível seria sobre o peso atribuído a cada direito e a suficiência dos fundamentos apresentados, sem posição concreta dedutível neste momento.",
+          "Gilmar Mendes, Cármen Lúcia e Cristiano Zanin têm perfil de deferência institucional. Essa orientação poderia valorizar a esfera decisória dos poderes responsáveis e os limites da intervenção judicial. O ponto de tensão seria distinguir escolhas institucionais legítimas de situações que justificassem controle, sem transformar deferência em aprovação automática.",
+          "Antes de discutir o mérito de qualquer demanda futura, seria necessário conhecer o objeto, quem a apresenta, o pedido, a competência para apreciá-la e os elementos que sustentam eventual urgência. O contexto fiscal informado não constitui, por si só, controvérsia judicial nem demonstra violação jurídica. Sem processos e normas vigentes fornecidos neste recorte, não há base para avaliar a validade de medida específica."
+        ],
+        "alertas": [
+          "Estudo de cenário ficcional: os perfis da partida não são biografias jurídicas nem declarações reais dos participantes.",
+          "Não há processos registrados para este recorte. Não se presume ação, competência estabelecida, medida urgente ou julgamento.",
+          "Perfis interpretativos não determinam votos. Nenhum placar é previsto, e esta narrativa não substitui a votação do motor.",
+          "Uma futura análise exigirá o texto do ato questionado, os fundamentos das partes e as regras aplicáveis; dados econômicos isolados não bastam."
+        ],
+        "vozes": [
+          {
+            "id": "stf-0",
+            "fala": "Nesta representação ficcional, minha análise começaria pelo texto aplicável e pelos limites da competência. Sem processo apresentado, não há fundamento para formular conclusão sobre validade ou mérito."
+          },
+          {
+            "id": "stf-1",
+            "fala": "Pelo perfil atribuído na partida, examinaria quais direitos estão efetivamente em conflito e como se justificam eventuais restrições. Sem objeto e argumentos concretos, não cabe escolher antecipadamente qual interesse prevaleceria."
+          },
+          {
+            "id": "stf-2",
+            "fala": "Nesta simulação, consideraria a margem de decisão da instituição responsável pelo ato e os limites do controle judicial. Deferência não dispensaria examinar os fundamentos de uma impugnação futura."
+          },
+          {
+            "id": "stf-3",
+            "fala": "Minha abordagem ficcional priorizaria a redação da norma e os requisitos aplicáveis ao ato questionado. Seria necessário conhecer o pedido e a competência antes de avançar ao mérito."
+          },
+          {
+            "id": "stf-4",
+            "fala": "No perfil desta partida, avaliaria os direitos afetados e a justificativa das medidas discutidas. Divergências poderiam surgir quanto ao peso de cada argumento, mas nenhum conflito concreto foi apresentado."
+          },
+          {
+            "id": "stf-5",
+            "fala": "Nesta representação, observaria a esfera de atuação dos poderes e a justificativa para eventual intervenção judicial. Sem demanda registrada, não há escolha institucional específica a confirmar ou contestar."
+          },
+          {
+            "id": "stf-6",
+            "fala": "Pela convenção ficcional adotada, partiria do texto e dos limites expressos da atuação questionada. A afinidade de método com outros integrantes não permitiria presumir concordância no resultado."
+          },
+          {
+            "id": "stf-7",
+            "fala": "Na simulação, buscaria identificar os direitos envolvidos e os argumentos para compatibilizá-los. A ponderação dependeria dos elementos do processo, não de uma preferência antecipada por uma das partes."
+          },
+          {
+            "id": "stf-8",
+            "fala": "Meu perfil ficcional enfatiza o respeito às competências institucionais. Uma futura análise precisaria distinguir a margem legítima de decisão dos fundamentos que poderiam justificar seu controle."
+          },
+          {
+            "id": "stf-9",
+            "fala": "Nesta partida, examinaria primeiro o alcance do texto e a competência para a prática do ato. Sem norma questionada ou pedido apresentado, não formularia conclusão sobre constitucionalidade."
+          },
+          {
+            "id": "stf-10",
+            "fala": "Pelo perfil ficcional fornecido, consideraria os direitos em tensão e a sustentação dos argumentos de cada lado. Como não há processo, essa orientação é apenas uma referência de análise, não um voto."
+          }
+        ]
+      }
+    }
+  ]
+}

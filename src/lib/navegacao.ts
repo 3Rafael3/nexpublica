@@ -1,5 +1,5 @@
 /** Histórico de interface; não modifica estado, sorteio ou regras do mandato. */
-export const SECOES_GOVERNO = ['gabinete', 'economia', 'congresso', 'poderes', 'pais', 'imprensa'] as const;
+export const SECOES_GOVERNO = ['gabinete', 'economia', 'congresso', 'poderes', 'pais', 'imprensa', 'central'] as const;
 export type SecaoGoverno = typeof SECOES_GOVERNO[number];
 export interface HistoricoNavegacao { itens: {secao: SecaoGoverno; rolagem: number}[]; indice: number; direcao: 'inicio'|'ida'|'volta' }
 export const navegacaoInicial = (): HistoricoNavegacao => ({itens: [{secao:'gabinete',rolagem:0}],indice:0,direcao:'inicio'});
