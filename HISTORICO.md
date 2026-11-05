@@ -1,5 +1,13 @@
 # Histórico do projeto
 
+## 2026-11-05 · Jogar com clareza
+- Três entradas principais: Agora, Governo e País; ferramentas avançadas preservadas por contexto.
+- Rodada orientada por decisão, proposta e resultados, com atalhos reais, pendências e ações após a resposta.
+- Governo reúne investimento, negociação, nomeações e repercussão; experiências ficam recolhidas.
+- Escrita livre compacta e pedidos de revisão de custo, etapas e financiamento; revisão não envia a IA automaticamente.
+- Balanço curto das variações, detalhes sob demanda e transições com movimento reduzido.
+
+
 ## 2026-11-05 · Leitura compacta dos relatos
 - Resumo da IA visível com análise completa recolhida, acessível por toque ou teclado. Preserva opiniões e alertas separados, reduzindo a rolagem após respostas longas.
 - Campos da Central usam a mesma fonte de leitura da interface.

@@ -61,7 +61,8 @@ export function Gabinete({ s, onCatalogo, onEvento, onPronun, onEncerrar, irPara
   const resposta = escolha?.mes === s.mes && escolha.evento === ev?.id ? escolha.i : null;
   return (
     <>
-    <div className="pulso-gabinete-resumo"><PulsoMandato s={s} irPara={irPara} /></div>
+    <details className="pulso-gabinete-resumo card"><summary>O que mais precisa da sua atenção?</summary><PulsoMandato s={s} irPara={irPara} /></details>
+    {!ev&&<section className="card"><span className="lbl">Agenda aberta</span><h2>Qual será a prioridade?</h2><p>Você pode preparar uma medida, negociar os projetos ou revisar o mês.</p><button className="btn gold" onClick={onGabineteIA}>Escrever uma proposta</button></section>}
     {ev && (
           <section className="card crise" id="decisao-crise" tabIndex={-1}>
             <div className="crise-img" style={{ ['--img' as string]: `url(/arte/${imagemEvento(ev.id)}.webp)` }} aria-hidden="true" />
@@ -75,14 +76,14 @@ export function Gabinete({ s, onCatalogo, onEvento, onPronun, onEncerrar, irPara
               ))}
               {resposta !== null && <div className="confirmacao-decisao"><span className="lbl">Resposta selecionada</span><b>{tituloOpcaoEvento(s,resposta)}</b><p>Os efeitos serão aplicados ao confirmar esta decisão.</p><button className="btn gold wide" disabled={!!ev.o[resposta].cpMin && s.cp < ev.o[resposta].cpMin!} onClick={() => onEvento(resposta)}>Confirmar resposta</button></div>}
               </div>
-            ) : <div className="decidido" style={{ marginTop: 12 }}><span className="lbl">Decidido</span><div style={{ marginTop: 4, fontWeight: 600 }}>{tituloOpcaoEvento(s,s.evRes)}</div>{capitulo&&<p className="direcao-assumida">{capitulo.texto.opcoes.find(x=>x.indice===s.evRes)?.direcao}</p>}<p className="muted">A decisão foi registrada. Encerre o mês para ver o balanço e continuar o mandato.</p></div>}
+            ) : <div className="decidido" style={{ marginTop: 12 }}><span className="lbl">Decidido</span><div className="decisao-proximos"><button className="btn gold sm" onClick={onGabineteIA}>Preparar uma medida</button><button className="btn ghost sm" onClick={()=>irPara('imprensa')}>Ver repercussão →</button></div><div style={{ marginTop: 4, fontWeight: 600 }}>{tituloOpcaoEvento(s,s.evRes)}</div>{capitulo&&<p className="direcao-assumida">{capitulo.texto.opcoes.find(x=>x.indice===s.evRes)?.direcao}</p>}<p className="muted">A decisão foi registrada. Encerre o mês para ver o balanço e continuar o mandato.</p></div>}
           </section>
         )}
     {!ev&&<section className="card capitulo-mensal"><NarrativaMensal s={s} narracao={narracao}/><div className="row"><button className="btn gold" onClick={onGabineteIA??onCatalogo}>Definir prioridade com o gabinete</button><button className="btn ghost" onClick={()=>irPara('congresso')}>Acompanhar projetos</button></div></section>}
     <div className="atalhos-agenda-secundarios"><AgendaMandato s={s} onCatalogo={onCatalogo} irPara={irPara}/></div>
     <div className="g2 gabinete-colunas">
       <div className="col">
-        <section className="card despacho" id="despacho-mes" tabIndex={-1}>
+        <details className="card despacho" id="despacho-mes" open={!!m}><summary>Preparar ou acompanhar despachos</summary>
           <div className="dou"><span>DIÁRIO OFICIAL DA UNIÃO</span><span>Brasília, 1º de {dataMes(s.mes)}</span></div>
           <h2 style={{ marginBottom: 10 }}>Despacho do mês</h2>
           {!m ? (
@@ -109,7 +110,7 @@ export function Gabinete({ s, onCatalogo, onEvento, onPronun, onEncerrar, irPara
               {s.medida!.placar && <p className="num" style={{ fontSize: 13 }}>{s.medida!.placar}</p>}
             </div>
           )}
-        </section>
+        </details>
 
         {(s.autografos.length > 0 || s.indicacoes.length > 0 || tranca) && (
           <section className="card mesa-pres" id="mesa-presidente" tabIndex={-1}>

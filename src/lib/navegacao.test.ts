@@ -1,6 +1,7 @@
 import {describe,it,expect} from 'vitest';
-import {moverNavegacao,navegacaoInicial} from './navegacao';
+import {moverNavegacao,navegacaoInicial,secaoPrincipal} from './navegacao';
 describe('navegação de interface do mandato',()=>{
+ it('agrupa os destinos em três entradas sem perder o histórico de ferramentas',()=>{expect(secaoPrincipal('gabinete')).toBe('gabinete');expect(secaoPrincipal('pais')).toBe('pais');for(const secao of ['economia','congresso','poderes','central','imprensa','governo'])expect(secaoPrincipal(secao)).toBe('governo');const h=moverNavegacao(navegacaoInicial(),'governo',300);expect(moverNavegacao(h,'voltar',200).itens[0].secao).toBe('gabinete');});
  it('começa no Gabinete, sem histórico para voltar',()=>{const h=navegacaoInicial();expect(moverNavegacao(h,'voltar',0)).toBe(h);expect(h.itens[0].secao).toBe('gabinete');});
  it('volta e avança preservando a posição de leitura de cada visita',()=>{let h=moverNavegacao(navegacaoInicial(),'economia',430);h=moverNavegacao(h,'congresso',1750);h=moverNavegacao(h,'voltar',920);expect(h.itens[h.indice]).toEqual({secao:'economia',rolagem:1750});h=moverNavegacao(h,'avancar',1800);expect(h.itens[h.indice]).toEqual({secao:'congresso',rolagem:920});});
  it('abrir outra seção depois de voltar descarta apenas o caminho futuro',()=>{let h=moverNavegacao(navegacaoInicial(),'economia',0);h=moverNavegacao(h,'congresso',0);h=moverNavegacao(h,'voltar',0);h=moverNavegacao(h,'pais',0);expect(h.itens.map(i=>i.secao)).toEqual(['gabinete','economia','pais']);expect(moverNavegacao(h,'avancar',0)).toBe(h);});
