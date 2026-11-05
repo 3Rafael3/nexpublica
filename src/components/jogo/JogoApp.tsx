@@ -5,6 +5,8 @@ import { Caricatura } from '@/components/ui/Caricatura';
 import { Num } from '@/components/ui/anima';
 import dynamic from 'next/dynamic';
 const CentralMandato=dynamic(()=>import('./CentralMandato'),{loading:()=> <p role="status">Abrindo a central…</p>});
+import AgendaViva from './AgendaViva';
+import type {DestinoAgenda} from '@/engine/agenda-jogavel';
 import {ComecoRodada,MesaGoverno,ResumoRodada} from './JogarSimples';
 import {secaoPrincipal} from '@/lib/navegacao';
 import {guardarRelato,type PaginaCentral,type PedidoRelato} from '@/engine/experiencias';
@@ -164,6 +166,9 @@ function persistenciaLocal(): Persistencia {
 
 /* ===================== APP ===================== */
 export default function JogoApp({ usuario, mandatos, local,secaoInicial }: { usuario: Usuario; mandatos: ResumoMandato[]; local?: boolean;secaoInicial?:PaginaCentral }) {
+  const [ufFoco,setUfFoco]=useState<string|undefined>();
+  const [projetoFoco,setProjetoFoco]=useState<string|undefined>();
+  const [recibo,setRecibo]=useState<{id:string;mes:number}|null>(null);
   const [paginaCentro,setPaginaCentro]=useState<PaginaCentral>(secaoInicial??'hub');
   const inicialCentro=useRef('');
   const db = useMemo(() => (local ? persistenciaLocal() : persistenciaNuvem(usuario.id)), [local, usuario.id]);
@@ -173,6 +178,7 @@ export default function JogoApp({ usuario, mandatos, local,secaoInicial }: { usu
   const [s, setS] = useState<EstadoJogo | null>(null);
   const navegacao=useNavegacaoMandato(mid);
   const {tab}=navegacao;
+  useEffect(()=>setRecibo(null),[mid,s?.mes]);
   const [areaGabinete,setAreaGabinete]=useState<AreaGabinete>('agora');
   const setTab=(secao:string,ancora?:string)=>{
     if(secao==='gabinete')setAreaGabinete(ancora==='assessoria-presidencial'?'ia':'agora');
@@ -316,7 +322,7 @@ export default function JogoApp({ usuario, mandatos, local,secaoInicial }: { usu
     if (r.erro) { setAvisoGestao(r.erro); return; }
     setAvisoGestao(''); atualiza(r.s);
     if('vibrate' in navigator&&!matchMedia('(prefers-reduced-motion: reduce)').matches)navigator.vibrate(18);
-    setModal({k:'registro',id});
+    setRecibo({id,mes:r.s.mes});setModal(null);
     if (['PL','PLP','PEC'].includes(M[id].tipo)) { setTab('congresso'); window.scrollTo(0,0); }
   };
   const levarAoPlenario = async (id: string) => {
@@ -431,7 +437,8 @@ export default function JogoApp({ usuario, mandatos, local,secaoInicial }: { usu
       <>
         <TopoSimples usuario={usuario} onConta={() => setModal({ k: 'conta' })} local={local} />
         <main className="wrap">
-          {erro && <p className="erro" style={{ marginTop: 16 }} role="alert">{erro}</p>}
+
+        {erro && <p className="erro" style={{ marginTop: 16 }} role="alert">{erro}</p>}
           {tela === 'lista' ? <ListaMandatos lista={lista} onAbrir={abrir} onNovo={() => setTela('posse')} onAbandonar={async (id) => {
             try { await db.abandonar(id); setLista(await db.listar()); }
             catch { setErro('Não foi possível abandonar o mandato. Tente novamente.'); }
@@ -456,6 +463,7 @@ export default function JogoApp({ usuario, mandatos, local,secaoInicial }: { usu
     setModal({ k: 'fechamento' });
   };
   const irTab = (t: string) => { setTab(t); if (t === 'imprensa') setLido(s.mes + 1); };
+  const abrirAgenda=(d:DestinoAgenda)=>{if(d.sancao!=null){setModal({k:'sancao',n:d.sancao});return;}if(d.indicacao){setModal({k:'indicacao',cargo:d.indicacao});return;}if(d.uf)setUfFoco(d.uf);if(d.projeto)setProjetoFoco(d.projeto);setTab(d.secao,d.ancora);};
   const nomeSecao=(id?:string)=>TABS.find(([k])=>k===id)?.[1]??'';
 
   return (
@@ -496,6 +504,7 @@ export default function JogoApp({ usuario, mandatos, local,secaoInicial }: { usu
           <span className="local-atual" aria-live="polite"><small>Seu mandato</small><b>{nomeSecao(tab)}</b></span>
           <button className="btn ghost sm" onClick={()=>setMenuAberto(true)} aria-haspopup="dialog" aria-expanded={menuAberto}>Menu</button>
         </div>
+          {recibo&&recibo.mes===s.mes&&<aside className="recibo-inline" role="status"><span className="recibo-selo" aria-hidden="true">✓</span><div><span className="lbl">Decisão registrada</span><b>{M[recibo.id]?.n??'Despacho presidencial'}</b><small>O acompanhamento segue os ritos e prazos da medida.</small></div><button className="btn ghost sm" onClick={()=>setModal({k:'registro',id:recibo.id})}>Ver registro</button><button className="xbtn" aria-label="Dispensar registro" onClick={()=>setRecibo(null)}>×</button></aside>}
         {erro && <p className="erro" role="alert">{erro}</p>}
         {(salvo === 'erro' || salvo === 'conflito') && <p className="erro" role="alert">{salvo === 'conflito'
           ? 'Este mandato foi salvo em outra aba ou aparelho. Para abrir a versão mais recente, recarregue a página. As alterações desta aba ainda não foram salvas.'
@@ -505,6 +514,7 @@ export default function JogoApp({ usuario, mandatos, local,secaoInicial }: { usu
         {tab==='gabinete'&&<>
           <ComecoRodada s={s} area={areaGabinete} onArea={setAreaGabinete} onIr={irTab}/>
           <div className="gabinete-area gabinete-agora" role="tabpanel" id="gabinete-area-agora" aria-labelledby="gabinete-aba-agora" hidden={areaGabinete!=='agora'}>
+            <AgendaViva s={s} onAbrir={abrirAgenda}/>
             {tab === 'gabinete' && <Gabinete s={s} onCatalogo={() => setModal({ k: 'catalogo' })} onEvento={(i) => atualiza(resolverEvento(s, i))} onPronun={() => {
           const n = pronunciamento(s); atualiza(n);
           if (n.pronun !== s.pronun) setModal({ k: 'cinema', momento: 'pronunciamento', automatico:true });
@@ -520,7 +530,7 @@ export default function JogoApp({ usuario, mandatos, local,secaoInicial }: { usu
           <div className="gabinete-area" role="tabpanel" id="gabinete-area-ia" aria-labelledby="gabinete-aba-ia" hidden={areaGabinete!=='ia'}>
             {tab === 'gabinete' && mid && <GabineteGenerativo compacto key={mid} s={s} mandato={mid} local={local} contextoMensal={capituloAtual(s)?`Analise esta prioridade do mês e proponha alternativas executáveis, custos e ritos: ${capituloAtual(s)!.texto.proximoPasso}`:undefined}
           onConsultar={(pedido,anterior)=>consultarGabinete(pedido,anterior)} onRecuperar={()=>consultarGabinete('',undefined,true)}
-          onEncaminhar={(id,indice)=>{const atual=sRef.current;if(!atual)return 'Mandato indisponível.';const r=encaminharMinuta(atual,id,indice);if(!r.erro){atualiza(r.s);const d=r.s.gestao?.despachos.at(-1);if(d)setModal({k:'registro',id:d.medida});}return r.erro;}}
+          onEncaminhar={(id,indice)=>{const atual=sRef.current;if(!atual)return 'Mandato indisponível.';const r=encaminharMinuta(atual,id,indice);if(!r.erro){atualiza(r.s);const d=r.s.gestao?.despachos.at(-1);if(d)setRecibo({id:d.medida,mes:r.s.mes});}return r.erro;}}
           onArquivar={id=>{if(sRef.current)atualiza(arquivarConsulta(sRef.current,id));}}/>}
             <details className="card gabinete-detalhe"><summary>Conhecer os ministros do seu governo</summary><MesaMinistros s={s} onEscrever={()=>setTab('gabinete','assessoria-presidencial')}/></details>
           </div>
@@ -531,12 +541,12 @@ export default function JogoApp({ usuario, mandatos, local,secaoInicial }: { usu
         </>}
         {tab === 'poderes' && <Poderes s={s} onCatalogo={(area) => setModal({ k: 'catalogo', area })} onAGU={(n) => atualiza(reforcarAGU(s, n))} onAjuizar={(i) => atualiza(ajuizar(s, i))} onSancao={(n) => setModal({ k: 'sancao', n })} onIndicacao={(cargo) => setModal({ k: 'indicacao', cargo })} onVotarMP={votarMPAgora} />}
         {tab === 'economia' && <>{avisoGestao&&<p role="alert" className="erro">{avisoGestao}</p>}<LaboratorioEconomico s={s} onPropor={cfg=>{const r=criarPropria(s,cfg);assinarMedida(r.id,r.s);}}/><details className="card"><summary>Indicadores e projeções econômicas</summary><Observatorio s={s}/></details><details className="card"><summary>Painel detalhado e controles · inclui diagnóstico do motor sem atraso</summary><EconomiaPainel s={s} acoes={{ aliquota: (k, v) => atualiza(ajustarAliquota(s, k, v)), dotacao: (k, v) => atualiza(ajustarDotacao(s, k, v)), selic: (v) => atualiza(pedirSelic(s, v)), reservas: (v) => atualiza(sugerirReservas(s, v)) }} /></details></>}
-        {tab === 'congresso' && <><ProjetosEmCurso s={s} onSancao={n=>setModal({k:'sancao',n})} onAcao={async(id,acao)=>{
+        {tab === 'congresso' && <><ProjetosEmCurso s={s} foco={projetoFoco} onSancao={n=>setModal({k:'sancao',n})} onAcao={async(id,acao)=>{
           const r=acao.startsWith('texto:')?negociarTexto(s,id,acao.slice(6) as MudancaTexto):acao.startsWith('consulta:')?consultarBancada(s,id,acao.slice(9)):movimentarProjeto(s,id,acao as 'parecer'|'pauta'|'substitutivo'|'votar');if(r.erro)return r.erro;
           if(r.t)await mostraVotacao(M[s.gestao!.projetos.find(p=>p.id===id)!.medida].n,r.t,s,'Etapa do projeto · resultado simulado');
           atualiza(r.s);return undefined;
         }}/><details className="card"><summary>Negociar com partidos e organizar ministérios</summary><Congresso s={s} onEmenda={(p) => atualiza(emendas(s, p))} onMin={(pa, p) => atualiza(trocaMin(s, pa, p))} /></details></>}
-        {tab === 'pais' && <><FederacaoPainel s={s} onAcao={(uf,acao,tema,id)=>{const r=conversarGovernador(s,uf,acao,tema,id);if(!r.erro)atualiza(r.s);return r.erro;}}/><details className="card"><summary>Explorar grupos sociais e detalhes do país</summary><Pais s={s} ultimaExplicacao={explic} /></details></>}
+        {tab === 'pais' && <><FederacaoPainel key={ufFoco} ufInicial={ufFoco} s={s} onAcao={(uf,acao,tema,id)=>{const r=conversarGovernador(s,uf,acao,tema,id);if(!r.erro)atualiza(r.s);return r.erro;}}/><details className="card"><summary>Explorar grupos sociais e detalhes do país</summary><Pais s={s} ultimaExplicacao={explic} /></details></>}
         {tab === 'imprensa' && <Imprensa s={s} />}
         {tab==='central'&&mid&&<CentralMandato key={mid} s={s} mandato={mid} local={local} pagina={paginaCentro} onPagina={setPaginaCentro} onEstado={atualiza} onIr={irTab} onCatalogo={()=>setModal({k:'catalogo'})} onRelato={solicitarRelato} onLegados={async()=>{const resumo=await db.listar();const anteriores=resumo.filter(x=>x.id!==mid&&x.status==='encerrado');const estados=await Promise.all(anteriores.slice(0,6).map(x=>db.carregar(x.id)));return estados.map(x=>migrar(x)).filter((x):x is EstadoJogo=>!!x);}}/>}
       </main>

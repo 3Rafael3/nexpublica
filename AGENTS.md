@@ -146,3 +146,7 @@ Mudança no banco: crie `supabase/migrations/000N_nome.sql`, aplique no projeto 
 órgãos, sanidade (36 mandatos), arcabouço, reforma, eleição, justiça e propostas próprias. Teste novo para regra nova.
 Testes que dependem de mês: lembre que **janeiro é recesso** (projeto de lei não vota) e que **janeiro de 2027 tem
 etapa fixa da reforma** (o evento do mês é sempre o mesmo).
+
+## 11. Sugestões para as próximas entregas
+
+O dono pediu sugestões contínuas para tornar o jogo animado, fluido e dinâmico. Ao concluir uma entrega, inclua até três melhorias concretas e priorizadas de jogabilidade ou interação, deixando claro o que foi publicado e o que é sugestão. Priorize ações, consequências e menos interrupções; não acrescente sistemas ou chamadas pagas automaticamente só por sugeri-los.

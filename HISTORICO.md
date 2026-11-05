@@ -1,5 +1,12 @@
 # Histórico do projeto
 
+## 2026-11-05 · Agenda e conversas com continuidade
+- Três prioridades derivadas de eventos, sanções, projetos e acordos estaduais, com destinos diretos e prazos reais do save.
+- Compromissos acompanháveis, incluindo pendências, atrasos, etapas futuras e conclusões registradas.
+- Discussões do gabinete encadeadas por referência assinada à consulta anterior; condições dos ministros viram pedidos explícitos de contraproposta.
+- Negociação do texto com alternativas comparáveis e confirmação de custo; recibo de despacho na tela, com cena e documento apenas por escolha.
+
+
 ## 2026-11-05 · Escuro nativo
 - Escuro desde o HTML e sem seguir a aparência do sistema. Preferências antigas são substituídas pelo novo padrão; claro continua disponível por escolha manual.
 - Preferência manual versionada, campos com color-scheme correspondente e cor da barra do navegador sincronizada ao alternar.

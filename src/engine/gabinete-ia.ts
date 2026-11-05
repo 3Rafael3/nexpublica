@@ -25,6 +25,7 @@ export interface AnaliseGabinete {
   pareceres: { pasta: PastaIA; posicao: 'favoravel' | 'ressalvas' | 'contrario'; analise: string; condicao: string }[];
 }
 export interface ConsultaGabinete {
+  anteriorId?: string;
   id: string; mes: number; pedido: string; modelo: string; analise: AnaliseGabinete;
   /** Identidade do contexto analisado; qualquer decisão posterior exige nova leitura. */
   contexto: string;
@@ -144,4 +145,11 @@ export function encaminharMinuta(s0: EstadoJogo, consultaId: string, indice: num
     r.s.log.push({mes: r.s.mes, tipo: 'gabinete_ia', descricao: `Decisão presidencial após pareceres: ${c.titulo} (${cfg.tipo}).`});
     return r;
   } catch (e) { return {s: s0, erro: e instanceof Error ? e.message : 'Não foi possível encaminhar.'}; }
+}
+
+/** Encadeamento observado, limitado aos registros ainda presentes no save. */
+export function fioDaConversa(consultas:ConsultaGabinete[],atual:ConsultaGabinete){
+ const fio:ConsultaGabinete[]=[],vistos=new Set<string>();let c:ConsultaGabinete|undefined=atual;
+ while(c&&!vistos.has(c.id)&&fio.length<8){vistos.add(c.id);fio.unshift(c);c=c.anteriorId?consultas.find(x=>x.id===c!.anteriorId):undefined;}
+ return fio;
 }
