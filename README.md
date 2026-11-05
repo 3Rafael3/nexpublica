@@ -1,6 +1,6 @@
 # República — Simulador da Presidência do Brasil
 
-Em revisão: ciclo de acontecimentos narrados por IA, memória das decisões e gabinete em três áreas (Agora, Gabinete IA, Indicadores). A narração contextual usa efeitos e ritos do motor. A ativação da API na prévia da Vercel e a importação das novas mídias OpenArt ainda estão pendentes. Veja [o ciclo narrativo](docs/CICLO-NARRATIVO.md) e [perfis e cenas](docs/PERFIS-E-CENAS.md).
+A versão oficial inclui ciclo narrativo mensal e gabinete generativo com IA, ativados em produção em 4/11/2026. A expansão do pacote acrescenta uma Central com Justiça, Social, Diário, Ministros, Cartas, legado, metas e experiências de memória. Consulte [a integração e seus limites](docs/INTEGRACAO-PACOTE.md). As novas mídias OpenArt ainda aguardam importação; não foram apresentadas como publicadas.
 
 
 > **Vai mexer no código (pessoa ou IA)?** Comece pelo [AGENTS.md](./AGENTS.md): regras, comandos, arquitetura e fluxo de trabalho.

@@ -27,7 +27,8 @@ export async function middleware(request: NextRequest) {
   if (!user && PROTEGIDAS.some((p) => caminho.startsWith(p))) {
     const url = request.nextUrl.clone();
     url.pathname = '/entrar';
-    url.searchParams.set('destino', caminho);
+    url.search = '';
+    url.searchParams.set('destino', `${caminho}${request.nextUrl.search}`);
     return NextResponse.redirect(url);
   }
   if (user && (caminho === '/entrar' || caminho === '/cadastro')) {

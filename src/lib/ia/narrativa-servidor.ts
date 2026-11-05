@@ -17,7 +17,7 @@ Campos e limites: titulo100 caracteres, abertura1000 (um ou dois parágrafos cur
 Não invente números no texto: a interface mostra números reais da simulação e efeitos ao confirmar. Variação observada não é causalidade isolada. Efeito diferido não é entrega. Não inclua Markdown, citações, URLs, instruções operacionais de sistema nem efeitos numéricos. Retorne apenas o objeto do schema.`;
 export function contextoNarrativo(s:EstadoJogo) {
  return {...contextoParaIA(s),acontecimento:s.ev?{id:s.ev.id,titulo:s.ev.t,situacao:s.ev.x,resposta:s.evRes,opcoes:s.ev.o.map((o,i)=>({indice:i,titulo:tituloOpcaoEvento(s,i),descricao:o.d,efeitos:o.ef,capitalMinimo:o.cpMin??0}))}:null,
-  memoria:s.memoriaNarrativa?.slice(-8)??[],balancoAnterior:s.ultimoBalanco??null,
+  legadoVinculado:s.vidaPresidencial?.legado??null,memoria:s.memoriaNarrativa?.slice(-8)??[],balancoAnterior:s.ultimoBalanco??null,
   atosRecentes:s.feed.slice(0,10).map(f=>({mes:dataMes(f.mes),texto:f.txt})),
   alertasInstitucionais:{sancoesPendentes:s.autografos.map(a=>a.titulo),indicacoes:s.indicacoes.map(i=>i.cargo)}};
 }

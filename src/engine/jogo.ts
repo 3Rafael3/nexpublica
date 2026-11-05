@@ -1,3 +1,4 @@
+import {prepararDebateLegado} from './experiencias';
 import {registrarEscolhaNarrativa,tituloOpcaoEvento} from './narrativa';
 /**
  * Orquestra um mandato: liga economia, Congresso, opinião pública, eventos e imprensa.
@@ -69,6 +70,8 @@ export interface Contestavel { k: 'item' | 'pdl'; titulo: string; risco: number;
 export interface MPEmTramite { id: string; ed: number; vota: number; tranca: number }
 
 export interface EstadoJogo {
+  /** Correspondências, notas, preferências e relatos; opcional em saves anteriores. */
+  vidaPresidencial?:import('./experiencias').VidaPresidencial;
   capituloIA?:import('./narrativa').CapituloIA;
   memoriaNarrativa?:import('./narrativa').MemoriaNarrativa[];
   /** Pareceres ficcionais de IA, sem efeitos até uma decisão explícita. */
@@ -1039,6 +1042,7 @@ export function resolverEvento(s0: EstadoJogo, i: number): EstadoJogo {
   }
   if (s.ev.id === 'escandalo' || s.ev.t.startsWith('Escândalo')) { if (i === 1) s.escandalos++; if (i === 0) s.escandalos = Math.max(0, s.escandalos - 1); }
   s.evRes = i;
+  if(s.ev.id==='debate-legado'&&s.vidaPresidencial?.legado)s.vidaPresidencial.legado.respondido=true;
   // manchete: tira a pergunta do título e só baixa a primeira letra da opção (preserva siglas como PIB e PRF)
   const tituloEv = s.ev.t.replace(/[?!.:\s]+$/, '');
   const escolha = inicialMinuscula(tituloOpcaoEvento(s,i));
@@ -1514,7 +1518,7 @@ export function eleicao(s0: EstadoJogo): EstadoJogo {
   return s;
 }
 
-export function prepararMes(s0: EstadoJogo): EstadoJogo { const s = clone(s0); sorteiaEvento(s); return s; }
+export function prepararMes(s0: EstadoJogo): EstadoJogo { const s = clone(s0); sorteiaEvento(s); prepararDebateLegado(s); return s; }
 
 export function compromissoOk(s: EstadoJogo, id: CompromissoId): boolean {
   const e = s.econ;
