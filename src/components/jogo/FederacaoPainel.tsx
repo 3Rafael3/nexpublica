@@ -13,8 +13,8 @@ import type { TemaFederativo } from '@/engine/gestao-tipos';
 import { MapaUF } from './Eleicao';
 
 export type AcaoGovernador=(uf:string,acao:'ouvir'|'pactuar'|'concluir',tema:TemaFederativo,acordo?:number)=>string|undefined;
-export default function FederacaoPainel({s,onAcao}:{s:EstadoJogo;onAcao:AcaoGovernador}) {
-  const [uf,setUf]=useState('SP'),[tema,setTema]=useState<TemaFederativo>('saude'),[aviso,setAviso]=useState('');
+export default function FederacaoPainel({s,onAcao,ufInicial}:{s:EstadoJogo;onAcao:AcaoGovernador;ufInicial?:string}) {
+  const [uf,setUf]=useState(ufInicial&&UF_DADOS[ufInicial]?ufInicial:'SP'),[tema,setTema]=useState<TemaFederativo>('saude'),[aviso,setAviso]=useState('');
   const perfil=perfilTerritorial(uf),observado=dadosTerritoriais(uf);const dados=useMemo(()=>aprovacaoEstadual(s),[s]);const d=dados[uf],gov=d.governador,e=estadoFederativo(s,uf),cor=identidadePolitica(s);
   const mapa=Object.fromEntries(Object.entries(dados).map(([k,v])=>[k,v.valor]));
   const programas=(s.propostas??[]).filter(p=>p.medida.ufAlvo===uf&&(s.vig.some(v=>v.id===p.medida.id)||s.gestao?.projetos.some(x=>x.medida===p.medida.id&&x.fase!=='encerrado')));

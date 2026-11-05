@@ -1,0 +1,10 @@
+'use client';
+import {compromissosDoGoverno,prioridadesDoMes,type DestinoAgenda,type ItemAgenda} from '@/engine/agenda-jogavel';
+import {dataMes,type EstadoJogo} from '@/engine/jogo';
+import {vagasAgenda} from '@/engine/gestao';
+const ROTULO={pendente:'Acompanhar',atrasado:'Prazo ultrapassado',aguardando:'Aguarda próxima etapa',concluido:'Registro concluído'};
+export default function AgendaViva({s,onAbrir}:{s:EstadoJogo;onAbrir:(d:DestinoAgenda)=>void}){
+ const todos=compromissosDoGoverno(s),prioridades=prioridadesDoMes(s),pendentes=todos.filter(x=>x.status!=='concluido'),atividades=s.gestao?.agenda.mes===s.mes?s.gestao.agenda.atividades:[];
+ const item=(x:ItemAgenda)=><article key={x.id} data-status={x.status}><div><span className="lbl">{ROTULO[x.status]}{x.prazo!=null?` · ${dataMes(x.prazo)}`:''}</span><h3>{x.titulo}</h3><p>{x.descricao}</p></div><button className="btn ghost sm" onClick={()=>onAbrir(x.destino)}>{x.acao} →</button></article>;
+ return <section className="agenda-viva" aria-label="Prioridades e compromissos"><header><div><span className="lbl">Seu próximo passo</span><h2>Na sua mesa, agora.</h2></div><span className="pill">{vagasAgenda(s)} espaços na agenda</span></header><div className="agenda-prioridades">{prioridades.map((x,i)=><button className="agenda-tarefa" key={x.id} data-status={x.status} onClick={()=>onAbrir(x.destino)} aria-label={`${x.titulo}. ${x.acao}`}><span>{i+1}</span><div><b>{x.titulo}</b><small>{ROTULO[x.status]}{x.prazo!=null?` · ${dataMes(x.prazo)}`:''}</small></div><span aria-hidden="true">→</span></button>)}</div><details><summary>Compromissos e andamento · {pendentes.length} para acompanhar</summary><p className="dim">Acordos, etapas legislativas e decisões pendentes registrados no mandato. Datas de etapas não garantem entrega nem aprovação.</p>{todos.length?todos.map(item):<p>Nenhum acordo ou projeto registrado. Os próximos compromissos aparecerão aqui.</p>}</details>{atividades.length>0&&<details><summary>O que você já fez neste mês · {atividades.length}</summary><ol>{atividades.map((a,i)=><li key={i}>{a.descricao}</li>)}</ol></details>}</section>;
+}

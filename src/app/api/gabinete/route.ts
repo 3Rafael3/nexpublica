@@ -58,7 +58,7 @@ export async function POST(req: NextRequest) {
   try {
     const resultado = await analisarComIA(s, pedido, anterior);
     const titulares=contextoParaIA(s).ministerios.map(m=>({pasta:m.pasta,nome:m.ministro,partido:m.partido,fem:m.fem}));
-    const consulta: ConsultaGabinete = {id: corpo.operacao, mes: s.mes, pedido, ...resultado, titulares, encaminhados: []};
+    const consulta: ConsultaGabinete = {id: corpo.operacao, mes: s.mes, pedido, ...resultado, titulares, ...(anterior?{anteriorId:anterior.id}:{}), encaminhados: []};
     const {error: falhaSalvar} = await sb.from('consultas_gabinete').update({estado: 'concluida', resposta: assinarConsulta(consulta, user.id, corpo.mandato)}).eq('id', consulta.id).eq('user_id', user.id);
     // A resposta permanece útil mesmo se o registro remoto falhar: a interface salva no mandato.
     return json({consulta, aviso: falhaSalvar ? 'A análise foi concluída, mas não foi possível guardar a cópia de recuperação.' : undefined});
