@@ -2022,3 +2022,25 @@ html[data-efeitos=reduzidos] .assinatura-papel path,html[data-efeitos=reduzidos]
 @media(max-width:760px){.agenda-viva{padding:16px}.agenda-viva h2{font-size:18px}.agenda-viva .pill{font-size:10px}.recibo-inline{gap:10px;padding:12px;flex-wrap:wrap}.recibo-inline>.btn{margin-left:48px}.fala-presidente{margin-left:8px}.contrapropostas{display:grid;grid-template-columns:1fr}.projeto-persistente{scroll-margin-top:130px}}
 @media(prefers-reduced-motion:reduce){.recibo-inline,.recibo-selo{animation:none}.agenda-tarefa{transition:none;transform:none!important}}
 .jogar-simples .atalhos-agenda-secundarios{display:none}
+
+/* Orientação jogável e continuidade: movimento curto, sem bloquear a rodada. */
+.tutorial-jogavel{padding:18px 20px;border:1px solid var(--ouro-txt);border-radius:18px;background:var(--panel);margin:0 0 18px;max-width:100%;overflow-wrap:anywhere}
+.tutorial-cabecalho{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.tutorial-cabecalho button,.tutorial-reabrir{background:transparent;border:0;color:var(--muted);min-height:44px;padding:8px 0;text-align:left;cursor:pointer;font:inherit;font-size:13px}
+.tutorial-cabecalho button:hover,.tutorial-reabrir:hover{color:var(--ouro-txt)}
+.tutorial-progresso{display:flex;gap:5px;margin:6px 0 14px;max-width:220px}
+.tutorial-progresso i{height:3px;flex:1;border-radius:4px;background:var(--line,#355047)}
+.tutorial-progresso i[data-concluido=true]{background:var(--ouro-txt)}
+.tutorial-passo{animation:passo-presidencial .24s ease-out both}
+.tutorial-passo h2{font-size:clamp(19px,3vw,25px);margin:0 0 6px;line-height:1.25}
+.tutorial-passo p{max-width:62ch;margin:0 0 14px;color:var(--muted);font-size:14px;line-height:1.5}
+.tutorial-passo .btn{min-height:44px;white-space:normal;text-align:left}
+.tutorial-reabrir{margin-bottom:12px}
+.fio-acontecimento{position:relative;border-left:3px solid var(--ouro-txt);padding:8px 12px;margin-bottom:16px;background:var(--panel)}
+.fio-acontecimento p{font-size:14px;margin:6px 0 0;line-height:1.5;overflow-wrap:anywhere}
+.retorno-agendado{border-top:1px solid var(--line,#355047);padding-top:12px;font-size:14px;color:var(--ouro-txt)}
+.confirmacao-decisao,.decidido{animation:passo-presidencial .24s ease-out both}
+@keyframes passo-presidencial{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:400px){.tutorial-jogavel{padding:14px}.tutorial-passo .btn{width:100%;justify-content:space-between}}
+@media(prefers-reduced-motion:reduce){.tutorial-passo,.confirmacao-decisao,.decidido{animation:none}}
+html[data-efeitos="reduzidos"] .tutorial-passo,html[data-efeitos="reduzidos"] .confirmacao-decisao,html[data-efeitos="reduzidos"] .decidido{animation:none}

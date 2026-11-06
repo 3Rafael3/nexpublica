@@ -1,4 +1,5 @@
 'use client';
+import {fioDoEvento,retornoAgendado} from '@/engine/continuidade';
 import {NarrativaMensal,type EstadoNarracao} from './NarrativaMensal';
 import {capituloAtual,tituloOpcaoEvento} from '@/engine/narrativa';
 import { moedaBilhoes } from '@/lib/valores';
@@ -54,6 +55,7 @@ export function Gabinete({ s, onCatalogo, onEvento, onPronun, onEncerrar, irPara
   const tranca = mpTrancando(s);
   const ev = s.ev;
   const capitulo=capituloAtual(s);
+  const fio=fioDoEvento(s),retorno=retornoAgendado(s);
   const pode = !ev || s.evRes != null;
   const D = useMemo(() => dicas(s), [s]);
   const m = s.medida ? M[s.medida.id] : null;
@@ -66,6 +68,7 @@ export function Gabinete({ s, onCatalogo, onEvento, onPronun, onEncerrar, irPara
     {ev && (
           <section className="card crise" id="decisao-crise" tabIndex={-1}>
             <div className="crise-img" style={{ ['--img' as string]: `url(/arte/${imagemEvento(ev.id)}.webp)` }} aria-hidden="true" />
+            {fio&&<div className="fio-acontecimento"><span className="lbl">Continuação · {ev.id.endsWith(':1')?'novo desdobramento':'revisão do diálogo'}</span><p>Você decidiu em {dataMes(fio.mesOrigem)}: <b>{fio.escolha}</b></p></div>}
             <NarrativaMensal s={s} narracao={narracao}/>
             {s.evRes == null ? (
               <div className="opts opcoes-crise">{ev.o.map((o, i) => (
@@ -76,7 +79,7 @@ export function Gabinete({ s, onCatalogo, onEvento, onPronun, onEncerrar, irPara
               ))}
               {resposta !== null && <div className="confirmacao-decisao"><span className="lbl">Resposta selecionada</span><b>{tituloOpcaoEvento(s,resposta)}</b><p>Os efeitos serão aplicados ao confirmar esta decisão.</p><button className="btn gold wide" disabled={!!ev.o[resposta].cpMin && s.cp < ev.o[resposta].cpMin!} onClick={() => onEvento(resposta)}>Confirmar resposta</button></div>}
               </div>
-            ) : <div className="decidido" style={{ marginTop: 12 }}><span className="lbl">Decidido</span><div className="decisao-proximos"><button className="btn gold sm" onClick={onGabineteIA}>Preparar uma medida</button><button className="btn ghost sm" onClick={()=>irPara('imprensa')}>Ver repercussão →</button></div><div style={{ marginTop: 4, fontWeight: 600 }}>{tituloOpcaoEvento(s,s.evRes)}</div>{capitulo&&<p className="direcao-assumida">{capitulo.texto.opcoes.find(x=>x.indice===s.evRes)?.direcao}</p>}<p className="muted">A decisão foi registrada. Encerre o mês para ver o balanço e continuar o mandato.</p></div>}
+            ) : <div className="decidido" style={{ marginTop: 12 }}><span className="lbl">Decidido</span><div className="decisao-proximos"><button className="btn gold sm" onClick={onGabineteIA}>Preparar uma medida</button><button className="btn ghost sm" onClick={()=>irPara('imprensa')}>Ver repercussão →</button></div><div style={{ marginTop: 4, fontWeight: 600 }}>{tituloOpcaoEvento(s,s.evRes)}</div>{capitulo&&<p className="direcao-assumida">{capitulo.texto.opcoes.find(x=>x.indice===s.evRes)?.direcao}</p>}<p className="muted">A decisão foi registrada. Encerre o mês para ver o balanço e continuar o mandato.</p>{retorno&&<p className="retorno-agendado">Esta história continua: um desdobramento poderá chegar a partir de {dataMes(retorno.prazo)}, quando a agenda estiver livre.</p>}{fio&&fio.concluido==null&&s.evRes===0&&<p className="retorno-agendado">A revisão do diálogo poderá voltar a partir de {dataMes(fio.prazo)}, numa agenda livre.</p>}</div>}
           </section>
         )}
     {!ev&&<section className="card capitulo-mensal"><NarrativaMensal s={s} narracao={narracao}/><div className="row"><button className="btn gold" onClick={onGabineteIA??onCatalogo}>Definir prioridade com o gabinete</button><button className="btn ghost" onClick={()=>irPara('congresso')}>Acompanhar projetos</button></div></section>}
