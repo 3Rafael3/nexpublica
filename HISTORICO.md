@@ -1,5 +1,11 @@
 # Histórico do projeto
 
+## 2026-11-05 · Acontecimentos com continuidade e aprender jogando
+- Cinco tipos de decisão voltam como diálogo ou cobrança em meses livres, com escolha original, prazo e um retorno de revisão; efeitos pequenos, explícitos e aplicados uma vez.
+- Orientação jogável em quatro passos nos novos mandatos, opcional, persistente e reabrível; nenhuma proposta ou chamada de IA obrigatória.
+- Transições curtas para seleção, confirmação e orientação, respeitando movimento reduzido.
+
+
 ## 2026-11-05 · Agenda e conversas com continuidade
 - Três prioridades derivadas de eventos, sanções, projetos e acordos estaduais, com destinos diretos e prazos reais do save.
 - Compromissos acompanháveis, incluindo pendências, atrasos, etapas futuras e conclusões registradas.

@@ -6,6 +6,8 @@ import { Num } from '@/components/ui/anima';
 import dynamic from 'next/dynamic';
 const CentralMandato=dynamic(()=>import('./CentralMandato'),{loading:()=> <p role="status">Abrindo a central…</p>});
 import AgendaViva from './AgendaViva';
+import TutorialJogavel from './TutorialJogavel';
+import {orientarTutorial} from '@/engine/tutorial';
 import type {DestinoAgenda} from '@/engine/agenda-jogavel';
 import {ComecoRodada,MesaGoverno,ResumoRodada} from './JogarSimples';
 import {secaoPrincipal} from '@/lib/navegacao';
@@ -417,7 +419,7 @@ export default function JogoApp({ usuario, mandatos, local,secaoInicial }: { usu
   };
   const tomarPosse = async (cfg: ConfigPosse) => {
     setErro('');
-    const novo = prepararMes(novoJogo(cfg));
+    const novo = orientarTutorial(prepararMes(novoJogo(cfg)),'iniciar');
     try {
       const id = await db.criar(novo);
       logPend.current = [...novo.log];
@@ -513,6 +515,13 @@ export default function JogoApp({ usuario, mandatos, local,secaoInicial }: { usu
         {tab==='governo'&&<MesaGoverno s={s} onIr={irTab} onEscrever={()=>setTab('gabinete','assessoria-presidencial')} onExperiencia={p=>{setPaginaCentro(p);irTab('central');}}/>}
         {tab==='gabinete'&&<>
           <ComecoRodada s={s} area={areaGabinete} onArea={setAreaGabinete} onIr={irTab}/>
+          <TutorialJogavel s={s} onIniciar={()=>atualiza(orientarTutorial(s,'iniciar'))} onPular={()=>atualiza(orientarTutorial(s,'pular'))} onAcao={etapa=>{
+            if(etapa==='decidir'){setAreaGabinete('agora');navegacao.ir('gabinete','decisao-crise');}
+            if(etapa==='propor'){atualiza(orientarTutorial(s,'propostas'));setTab('gabinete','assessoria-presidencial');}
+            if(etapa==='avancar')pedirFechamento();
+            if(etapa==='resultado'){atualiza(orientarTutorial(s,'concluir'));setAreaGabinete('indicadores');}
+          }}/>
+
           <div className="gabinete-area gabinete-agora" role="tabpanel" id="gabinete-area-agora" aria-labelledby="gabinete-aba-agora" hidden={areaGabinete!=='agora'}>
             <AgendaViva s={s} onAbrir={abrirAgenda}/>
             {tab === 'gabinete' && <Gabinete s={s} onCatalogo={() => setModal({ k: 'catalogo' })} onEvento={(i) => atualiza(resolverEvento(s, i))} onPronun={() => {

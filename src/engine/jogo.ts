@@ -1,3 +1,4 @@
+import {prepararContinuidade,registrarContinuidade} from './continuidade';
 import {prepararDebateLegado} from './experiencias';
 import {registrarEscolhaNarrativa,tituloOpcaoEvento} from './narrativa';
 /**
@@ -71,6 +72,8 @@ export interface MPEmTramite { id: string; ed: number; vota: number; tranca: num
 
 export interface EstadoJogo {
   /** Correspondências, notas, preferências e relatos; opcional em saves anteriores. */
+  eventosEncadeados?:import('./continuidade').FioEvento[];
+  tutorial?:import('./tutorial').TutorialMandato;
   vidaPresidencial?:import('./experiencias').VidaPresidencial;
   capituloIA?:import('./narrativa').CapituloIA;
   memoriaNarrativa?:import('./narrativa').MemoriaNarrativa[];
@@ -1049,6 +1052,7 @@ export function resolverEvento(s0: EstadoJogo, i: number): EstadoJogo {
   s.feed.unshift({ mes: s.mes, k: 'm', txt: `${tituloEv}: governo decide ${escolha}` });
   registraDecisao(s, 'crise', `${s.ev.t} → ${tituloOpcaoEvento(s,i)}`);
   registrarEscolhaNarrativa(s,i);
+  registrarContinuidade(s);
   return s;
 }
 
@@ -1518,7 +1522,7 @@ export function eleicao(s0: EstadoJogo): EstadoJogo {
   return s;
 }
 
-export function prepararMes(s0: EstadoJogo): EstadoJogo { const s = clone(s0); sorteiaEvento(s); prepararDebateLegado(s); return s; }
+export function prepararMes(s0: EstadoJogo): EstadoJogo { const s = clone(s0); sorteiaEvento(s); prepararDebateLegado(s); prepararContinuidade(s); return s; }
 
 export function compromissoOk(s: EstadoJogo, id: CompromissoId): boolean {
   const e = s.econ;
