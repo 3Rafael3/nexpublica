@@ -4,7 +4,12 @@
 - Repositório `3Rafael3/nexpublica` criado a partir do República, com todo o histórico; o República segue publicado à parte.
 - Marca visível trocada para NEXPÚBLICA (título do site, logotipos, cabeçalhos de documentos e imprensa, rodapé "uma produção Nexium Prime"). Motor, saves e chaves internas de armazenamento não mudaram.
 - AGENTS.md e README apontam a nova infraestrutura: Vercel e Supabase próprios ainda a criar; o Supabase do República não deve receber migrações daqui.
-- Próximo: camada 3D (React Three Fiber) começando pelo plenário com a votação deputado a deputado.
+
+## 2026-11-28 · Plenário 3D na votação
+- A contagem de votos da Câmara e do Senado agora acontece num plenário 3D (Three.js + React Three Fiber): anfiteatro em degraus, mesa diretora e linhas de luz; cada cadeira acende com o voto já calculado pelo motor e pulsa ao votar. Toque numa cadeira mostra o parlamentar, como no 2D.
+- Mesmas cores e mesma função `cores(i)` do Hemiciclo 2D; o motor e os sorteios não mudaram. As posições vêm de `assentos()` (exportado de `basicos.tsx`).
+- Botão "Ver em 2D / Ver em 3D", guardado no aparelho (`nex-plenario`). Sem WebGL, com economia de dados ou se a cena falhar, volta sozinho para o 2D. Com menos movimento, a câmera fica parada e não há pulso.
+- A cena 3D é carregada só no navegador e só quando a votação abre, sem pesar no resto do site.
 
 ## 2026-11-05 · Acontecimentos com continuidade e aprender jogando
 - Cinco tipos de decisão voltam como diálogo ou cobrança em meses livres, com escolha original, prazo e um retorno de revisão; efeitos pequenos, explícitos e aplicados uma vez.

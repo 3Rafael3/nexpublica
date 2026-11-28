@@ -120,7 +120,8 @@ function geraAssentos(N: number) {
   return out;
 }
 const ASSENTOS: Record<number, { x: number; y: number }[]> = {};
-const assentos = (n: number) => (ASSENTOS[n] ??= geraAssentos(n));
+/** Posições das cadeiras no semicírculo (x de -1 a 1, y de 0 a 1), compartilhadas pelo plenário 2D e 3D. */
+export const assentos = (n: number) => (ASSENTOS[n] ??= geraAssentos(n));
 
 const cssv = (n: string) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 

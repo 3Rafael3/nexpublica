@@ -2044,3 +2044,17 @@ html[data-efeitos=reduzidos] .assinatura-papel path,html[data-efeitos=reduzidos]
 @media(max-width:400px){.tutorial-jogavel{padding:14px}.tutorial-passo .btn{width:100%;justify-content:space-between}}
 @media(prefers-reduced-motion:reduce){.tutorial-passo,.confirmacao-decisao,.decidido{animation:none}}
 html[data-efeitos="reduzidos"] .tutorial-passo,html[data-efeitos="reduzidos"] .confirmacao-decisao,html[data-efeitos="reduzidos"] .decidido{animation:none}
+
+/* ===== NEXPÚBLICA · plenário 3D ===== */
+.plenario-votacao { position: relative; display: flex; flex-direction: column; gap: 8px }
+.plenario-3d { position: relative; border-radius: 18px; overflow: hidden; border: 1px solid rgba(62, 231, 255, .28); box-shadow: 0 0 0 1px rgba(62, 231, 255, .06) inset, 0 24px 60px -28px rgba(62, 231, 255, .45) }
+.plenario-3d-cena { width: 100%; aspect-ratio: 16 / 10; min-height: 220px; background: radial-gradient(120% 90% at 50% 100%, #0a2633 0%, #03060b 62%) }
+.plenario-3d-cena canvas { touch-action: pan-y; cursor: pointer }
+.plenario-3d-carregando { animation: plenario-pulso 1.4s ease-in-out infinite }
+.plenario-3d-placar { position: absolute; left: 0; right: 0; bottom: 10px; display: flex; flex-direction: column; align-items: center; pointer-events: none; color: #e9fbff; text-shadow: 0 0 18px rgba(62, 231, 255, .7), 0 2px 6px rgba(0, 0, 0, .8) }
+.plenario-3d-placar b { font-size: clamp(26px, 7vw, 44px); line-height: 1; font-weight: 700 }
+.plenario-3d-placar small { font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; opacity: .85 }
+.plenario-modo { align-self: flex-end; min-height: 36px; padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(62, 231, 255, .35); background: rgba(62, 231, 255, .08); color: var(--ink); font: inherit; font-size: 13px; cursor: pointer }
+.plenario-modo:focus-visible { outline: 2px solid #3ee7ff; outline-offset: 2px }
+@keyframes plenario-pulso { 50% { opacity: .6 } }
+@media (prefers-reduced-motion: reduce) { .plenario-3d-carregando { animation: none } }
