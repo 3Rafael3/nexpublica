@@ -16,6 +16,8 @@
     "auditar": "node scripts/auditoria-textos.mjs"
   },
   "dependencies": {
+    "@fontsource/cinzel": "5.3.0",
+    "@fontsource/montserrat": "5.3.0",
     "@react-three/fiber": "8.17.14",
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.118.0",

@@ -1,5 +1,14 @@
 # Histórico do projeto
 
+## 2026-11-28 · Landing refeita na identidade Nexium Prime
+- A primeira versão (ciano e violeta, cartões arredondados) foi descartada a pedido do dono: parecia genérica. A nova usa preto e dourado da Nexium Prime, Cinzel nos títulos e Montserrat no texto (fontes servidas pelo próprio site via `@fontsource`), fios finos em vez de cartões e numeração romana.
+- Abertura com o vídeo do Congresso à noite (`public/arte/video/congresso.mp4`; imagem parada com menos movimento ou economia de dados) e faixa de manchetes simuladas.
+- **I · Plenário**: cena 3D fixa em que a rolagem da página conduz a câmera e faz os 513 votos entrarem; painel com a linha dos 308. É encenação com semente fixa, identificada como tal. `Plenario3D` ganhou as opções `tema="ouro"`, `progresso`, `classe` e `ativo`; o uso dentro do jogo não mudou.
+- **II · Federação**: mapa 3D do Brasil (`src/components/ui/MapaBrasil3D.tsx`) extrudado da malha do IBGE já usada no jogo; a altura de cada UF segue eleitorado (TSE 2026), alfabetização ou rede de esgoto (IBGE, Censo 2022), os mesmos dados de partida do motor. Seleção por toque ou pela lista.
+- **III · Despacho**: folha de papel com o texto sendo escrito, trâmite e carimbo. **IV · Conta**: controles que rodam o motor econômico real em 24 meses. **V**: fita de crises com as ilustrações existentes. **VI**: o que está no ar e o que está em desenvolvimento. **VII**: perguntas.
+- As cenas 3D param de desenhar fora da tela. Sem WebGL, o plenário vira um fundo estático e o mapa fica só com a ficha e a lista de estados.
+- Conferida em 1440px e 390px, sem rolagem lateral e sem erros no console. O botão "Topo" do jogo fica oculto na landing.
+
 ## 2026-11-28 · Landing page da NEXPÚBLICA
 - Nova página inicial (`src/components/landing/LandingNex.tsx`, estilos `.nx-*` no fim do `globals.css`): visual escuro com ciano e violeta, grade de luz e assinatura "uma produção Nexium Prime" (`public/marca/nexium-prime.webp`).
 - Abertura com votação de demonstração no plenário 3D (blocos partidários apagados que acendem com o voto), placar e resultado; sem WebGL, usa o Hemiciclo 2D. A demonstração sorteia no navegador e diz que não é o motor.
