@@ -1,5 +1,12 @@
 # Histórico do projeto
 
+## 2026-11-28 · Landing page da NEXPÚBLICA
+- Nova página inicial (`src/components/landing/LandingNex.tsx`, estilos `.nx-*` no fim do `globals.css`): visual escuro com ciano e violeta, grade de luz e assinatura "uma produção Nexium Prime" (`public/marca/nexium-prime.webp`).
+- Abertura com votação de demonstração no plenário 3D (blocos partidários apagados que acendem com o voto), placar e resultado; sem WebGL, usa o Hemiciclo 2D. A demonstração sorteia no navegador e diz que não é o motor.
+- Seções: como funciona (4 passos), Congresso (ritos e quóruns), economia, país e poderes com ilustrações de crises, gabinete com IA, "O que vem aí" (só o plenário 3D marcado como disponível) e perguntas frequentes.
+- Textos descrevem apenas o que o motor já faz (README); nenhum político real citado. A landing antiga (`Landing.tsx`) continua no código porque a prévia estática (`preview/`) a usa.
+- Conferida em 1366px e 390px, sem rolagem lateral e sem erros no console.
+
 ## 2026-11-28 · Nasce a NEXPÚBLICA
 - Repositório `3Rafael3/nexpublica` criado a partir do República, com todo o histórico; o República segue publicado à parte.
 - Marca visível trocada para NEXPÚBLICA (título do site, logotipos, cabeçalhos de documentos e imprensa, rodapé "uma produção Nexium Prime"). Motor, saves e chaves internas de armazenamento não mudaram.

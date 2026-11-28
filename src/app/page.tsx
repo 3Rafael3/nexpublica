@@ -1,4 +1,4 @@
-import Landing from '@/components/landing/Landing';
+import LandingNex from '@/components/landing/LandingNex';
 import { criaClienteServidor } from '@/lib/supabase/server';
 
 export default async function Home() {
@@ -7,5 +7,5 @@ export default async function Home() {
     const { data } = await criaClienteServidor().auth.getUser();
     logado = Boolean(data.user);
   }
-  return <Landing logado={logado} links={{ entrar: '/entrar', cadastro: '/cadastro', jogo: '/jogo' }} />;
+  return <LandingNex logado={logado} links={{ entrar: '/entrar', cadastro: '/cadastro', jogo: '/jogo' }} />;
 }
