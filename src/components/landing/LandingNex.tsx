@@ -1,16 +1,11 @@
 'use client';
 /**
- * Landing page da NEXPÚBLICA, na identidade Nexium Prime (preto e dourado).
+ * Landing page da NEXPÚBLICA, no padrão Nexium Prime: preto e dourado, uma só família de letra (Segoe UI e
+ * equivalentes do sistema, sem fontes baixadas), títulos em peso 700 e sem caixa alta.
  * Descreve só o que o jogo já faz; o que está em construção aparece em "Em obras".
  * A votação da seção I é uma encenação visual guiada pela rolagem. O mapa usa os dados de partida do jogo
  * (TSE e IBGE, ver fontes.ts) e a seção IV roda o motor econômico real.
  */
-import '@fontsource/cinzel/latin-500.css';
-import '@fontsource/cinzel/latin-700.css';
-import '@fontsource/montserrat/latin-400.css';
-import '@fontsource/montserrat/latin-500.css';
-import '@fontsource/montserrat/latin-600.css';
-import '@fontsource/montserrat/latin-700.css';
 import dynamic from 'next/dynamic';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { menosMovimento } from '@/components/ui/anima';
@@ -113,7 +108,7 @@ function PlenarioRolagem() {
         <div className="np-plenario-veu" aria-hidden="true" />
         <div className="np-wrap np-plenario-texto">
           <span className="np-rotulo"><b>I</b> O Plenário</span>
-          <div className="np-etapas">{ETAPAS.map(([t, d], i) => <div key={t} className={i === etapa ? 'ativa' : ''} aria-hidden={i !== etapa}><h2>{t}</h2><p>{d}</p></div>)}</div>
+          <div className="np-etapas">{ETAPAS.map(([t, d], i) => <div key={t} className={i === etapa ? 'ativa' : ''} aria-hidden={i !== etapa}><Titulo t={t} /><p>{d}</p></div>)}</div>
         </div>
         <div className="np-wrap np-painel" aria-live="off">
           <div className="np-painel-pauta"><small>Câmara dos Deputados · encenação</small><b>PEC da reforma administrativa · 1º turno</b></div>
@@ -159,7 +154,7 @@ function Federacao() {
     <section className="np-sec" id="federacao"><div className="np-wrap np-fed">
       <div className="np-fed-txt">
         <span className="np-rotulo"><b>II</b> A Federação</span>
-        <h2>Vinte e sete estados, vinte e sete pressões.</h2>
+        <Titulo t="Vinte e sete estados, *vinte e sete pressões.*" />
         <p>O jogo começa com o país como ele é: eleitorado, alfabetização e saneamento de cada estado vêm de bases oficiais. A partir da posse, governadores cobram, bancadas negociam e a eleição de 2030 é decidida estado por estado.</p>
         <div className="np-seletor" role="group" aria-label="Indicador exibido no mapa">{METRICAS.map((m) => <button key={m.id} type="button" aria-pressed={metrica === m.id} onClick={() => setMetrica(m.id)}>{m.nome}</button>)}</div>
         <div className="np-ficha" aria-live="polite">
@@ -200,7 +195,7 @@ function Despacho() {
     <section className="np-sec np-sec-papel" id="despacho"><div className="np-wrap np-desp">
       <div>
         <span className="np-rotulo"><b>III</b> O Despacho</span>
-        <h2>Escreva a medida com as suas palavras.</h2>
+        <Titulo t="Escreva a medida *com as suas palavras.*" />
         <p>Além do catálogo de medidas, o gabinete aceita texto livre. Doze ministérios e a AGU devolvem pareceres, riscos e até quatro minutas. A inteligência artificial orienta; os efeitos são calculados pelo motor, com as regras de cada instrumento.</p>
         <ul className="np-regras"><li>Decreto não cria despesa nem tributo.</li><li>Imposto novo exige lei complementar.</li><li>Em ano eleitoral, ampliar benefício é vedado.</li></ul>
       </div>
@@ -245,7 +240,7 @@ function Conta() {
   const Y = (v: number) => 160 - ((v - lo) / (hi - lo)) * 160;
   return (
     <section className="np-sec" id="conta"><div className="np-wrap">
-      <header className="np-cab"><span className="np-rotulo"><b>IV</b> A Conta</span><h2>Teste uma decisão antes de assinar.</h2><p>Estes controles rodam o motor econômico do jogo, a partir dos dados oficiais do fim de 2026. Mexa e veja onde o país estaria em 24 meses.</p></header>
+      <header className="np-cab"><span className="np-rotulo"><b>IV</b> A Conta</span><Titulo t="Teste uma decisão *antes de assinar.*" /><p>Estes controles rodam o motor econômico do jogo, a partir dos dados oficiais do fim de 2026. Mexa e veja onde o país estaria em 24 meses.</p></header>
       <div className="np-conta">
         <div className="np-controles">
           <label><span>Gasto do governo <b>{pct(gasto)}</b></span><input type="range" min={0.85} max={1.25} step={0.05} value={gasto} onChange={(e) => setGasto(+e.target.value)} /></label>
@@ -303,8 +298,26 @@ function Contador({ ate }: { ate: number }) {
   return <b ref={ref}>{v}</b>;
 }
 
+/**
+ * Título com as palavras subindo uma a uma. `t` aceita "|" para quebra de linha e *asteriscos* para o
+ * trecho com brilho metálico. Leitores de tela recebem o texto inteiro pelo aria-label.
+ */
+function Titulo({ t, como: Como = 'h2' }: { t: string; como?: 'h1' | 'h2' }) {
+  let i = 0;
+  const limpo = t.replace(/[*|]/g, (c) => (c === '|' ? ' ' : ''));
+  return (
+    <Como className="np-tit" aria-label={limpo}>
+      {t.split('|').map((linha, l) => (
+        <span className="np-tit-linha" key={l} aria-hidden="true">
+          {linha.split(/(\*[^*]+\*)/).filter(Boolean).flatMap((parte) => { const metal = parte.startsWith('*'); return parte.replace(/\*/g, '').trim().split(/\s+/).map((w) => ({ w, metal })); }).map(({ w, metal }) => { const k = i++; return <span className="np-pal" key={k}><span className={metal ? 'np-metal' : undefined} style={{ ['--i' as string]: k }}>{w}</span>{' '}</span>; })}
+        </span>
+      ))}
+    </Como>
+  );
+}
+
 function Marca() {
-  return <span className="np-marca"><img src="/marca/nexium-prime.webp" alt="" width="34" height="34" /><span>NEX<i>PÚBLICA</i></span></span>;
+  return <span className="np-marca"><img src="/marca/nexium-prime.webp" alt="" width="34" height="34" /><span>Nex<i>pública</i></span></span>;
 }
 
 export default function LandingNex({ logado, links }: { logado: boolean; links: LinksLanding }) {
@@ -315,13 +328,14 @@ export default function LandingNex({ logado, links }: { logado: boolean; links: 
     const el = raiz.current; if (!el) return;
     const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     setVideo(!menosMovimento() && !conn?.saveData);
+    requestAnimationFrame(() => el.querySelector('.np-hero')?.classList.add('pronta'));
     const on = () => setSolida(scrollY > 40); on();
     addEventListener('scroll', on, { passive: true });
     let io: IntersectionObserver | undefined;
     if (!menosMovimento() && 'IntersectionObserver' in window) {
       el.classList.add('np-anima');
       io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('vis'); io!.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px' });
-      el.querySelectorAll('.np-sec h2, .np-sec .np-cab p, .np-sec .np-rotulo, .np-crises li, .np-obras li, .np-faq, .np-numeros li, .np-final h2').forEach((a) => io!.observe(a));
+      el.querySelectorAll('.np-sec .np-tit, .np-sec .np-tit + p, .np-sec .np-rotulo, .np-crises li, .np-obras li, .np-faq, .np-numeros li, .np-final .np-tit').forEach((a) => io!.observe(a));
     }
     return () => { removeEventListener('scroll', on); io?.disconnect(); };
   }, []);
@@ -342,7 +356,7 @@ export default function LandingNex({ logado, links }: { logado: boolean; links: 
         </div>
         <div className="np-wrap np-hero-in">
           <p className="np-sobre">Simulador da Presidência da República <span>2027 — 2030</span></p>
-          <h1>A caneta é sua.<br />A conta também.</h1>
+          <Titulo como="h1" t="A caneta é sua.|A conta *também.*" />
           <p className="np-hero-sub">Assuma o Planalto em janeiro de 2027. Negocie com o Congresso voto a voto, responda ao Banco Central, ao Supremo e a 27 governadores, e tente chegar a 2030 com o país de pé.</p>
           <div className="np-ctas"><a className="np-btn" href={cta.href}>{cta.t}{SETA}</a><a className="np-btn-linha" href="#plenario">Conhecer o jogo</a></div>
         </div>
@@ -358,23 +372,23 @@ export default function LandingNex({ logado, links }: { logado: boolean; links: 
         <Conta />
 
         <section className="np-sec np-sec-crises" id="imprevisto">
-          <div className="np-wrap"><header className="np-cab"><span className="np-rotulo"><b>V</b> O Imprevisto</span><h2>O mandato não espera o seu plano.</h2><p>Crises chegam no meio do mês, com opções que custam dinheiro, apoio ou as duas coisas. A resposta fica registrada e volta para cobrar.</p></header></div>
+          <div className="np-wrap"><header className="np-cab"><span className="np-rotulo"><b>V</b> O Imprevisto</span><Titulo t="O mandato *não espera* o seu plano." /><p>Crises chegam no meio do mês, com opções que custam dinheiro, apoio ou as duas coisas. A resposta fica registrada e volta para cobrar.</p></header></div>
           <ul className="np-crises">{CRISES.map(([img, t, d]) => <li key={img}><img src={`/arte/${img}.webp`} alt="" loading="lazy" /><div><h3>{t}</h3><p>{d}</p></div></li>)}</ul>
         </section>
 
         <section className="np-sec" id="obras"><div className="np-wrap np-duas">
-          <header className="np-cab"><span className="np-rotulo"><b>VI</b> Em obras</span><h2>O que está pronto e o que vem a seguir.</h2><p>O motor de simulação está completo e jogável. A NEXPÚBLICA está ganhando a camada visual, uma etapa por vez.</p></header>
+          <header className="np-cab"><span className="np-rotulo"><b>VI</b> Em obras</span><Titulo t="O que está pronto e *o que vem a seguir.*" /><p>O motor de simulação está completo e jogável. A NEXPÚBLICA está ganhando a camada visual, uma etapa por vez.</p></header>
           <ol className="np-obras">{OBRAS.map(([t, d, pronto]) => <li key={t} data-pronto={pronto}><span>{pronto ? 'No ar' : 'Em desenvolvimento'}</span><div><h3>{t}</h3><p>{d}</p></div></li>)}</ol>
         </div></section>
 
         <section className="np-sec" id="perguntas"><div className="np-wrap np-duas">
-          <header className="np-cab"><span className="np-rotulo"><b>VII</b> Perguntas</span><h2>Antes de subir a rampa.</h2></header>
+          <header className="np-cab"><span className="np-rotulo"><b>VII</b> Perguntas</span><Titulo t="Antes de subir *a rampa.*" /></header>
           <div className="np-faq">{FAQ.map(([q, r]) => <details key={q}><summary>{q}</summary><p>{r}</p></details>)}</div>
         </div></section>
 
         <section className="np-final">
           <img src="/arte/posse.webp" alt="" loading="lazy" />
-          <div className="np-wrap"><h2>Brasília espera<br />o seu nome.</h2><div className="np-ctas"><a className="np-btn" href={cta.href}>{cta.t}{SETA}</a>{!logado && <a className="np-btn-linha" href={links.entrar}>Já tenho conta</a>}</div></div>
+          <div className="np-wrap"><Titulo t="Brasília espera|*o seu nome.*" /><div className="np-ctas"><a className="np-btn" href={cta.href}>{cta.t}{SETA}</a>{!logado && <a className="np-btn-linha" href={links.entrar}>Já tenho conta</a>}</div></div>
         </section>
       </main>
 

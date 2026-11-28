@@ -1,5 +1,11 @@
 # Histórico do projeto
 
+## 2026-11-28 · Landing no padrão de letra da Nexium Prime
+- A pedido do dono, a landing deixou a Cinzel em caixa alta. Passa a seguir a regra do site da Nexium Prime (`nexium-prime-marketplace`, AGENTS.md): uma só família, Segoe UI Variable com os equivalentes do sistema (San Francisco no iPhone, Roboto no Android), sem fonte baixada, títulos em peso 700 com espaçamento negativo. Os pacotes `@fontsource` foram removidos.
+- Caixa alta só nos rótulos pequenos das seções. Menu, botões, títulos e legendas em caixa normal; botões com canto de 0.5rem e dourado chapado, como na loja.
+- Dourado ajustado para o tom champanhe da marca e gradiente metálico dourado-prata nos números.
+- Títulos animados: componente `Titulo` em `LandingNex.tsx` faz as palavras subirem uma a uma e aplica um brilho metálico que percorre o trecho marcado com asteriscos. O texto inteiro vai no `aria-label`; com menos movimento, nada se mexe.
+
 ## 2026-11-28 · Landing refeita na identidade Nexium Prime
 - A primeira versão (ciano e violeta, cartões arredondados) foi descartada a pedido do dono: parecia genérica. A nova usa preto e dourado da Nexium Prime, Cinzel nos títulos e Montserrat no texto (fontes servidas pelo próprio site via `@fontsource`), fios finos em vez de cartões e numeração romana.
 - Abertura com o vídeo do Congresso à noite (`public/arte/video/congresso.mp4`; imagem parada com menos movimento ou economia de dados) e faixa de manchetes simuladas.
