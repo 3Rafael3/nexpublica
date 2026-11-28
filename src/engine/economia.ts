@@ -1,5 +1,5 @@
 /**
- * Motor econômico do República.
+ * Motor econômico da NEXPÚBLICA.
  *
  * Modelo mensal, determinístico mais ruído controlado, com cinco blocos ligados entre si:
  *  1. Atividade: hiato do produto e PIB potencial (curva IS + acumulação de capital).

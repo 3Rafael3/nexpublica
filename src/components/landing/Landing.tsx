@@ -286,12 +286,12 @@ export default function Landing({ links, logado }: { links: LinksLanding; logado
   return (
     <div className="lp" ref={raiz}>
       <nav className={`lp-nav${solido ? ' solido' : ''}`}><div className="wrap">
-        <a className="logo" href="#topo"><Simbolo cor="#FFFFFF" faixa="#FFD514" />REPÚBLICA</a>
+        <a className="logo" href="#topo"><Simbolo cor="#FFFFFF" faixa="#FFD514" />NEXPÚBLICA</a>
         <div className="lp-menu"><a href="#como">Como funciona</a><a href="#economia">O país</a><a href="#personagens">Personagens</a><a href="#perguntas">Perguntas</a></div>
         <div className="acts">{logado ? <a className="lp-btn am sm" href={links.jogo}>Ir para o gabinete</a> : <><a className="lp-btn lin sm" href={links.entrar}>Entrar</a><a className="lp-btn am sm" href={links.cadastro}>Criar conta</a></>}</div>
         <button className="lp-menu-abrir" aria-label="Abrir menu do site" aria-expanded={menuAberto} aria-haspopup="dialog" onClick={()=>setMenuAberto(true)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button>
       </div></nav>
-      {menuAberto&&<Modal onFechar={()=>setMenuAberto(false)} rotulo="Menu do site" estreito><h2>Conheça o República</h2><div className="menu-site-movel">{[['como','Como funciona'],['economia','Economia'],['personagens','Personagens'],['congresso','Congresso'],['perguntas','Perguntas frequentes']].map(([id,n])=><a key={id} href={`#${id}`} onClick={()=>{setMenuAberto(false);requestAnimationFrame(()=>document.getElementById(id)?.scrollIntoView({block:'start',behavior:reduzMovimento()?'auto':'smooth'}));}}>{n}<span aria-hidden="true">→</span></a>)}</div><a className="btn gold wide" href={logado?links.jogo:links.cadastro}>{logado?'Ir para o gabinete':'Criar minha conta'}</a>{!logado&&<a className="btn ghost wide" href={links.entrar}>Já tenho conta · entrar</a>}</Modal>}
+      {menuAberto&&<Modal onFechar={()=>setMenuAberto(false)} rotulo="Menu do site" estreito><h2>Conheça a NEXPÚBLICA</h2><div className="menu-site-movel">{[['como','Como funciona'],['economia','Economia'],['personagens','Personagens'],['congresso','Congresso'],['perguntas','Perguntas frequentes']].map(([id,n])=><a key={id} href={`#${id}`} onClick={()=>{setMenuAberto(false);requestAnimationFrame(()=>document.getElementById(id)?.scrollIntoView({block:'start',behavior:reduzMovimento()?'auto':'smooth'}));}}>{n}<span aria-hidden="true">→</span></a>)}</div><a className="btn gold wide" href={logado?links.jogo:links.cadastro}>{logado?'Ir para o gabinete':'Criar minha conta'}</a>{!logado&&<a className="btn ghost wide" href={links.entrar}>Já tenho conta · entrar</a>}</Modal>}
 
       <header className="lp-hero" id="topo">
         <div ref={formas} style={{ position: 'absolute', inset: 0 }} aria-hidden="true"><div className="forma grade" /><div className="forma esfera" /><div className="forma losango" /></div>
@@ -305,7 +305,7 @@ export default function Landing({ links, logado }: { links: LinksLanding; logado
             <div className="lp-chamada"><div className="lp-avatar-grupo">{['lula', 'tarcisio', 'haddad'].map((id) => <img key={id} src={`/rostos/${id}.webp`} alt="" width="38" height="38" />)}</div><p>Política brasileira, personagens reais.<br /><b>O futuro é a sua simulação.</b></p></div>
           </div>
           <div className="lp-previa-mandato">
-            <div className="lp-janela-cab"><span><i /> REPÚBLICA</span><small>Exemplo de partida</small></div>
+            <div className="lp-janela-cab"><span><i /> NEXPÚBLICA</span><small>Exemplo de partida</small></div>
             <div className="lp-previa-capa"><img src="/arte/gabinete.webp" alt="Ilustração do gabinete presidencial, criada no OpenArt" width="800" height="450" fetchPriority="high" /><span>Seu lugar no Planalto.</span></div>
             <div className="lp-previa-corpo"><div className="between"><div><small>JANEIRO · 2027</small><h3>Bom dia, presidente.</h3></div><span className="lp-status">Mandato iniciado</span></div>
               <div className="lp-previa-kpis"><div><span>Aprovação</span><b>{f(base.op.aprov)}<small>%</small></b></div><div><span>Inflação</span><b>{f(base.econ.ipca)}<small>%</small></b></div><div><span>Congresso</span><b>594<small>parlamentares</small></b></div></div>
@@ -433,7 +433,7 @@ export default function Landing({ links, logado }: { links: LinksLanding; logado
             </div>
           </div>
           <div className="lp-cartao" data-rv="3">
-            <span className="logo" style={{ fontSize: 15, color: 'var(--tx)' }}><Simbolo cor="#0B1A12" faixa="#E2AC2E" />REPÚBLICA</span>
+            <span className="logo" style={{ fontSize: 15, color: 'var(--tx)' }}><Simbolo cor="#0B1A12" faixa="#E2AC2E" />NEXPÚBLICA</span>
             <b style={{ fontFamily: 'var(--display)', fontSize: 26, letterSpacing: '-.02em' }}>Tome posse</b>
             <a className="btn-google" href={links.cadastro}><GoogleG />Continuar com Google</a>
             <div className="ou" style={{ color: 'var(--tx2)' }}>ou</div>
@@ -467,12 +467,12 @@ export default function Landing({ links, logado }: { links: LinksLanding; logado
 
       <footer className="lp-rodape">
         <div className="wrap">
-          <div><span className="logo" style={{ color: '#fff' }}><Simbolo cor="#FFFFFF" faixa="#FFD514" />REPÚBLICA</span><p style={{ marginTop: 12, maxWidth: '36ch', lineHeight: 1.6 }}>Simulador da Presidência do Brasil. Sátira e simulação construídas sobre dados reais.</p></div>
+          <div><span className="logo" style={{ color: '#fff' }}><Simbolo cor="#FFFFFF" faixa="#FFD514" />NEXPÚBLICA</span><p style={{ marginTop: 12, maxWidth: '36ch', lineHeight: 1.6 }}>Simulador da Presidência do Brasil. Sátira e simulação construídas sobre dados reais.</p></div>
           <div><h4>O jogo</h4><a href="#como">Como se joga</a><a href="#economia">Economia</a><a href="#congresso">Congresso</a><a href="#crises">Crises</a></div>
           <div><h4>Mais</h4><a href="#personagens">Personagens</a><a href="#eleicoes">Calendário</a><a href="#campos">Campos políticos</a><a href="#dados">Dados oficiais</a></div>
           <div><h4>Conta</h4><a href={links.entrar}>Entrar</a><a href={links.cadastro}>Criar conta</a><a href="#perguntas">Perguntas</a></div>
         </div>
-        <div className="wrap base"><span>República · 2026</span><span>Partidos, bancadas e políticos são reais; os acontecimentos e as falas do jogo são simulação.</span></div>
+        <div className="wrap base"><span>NEXPÚBLICA · uma produção Nexium Prime · 2026</span><span>Partidos, bancadas e políticos são reais; os acontecimentos e as falas do jogo são simulação.</span></div>
       </footer>
     </div>
   );

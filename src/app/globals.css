@@ -1,4 +1,4 @@
-/* República — tokens da marca. Escuro nativo; claro somente por escolha explícita em [data-theme="light"]. */
+/* NEXPÚBLICA — tokens da marca. Escuro nativo; claro somente por escolha explícita em [data-theme="light"]. */
 :root {
   --bg: #061310; --bg2: #0A1B17; --panel: #0E231E; --panel2: #143029; --line: rgba(226, 240, 232, .11); --line2: rgba(226, 240, 232, .2);
   --ink: #E8F1EB; --muted: #8FA59B; --dim: #6B8177;

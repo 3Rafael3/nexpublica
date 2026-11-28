@@ -1,8 +1,8 @@
 {
-  "name": "republica",
+  "name": "nexpublica",
   "version": "0.2.0",
   "private": true,
-  "description": "República — simulador da Presidência do Brasil",
+  "description": "NEXPÚBLICA — simulador da Presidência do Brasil, por Nexium Prime",
   "engines": {
     "node": ">=20"
   },

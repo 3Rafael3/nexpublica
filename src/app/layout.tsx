@@ -3,7 +3,7 @@ import './globals.css';
 import ExperienciaMobile from '@/components/ui/ExperienciaMobile';
 
 export const metadata: Metadata = {
-  title: { default: 'República — Simulador da Presidência do Brasil', template: '%s · República' },
+  title: { default: 'NEXPÚBLICA — Simulador da Presidência do Brasil', template: '%s · NEXPÚBLICA' },
   description: 'Governe o Brasil de 2027 a 2030: economia calibrada com dados oficiais, 513 deputados e 81 senadores que votam um a um, crises e eleições.',
   icons: { icon: '/icon.svg' },
 };

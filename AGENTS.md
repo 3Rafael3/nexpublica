@@ -1,12 +1,14 @@
 # AGENTS.md — guia para qualquer IA (ou pessoa) que for mexer neste projeto
 
-Este arquivo é a **fonte única de verdade** sobre como trabalhar no República. `CLAUDE.md`, `GEMINI.md`,
+Este arquivo é a **fonte única de verdade** sobre como trabalhar na NEXPÚBLICA. `CLAUDE.md`, `GEMINI.md`,
 `.github/copilot-instructions.md` e `.cursor/rules/` só apontam para cá. Se mudar uma regra, mude **aqui**.
 
 ## 1. O que é
 
 Simulador da Presidência do Brasil (2027–2030), em português. Next.js 14 (App Router) + Supabase (login, banco com
-RLS) + um motor de simulação em TypeScript puro, com testes. Publicado na Vercel: https://republica-mu.vercel.app
+RLS) + um motor de simulação em TypeScript puro, com testes. A NEXPÚBLICA (Nexium Prime) nasceu do República
+(`3Rafael3/republica`, que continua publicado em https://republica-mu.vercel.app) e evolui para uma versão 3D.
+Vercel e Supabase próprios da NEXPÚBLICA ainda serão criados (ver seção 9).
 
 Antes de mudar qualquer coisa, leia também o `README.md` (o que o jogo faz) e o `HISTORICO.md` (o que já foi feito e por quê).
 
@@ -129,14 +131,17 @@ O jogo usa pessoas e instituições reais. Regras:
 
 | Serviço | O quê | Observação |
 |---|---|---|
-| GitHub | `3Rafael3/republica` (privado) | `main` = produção |
-| Vercel | projeto `republica` (time `3rafael3s-projects`) | push na `main` publica; outras branches viram prévia |
-| Supabase | projeto `republica`, ref `gujpujgkbsqicjzznvnp`, São Paulo | login + tabelas com RLS; migrações em `supabase/migrations` |
+| GitHub | `3Rafael3/nexpublica` (privado) | `main` = produção |
+| Vercel | projeto `nexpublica` (**a criar**) | quando ligado: push na `main` publica; outras branches viram prévia |
+| Supabase | projeto `nexpublica` (**a criar**, região São Paulo) | login + tabelas com RLS; aplicar todas as migrações de `supabase/migrations` em ordem |
+
+O projeto Supabase `republica` (ref `gujpujgkbsqicjzznvnp`) pertence ao República: **não aplique migrações da
+NEXPÚBLICA nele**.
 | OpenArt | conta do dono | imagens e vídeos; ver `docs/ARTE.md` |
 
 Variáveis de ambiente (ver `.env.example`): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
 `NEXT_PUBLIC_SITE_URL` (opcional; sem ela o site usa o próprio endereço), `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (opcional).
-Já estão configuradas na Vercel. Para rodar com login local, copie os valores do painel do Supabase para `.env.local`.
+Configure-as no projeto `nexpublica` da Vercel quando ele existir. Para rodar com login local, copie os valores do painel do Supabase para `.env.local`.
 
 Mudança no banco: crie `supabase/migrations/000N_nome.sql`, aplique no projeto (SQL Editor ou CLI) e mantenha RLS em toda tabela nova.
 

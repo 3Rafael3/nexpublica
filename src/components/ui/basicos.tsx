@@ -19,9 +19,9 @@ export function Simbolo({ className, style, cor = 'var(--ink)', faixa = 'var(--o
 
 export function Logo({ href = '/', curto }: { href?: string; curto?: boolean }) {
   return (
-    <a className="logo" href={href} aria-label="República — início">
+    <a className="logo" href={href} aria-label="NEXPÚBLICA — início">
       <Simbolo />
-      <span className={curto ? 'lg-t' : undefined}>REPÚBLICA</span>
+      <span className={curto ? 'lg-t' : undefined}>NEXPÚBLICA</span>
     </a>
   );
 }

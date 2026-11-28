@@ -33,7 +33,7 @@ function Moldura({ titulo, sub, children, rodape, previa }: { titulo: string; su
   return (
     <main className="br auth2">
       <aside className="auth2-marca">
-        <a className="logo" href={inicio} style={{ color: '#fff' }}><Simbolo cor="#FFFFFF" faixa="#FFD514" />REPÚBLICA</a>
+        <a className="logo" href={inicio} style={{ color: '#fff' }}><Simbolo cor="#FFFFFF" faixa="#FFD514" />NEXPÚBLICA</a>
         <div className="stack" style={{ gap: 18 }}>
           <h2>O Brasil está em suas mãos.</h2>
           <div className="stack lista-marca" style={{ gap: 10 }}>

@@ -1,4 +1,9 @@
-# República — Simulador da Presidência do Brasil
+# NEXPÚBLICA — Simulador da Presidência do Brasil
+
+Uma produção **Nexium Prime**. A NEXPÚBLICA parte do código completo do **República** (`3Rafael3/republica`, mantido
+no ar separadamente) e evolui para uma versão em 3D: plenário com os 513 deputados votando ao vivo, mapa holográfico
+dos 27 estados, gabinete futurista e o assessor NEX. As seções abaixo descrevem a base herdada; trechos sobre o
+projeto Supabase `republica` e o endereço `republica-mu.vercel.app` valem para o República, não para esta cópia.
 
 A versão oficial inclui ciclo narrativo mensal e gabinete generativo com IA, ativados em produção em 4/11/2026. A expansão do pacote acrescenta uma Central com Justiça, Social, Diário, Ministros, Cartas, legado, metas e experiências de memória. Consulte [a integração e seus limites](docs/INTEGRACAO-PACOTE.md). As novas mídias OpenArt ainda aguardam importação; não foram apresentadas como publicadas.
 
