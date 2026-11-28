@@ -1,13 +1,14 @@
 /* NEXPÚBLICA — tokens da marca. Escuro nativo; claro somente por escolha explícita em [data-theme="light"]. */
 :root {
-  --bg: #061310; --bg2: #0A1B17; --panel: #0E231E; --panel2: #143029; --line: rgba(226, 240, 232, .11); --line2: rgba(226, 240, 232, .2);
-  --ink: #E8F1EB; --muted: #8FA59B; --dim: #6B8177;
-  --ouro: #F2C14E; --ouro-ink: #1B1404; --ouro-txt: #F2C14E; --verde: #2FD483; --azul: #6E96FF; --red: #FF5E54;
-  --sim: #2FD483; --nao: #FF5E54; --abst: #F2C14E; --vazio: #1E3832; --marfim: #F1EDE3; --mata: #0B3D2E;
+  /* Padrão Nexium Prime: preto neutro, dourado champanhe e prata (ver nexium-prime-marketplace/src/styles.css). */
+  --bg: #0B0B0D; --bg2: #101011; --panel: #151515; --panel2: #1E1E1D; --line: rgba(240, 238, 232, .1); --line2: rgba(240, 238, 232, .2);
+  --ink: #EEEDE8; --muted: #A9A8A3; --dim: #7F7E7A;
+  --ouro: #D6B26E; --ouro-ink: #17140D; --ouro-txt: #D6B26E; --prata: #CFD0CD; --verde: #4FD18B; --azul: #7DA2FF; --red: #FF5E54;
+  --sim: #4FD18B; --nao: #FF5E54; --abst: #D6B26E; --vazio: #2A2926; --marfim: #F1EDE3; --mata: #1A1610;
   --sombra: 0 30px 80px -30px rgba(0, 0, 0, .7);
-  --display: "Unbounded", "Arial Black", system-ui, sans-serif;
-  --body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --number: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "Segoe UI Variable Display", "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, "Helvetica Neue", Roboto, Arial, sans-serif;
+  --body: "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, "Helvetica Neue", Roboto, Arial, sans-serif;
+  --number: var(--body);
   --mono: var(--number); /* Compatibilidade com gráficos e componentes existentes. */
   color-scheme: dark;
 }
@@ -2269,3 +2270,21 @@ html[data-efeitos="reduzidos"] .tutorial-passo,html[data-efeitos="reduzidos"] .c
 .np-anima .np-hero.pronta .np-hero-sub { transition-delay: .5s } .np-anima .np-hero.pronta .np-ctas { transition-delay: .7s }
 @media (prefers-reduced-motion: reduce) { .np-ticker ul, .np-rolar span, .np-cursor, .np-metal { animation: none } .np-btn, .np-crises img { transition: none } .np-papel[data-pronto="true"] .np-carimbo { animation: none; transform: rotate(-12deg); opacity: .82 } }
 body:has(.np) .atalho-topo { display: none }
+
+/* ===== Jogo no padrão Nexium Prime: uma só família de letra, títulos em peso 700, dourado sobre preto ===== */
+h1, h2, h3 { font-weight: 700; letter-spacing: -.035em }
+h3 { letter-spacing: -.02em }
+.logo { font-weight: 700; font-size: 19px; letter-spacing: -.03em; color: var(--ouro) }
+.logo img { width: 28px; height: 28px; flex: none }
+.logo .lg-pub { color: var(--ink) }
+.lbl { letter-spacing: .08em }
+.btn { border-radius: .5rem; font-weight: 650 }
+.aurora::before { background: radial-gradient(circle, var(--ouro), transparent 65%); opacity: .1 }
+.aurora::after { background: radial-gradient(circle, var(--prata), transparent 65%); opacity: .06 }
+/* Login e cadastro: a foto do Planalto no lugar da bandeira, e os campos em preto e dourado. */
+:root:not([data-theme="light"]) .br.auth2 { --br-bg: var(--bg); --br-bg2: var(--bg2); --br-card: var(--panel); --br-ink: var(--ink); --br-muted: var(--muted); --br-line: var(--line); --br-line2: var(--line2); --br-verde: var(--ouro); --br-azul: var(--ouro); --br-amarelo: var(--ouro); --br-amarelo-ink: var(--ouro-ink) }
+.auth2-marca { background: linear-gradient(180deg, rgba(11, 11, 13, .82), rgba(11, 11, 13, .35) 45%, rgba(11, 11, 13, .9)), url(/arte/posse.webp) center / cover no-repeat }
+.auth2-marca::after, .auth2-marca .globo { display: none }
+.auth2-marca h2 { font-weight: 700; letter-spacing: -.04em; font-size: clamp(30px, 3.6vw, 48px) }
+.auth2-box h1 { font-weight: 700; letter-spacing: -.035em }
+.auth2 .logo { color: var(--ouro) !important } .auth2 .logo .lg-pub { color: #fff }

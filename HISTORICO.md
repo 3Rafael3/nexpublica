@@ -1,5 +1,13 @@
 # Histórico do projeto
 
+## 2026-11-28 · Jogo na identidade Nexium Prime
+- As telas do jogo deixaram o verde-noite e as fontes Unbounded/Instrument Sans. Os tokens escuros em `:root` passaram para preto neutro, dourado champanhe e prata, e `--display`/`--body` para Segoe UI e equivalentes do sistema. O link do Google Fonts saiu do `layout.tsx`: o site não baixa mais nenhuma fonte.
+- `Simbolo` agora é o monograma NP; o logotipo virou "Nexpública" em caixa normal. Ícone do site em `public/icon.png`.
+- Mapa de aprovação por estado em escala dourada (antes usava a cor do partido do presidente e ficava todo vermelho). O mapa eleitoral mantém as cores partidárias.
+- Login e cadastro: a bandeira em verde, amarelo e azul deu lugar à foto do Planalto com véu escuro; campos e botões em preto e dourado.
+- Só aparência: motor, regras, saves e textos não mudaram. O tema claro continua existindo e não foi redesenhado nesta entrega.
+- AGENTS.md, seção 8, atualizado com o novo padrão.
+
 ## 2026-11-28 · Landing no padrão de letra da Nexium Prime
 - A pedido do dono, a landing deixou a Cinzel em caixa alta. Passa a seguir a regra do site da Nexium Prime (`nexium-prime-marketplace`, AGENTS.md): uma só família, Segoe UI Variable com os equivalentes do sistema (San Francisco no iPhone, Roboto no Android), sem fonte baixada, títulos em peso 700 com espaçamento negativo. Os pacotes `@fontsource` foram removidos.
 - Caixa alta só nos rótulos pequenos das seções. Menu, botões, títulos e legendas em caixa normal; botões com canto de 0.5rem e dourado chapado, como na loja.

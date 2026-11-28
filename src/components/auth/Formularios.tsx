@@ -33,11 +33,11 @@ function Moldura({ titulo, sub, children, rodape, previa }: { titulo: string; su
   return (
     <main className="br auth2">
       <aside className="auth2-marca">
-        <a className="logo" href={inicio} style={{ color: '#fff' }}><Simbolo cor="#FFFFFF" faixa="#FFD514" />NEXPÚBLICA</a>
+        <a className="logo" href={inicio} style={{ color: '#fff' }}><Simbolo /><span>Nex<span className="lg-pub">pública</span></span></a>
         <div className="stack" style={{ gap: 18 }}>
           <h2>O Brasil está em suas mãos.</h2>
           <div className="stack lista-marca" style={{ gap: 10 }}>
-            {BENEFICIOS.map((b) => <div key={b} className="row" style={{ flexWrap: 'nowrap', alignItems: 'flex-start', gap: 10, fontSize: 15 }}><span style={{ width: 10, height: 10, marginTop: 7, flex: 'none', background: '#FFD514', transform: 'rotate(45deg)' }} />{b}</div>)}
+            {BENEFICIOS.map((b) => <div key={b} className="row" style={{ flexWrap: 'nowrap', alignItems: 'flex-start', gap: 10, fontSize: 15 }}><span style={{ width: 10, height: 10, marginTop: 7, flex: 'none', background: 'var(--ouro)', transform: 'rotate(45deg)' }} />{b}</div>)}
           </div>
         </div>
         <span className="lista-marca" style={{ fontSize: 13, opacity: 0.8 }}>Simulador da Presidência · 2027–2030</span>

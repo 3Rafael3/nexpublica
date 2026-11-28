@@ -119,8 +119,12 @@ O jogo usa pessoas e instituições reais. Regras:
 
 ## 8. Design
 
-- Estilo **Brasília modernista**: verde-noite, dourado, vidro fosco, curvas de cúpula. Fontes: Unbounded (títulos),
-  Instrument Sans (texto e números, com algarismos tabulares nos indicadores). Tokens de cor em `:root` no topo de `globals.css`, com tema claro.
+- Estilo **Nexium Prime**: preto neutro, dourado champanhe e prata, o mesmo padrão da loja (`3Rafael3/nexium-prime-marketplace`).
+  Uma só família de letra: Segoe UI Variable com os equivalentes do sistema, por `--display` e `--body`. **Não carregue
+  fontes da web** nem acrescente outra família. Títulos em peso 700 com espaçamento negativo; caixa alta só em rótulos
+  pequenos (`.lbl`). Tokens em `:root` no topo de `globals.css`; o bloco "Jogo no padrão Nexium Prime", no fim, manda.
+  O símbolo é o monograma NP (`public/marca/nexium-prime.webp`, componente `Simbolo`).
+- Cores de partido continuam valendo onde significam partido (mapa eleitoral, bancadas). Aprovação usa a escala dourada.
 - Celular primeiro: confira em **320px, 390px e computador**. Menu do celular = doca com a cúpula (encerrar o mês).
 - **Legibilidade**: nada de reticências cortando rótulo (quebre linha); texto sobre foto sempre com véu e sombra;
   rode `npm run auditar` depois de mexer em tela.

@@ -2,26 +2,17 @@
 import { useEffect, useRef, useState } from 'react';
 import {travarFundoDoDialogo} from './rolagemDialogo';
 
-/** Símbolo da República: torres do Congresso, cúpula e faixa presidencial formando um R. */
-export function Simbolo({ className, style, cor = 'var(--ink)', faixa = 'var(--ouro)', titulo }: { className?: string; style?: React.CSSProperties; cor?: string; faixa?: string; titulo?: string }) {
-  return (
-    <svg viewBox="28 8 148 184" className={className} style={style} role={titulo ? 'img' : undefined} aria-label={titulo} aria-hidden={titulo ? undefined : true}>
-      <g fill={cor}>
-        <rect x="40" y="20" width="22" height="160" />
-        <rect x="70" y="20" width="22" height="160" />
-        <rect x="62" y="96" width="8" height="8" />
-        <path d="M92 20 A50 50 0 0 1 92 120 L92 96 A26 26 0 0 0 92 44 Z" />
-      </g>
-      <polygon points="100,108 128,108 164,180 136,180" fill={faixa} />
-    </svg>
-  );
+/** Símbolo da marca: o monograma dourado da Nexium Prime. `cor` e `faixa` ficaram só por compatibilidade. */
+export function Simbolo({ className, style, titulo }: { className?: string; style?: React.CSSProperties; cor?: string; faixa?: string; titulo?: string }) {
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src="/marca/nexium-prime.webp" alt={titulo ?? ''} aria-hidden={titulo ? undefined : true} className={className} style={style} width={28} height={28} />;
 }
 
 export function Logo({ href = '/', curto }: { href?: string; curto?: boolean }) {
   return (
     <a className="logo" href={href} aria-label="NEXPÚBLICA — início">
       <Simbolo />
-      <span className={curto ? 'lg-t' : undefined}>NEXPÚBLICA</span>
+      <span className={curto ? 'lg-t' : undefined}>Nex<span className="lg-pub">pública</span></span>
     </a>
   );
 }

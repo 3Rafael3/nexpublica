@@ -721,7 +721,7 @@ function Posse({ nomePadrao, onPosse, onVoltar }: { nomePadrao: string; onPosse:
         <div className="cena-fundo" aria-hidden="true" />
         <FundoVideo src="/arte/video/posse.mp4" poster="/arte/posse.webp" />
         <div className="cena-txt">
-        <Simbolo style={{ width: 44, height: 55 }} titulo="Símbolo da República" />
+        <Simbolo style={{ width: 52, height: 52 }} titulo="Nexium Prime" />
         <div style={{ height: 10 }} />
         <span className="eyebrow">Posse · {ELEICAO_2026.posse}</span>
         <h1 style={{ marginTop: 12 }}>Monte o seu governo.</h1>
