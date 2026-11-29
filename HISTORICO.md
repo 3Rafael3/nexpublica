@@ -1,5 +1,11 @@
 # Histórico do projeto
 
+## 2026-11-29 · Painel de comando na tela Agora
+- Direção escolhida pelo dono: "painel de comando premium", para o jogo deixar de parecer site e ganhar impacto visual.
+- `jogo/PainelComando.tsx` substitui o cabeçalho da rodada (`ComecoRodada`, removido): faixa de cena com o gabinete, o mês em letra grande, ação principal (Decidir agora ou Encerrar o mês), linha do tempo dos 48 meses com a eleição marcada; seis medidores (aprovação, inflação com aviso de fora da meta, PIB, desemprego, Selic, dólar) com variação no mês e gráfico do histórico desde a posse; NEX ao lado; régua da Câmara com as linhas de 257 e 308; cinco comandos do mês.
+- Todos os números vêm de `s.hist`, `s.op` e `previsao()`; nada é calculado à parte. A aprovação mostra o valor de agora, que pode ter mudado depois do último fechamento.
+- Topo do jogo como barra de instrumentos (vidro escuro, fio dourado). Conferido em 1440px e 390px.
+
 ## 2026-11-29 · Modo visitante
 - Nova rota pública `/jogar`: o jogo completo sem conta, salvando só no navegador (mesma persistência local do `/dev/jogo`, que continua só em desenvolvimento). Gabinete com IA e capítulos narrativos seguem exigindo login e avisam isso.
 - Enquanto o Supabase não estiver configurado, os botões da landing levam ao modo visitante em vez do cadastro.

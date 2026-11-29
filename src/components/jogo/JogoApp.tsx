@@ -9,7 +9,8 @@ import AgendaViva from './AgendaViva';
 import TutorialJogavel from './TutorialJogavel';
 import {orientarTutorial} from '@/engine/tutorial';
 import type {DestinoAgenda} from '@/engine/agenda-jogavel';
-import {ComecoRodada,MesaGoverno,ResumoRodada} from './JogarSimples';
+import {MesaGoverno,ResumoRodada} from './JogarSimples';
+import {PainelComando} from './PainelComando';
 import {secaoPrincipal} from '@/lib/navegacao';
 import {guardarRelato,type PaginaCentral,type PedidoRelato} from '@/engine/experiencias';
 import {useNavegacaoMandato} from '@/components/ui/useNavegacaoMandato';
@@ -514,7 +515,7 @@ export default function JogoApp({ usuario, mandatos, local,secaoInicial }: { usu
         {tab!=='gabinete'&&tab!=='governo'&&<button className="btn ghost sm voltar-governo" onClick={()=>irTab(tab==='pais'?'gabinete':'governo')}>← {tab==='pais'?'Voltar ao Agora':'Voltar ao Governo'}</button>}
         {tab==='governo'&&<MesaGoverno s={s} onIr={irTab} onEscrever={()=>setTab('gabinete','assessoria-presidencial')} onExperiencia={p=>{setPaginaCentro(p);irTab('central');}}/>}
         {tab==='gabinete'&&<>
-          <ComecoRodada s={s} area={areaGabinete} onArea={setAreaGabinete} onIr={irTab}/>
+          <PainelComando s={s} area={areaGabinete} onArea={setAreaGabinete} onIr={irTab} onEncerrar={pedirFechamento}/>
           <TutorialJogavel s={s} onIniciar={()=>atualiza(orientarTutorial(s,'iniciar'))} onPular={()=>atualiza(orientarTutorial(s,'pular'))} onAcao={etapa=>{
             if(etapa==='decidir'){setAreaGabinete('agora');navegacao.ir('gabinete','decisao-crise');}
             if(etapa==='propor'){atualiza(orientarTutorial(s,'propostas'));setTab('gabinete','assessoria-presidencial');}
