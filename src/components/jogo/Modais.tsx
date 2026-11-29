@@ -3,6 +3,7 @@ import Consequencias from './Consequencias';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Hemiciclo, Modal } from '@/components/ui/basicos';
 import { PlenarioVotacao } from '@/components/ui/PlenarioVotacao';
+import { ChuvaDourada } from '@/components/ui/ChuvaDourada';
 import { Caricatura } from '@/components/ui/Caricatura';
 import {menosMovimento} from '@/components/ui/anima';
 import FundoVideo from '@/components/ui/FundoVideo';
@@ -17,7 +18,7 @@ import type { Indicacao } from '@/engine/instituicoes';
 import { AREAS, GRUPOS, INSTR, M, MEDIDAS, P, type GrupoId, type Instrumento } from '@/engine/dados';
 import { DESPESAS, NOME_DESPESA, NOME_RECEITA, RECEITAS, type DespesaId, type ReceitaId } from '@/engine/economia';
 import { montarPropria, type ConfigPropria } from '@/engine/propria';
-import { probSim, type ResultadoVotacao } from '@/engine/congresso';
+import { CONTRA_GOVERNO, probSim, type ResultadoVotacao } from '@/engine/congresso';
 
 const sinal = (n: number, d = 2) => `${n > 0 ? '+' : n < 0 ? '−' : '±'}${f(Math.abs(n), d)}`;
 const cor = (n: number, bom: 1 | -1) => (Math.abs(n) < 0.01 ? 'muted' : n * bom > 0 ? 'up' : 'down');
@@ -255,6 +256,7 @@ function ContagemVotacao({ s, titulo, sub, t, r, nomeEtapa, passo, total, ultima
       <div className="tip">{tip || (fim ? (secreto ? 'Votação secreta: os votos individuais não são divulgados.' : `Toque num${casa === 'camara' ? ' deputado' : ' senador'} para ver o voto.`) : `Faltam ${N - idx} ${casa === 'camara' ? 'deputados' : 'senadores'}.`)}</div>
       <p className="dim" style={{ fontSize: 12 }}>Votos simulados pelo jogo. Não representam votos, declarações ou compromissos reais dos parlamentares.</p>
       {fim && !ultima && <div className={`resultado resultado-etapa ${r.aprovada ? 'ok' : 'no'}`}>{r.aprovada ? 'Aprovada nesta etapa' : 'Rejeitada nesta etapa'} · {r.sim} sim / {r.nao} não</div>}
+      {fim && ultima && r.aprovada && !CONTRA_GOVERNO.includes(t.tipo) && <ChuvaDourada />}
       {fim && ultima && (
         <>
           <div className="etapas">{t.etapas.map((e, i) => (

@@ -2250,6 +2250,8 @@ html[data-efeitos="reduzidos"] .tutorial-passo,html[data-efeitos="reduzidos"] .c
 
 .np-rodape { border-top: 1px solid var(--np-linha); padding: 50px 0 calc(36px + env(safe-area-inset-bottom, 0px)) }
 .np-rodape-topo { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; align-items: center } .np-rodape-topo p { font-size: 13.5px; letter-spacing: 0; color: var(--np-tx3) } .np-rodape-topo b { color: var(--np-ouro); font-weight: 600 }
+.np-producao { display: flex; align-items: center; gap: 10px }
+.np-marca svg { width: 30px; height: 30px; flex: none } .np-papel header svg { width: 34px; height: 34px; color: #231b0e }
 .np-rodape nav { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 30px; font-size: 13.5px; letter-spacing: 0; color: var(--np-tx2) } .np-rodape nav a { min-height: 36px; display: inline-flex; align-items: center } .np-rodape nav a:hover { color: var(--np-ouro3) }
 .np-legal { margin-top: 26px; color: var(--np-tx3); font-size: 12.5px; max-width: 80ch }
 
@@ -2275,7 +2277,7 @@ body:has(.np) .atalho-topo { display: none }
 h1, h2, h3 { font-weight: 700; letter-spacing: -.035em }
 h3 { letter-spacing: -.02em }
 .logo { font-weight: 700; font-size: 19px; letter-spacing: -.03em; color: var(--ouro) }
-.logo img { width: 28px; height: 28px; flex: none }
+.logo svg, .br-nav .logo svg { width: 28px; height: 28px; flex: none }
 .logo .lg-pub { color: var(--ink) }
 .lbl { letter-spacing: .08em }
 .btn { border-radius: .5rem; font-weight: 650 }
@@ -2288,3 +2290,47 @@ h3 { letter-spacing: -.02em }
 .auth2-marca h2 { font-weight: 700; letter-spacing: -.04em; font-size: clamp(30px, 3.6vw, 48px) }
 .auth2-box h1 { font-weight: 700; letter-spacing: -.035em }
 .auth2 .logo { color: var(--ouro) !important } .auth2 .logo .lg-pub { color: #fff }
+
+/* ===== Polimento: elegante e sério, com pequenos momentos de graça ===== */
+/* Símbolo: as orelhas mexem e a faixa desliza quando se passa por cima; na chegada, a faixa se desenha. */
+.simbolo { overflow: visible }
+.simbolo .sb-orelha { transform-box: fill-box; transform-origin: 50% 100%; transition: transform .45s var(--mola, cubic-bezier(.2, .9, .25, 1.15)) }
+.simbolo .sb-faixa { clip-path: inset(0 0 0 0); animation: sb-faixa .9s cubic-bezier(.2, .8, .2, 1) .15s backwards }
+@keyframes sb-faixa { from { clip-path: inset(0 100% 100% 0) } }
+:is(a, button, .logo, .np-marca):hover .simbolo .sb-esq { transform: rotate(-7deg) scaleY(1.05) }
+:is(a, button, .logo, .np-marca):hover .simbolo .sb-dir { transform: rotate(7deg) scaleY(1.05) }
+
+/* Fundo: grão fino e vinheta, para o preto não ficar chapado. */
+body::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .5; mix-blend-mode: soft-light; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E") }
+body:has(.np)::after { display: none }
+
+/* Cartões: fio dourado no alto, sombra macia e um leve erguer ao passar o cursor. */
+.card { border-radius: 14px; box-shadow: 0 1px 0 rgba(255, 255, 255, .03) inset, 0 18px 40px -30px #000 }
+.card::before { background: linear-gradient(160deg, color-mix(in srgb, var(--ouro) 34%, transparent), transparent 30%, transparent 75%, color-mix(in srgb, var(--prata) 16%, transparent)) }
+@media (hover: hover) { .card:hover { border-color: color-mix(in srgb, var(--ouro) 26%, var(--line)) } }
+.card h2 { letter-spacing: -.03em }
+
+/* Botões: brilho que atravessa o dourado, mola ao apertar. */
+.btn { position: relative; overflow: hidden; transition: transform .25s var(--mola, ease), filter .2s, border-color .2s, background .2s }
+.btn.gold { background: linear-gradient(180deg, #E4C689, var(--ouro) 55%, #BF9A56); box-shadow: 0 1px 0 rgba(255, 255, 255, .35) inset, 0 10px 24px -14px color-mix(in srgb, var(--ouro) 80%, transparent) }
+.btn.gold::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, .55) 50%, transparent 65%); transform: translateX(-120%); pointer-events: none }
+@media (hover: hover) { .btn.gold:not(:disabled):hover::after { transform: translateX(120%); transition: transform .7s cubic-bezier(.2, .7, .2, 1) } .btn:not(:disabled):hover { transform: translateY(-1px) } .btn.ghost:hover { border-color: var(--ouro); color: var(--ouro) } }
+.btn:not(:disabled):active { transform: translateY(1px) scale(.985); transition-duration: .08s }
+.btn:disabled::after { display: none }
+
+/* Detalhes: foco, seleção, barras de rolagem, etiquetas e campos. */
+:focus-visible { outline: 2px solid var(--ouro); outline-offset: 3px; border-radius: 6px }
+::selection { background: color-mix(in srgb, var(--ouro) 45%, transparent); color: #fff }
+* { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ouro) 45%, transparent) transparent }
+.pill { letter-spacing: .06em; border: 1px solid color-mix(in srgb, currentColor 22%, transparent) }
+input:not([type=range]):not([type=checkbox]):not([type=radio]), select, textarea { transition: border-color .2s, box-shadow .2s }
+input:not([type=range]):not([type=checkbox]):not([type=radio]):focus, select:focus, textarea:focus { border-color: var(--ouro); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ouro) 18%, transparent); outline: none }
+.num { letter-spacing: -.03em }
+
+/* Comemoração da votação vencida. */
+.chuva-dourada { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 5; border-radius: inherit }
+.chuva-dourada i { position: absolute; top: -24px; border-radius: 1px; background: linear-gradient(160deg, #F3DFAE, var(--ouro) 60%, #9C7A3E); opacity: 0; animation: chuva var(--dur) cubic-bezier(.3, .2, .6, 1) var(--atraso) 1 forwards }
+.chuva-dourada i.prata { background: linear-gradient(160deg, #fff, var(--prata)) }
+@keyframes chuva { 0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(0) } 8% { opacity: 1 } 80% { opacity: 1 } 100% { opacity: 0; transform: translate3d(var(--desvio), 78vh, 0) rotate(var(--giro)) } }
+@media (prefers-reduced-motion: reduce) { .simbolo .sb-faixa { animation: none } .btn, .simbolo .sb-orelha { transition: none } }
+.modal-conteudo { position: relative }

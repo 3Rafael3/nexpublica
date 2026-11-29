@@ -9,6 +9,7 @@
 import dynamic from 'next/dynamic';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { menosMovimento } from '@/components/ui/anima';
+import { Simbolo } from '@/components/ui/basicos';
 import { PARTIDOS } from '@/engine/dados';
 import { SIGLAS_UF, UF_DADOS } from '@/engine/eleicao';
 import { dadosTerritoriais } from '@/engine/territorio';
@@ -200,7 +201,7 @@ function Despacho() {
         <ul className="np-regras"><li>Decreto não cria despesa nem tributo.</li><li>Imposto novo exige lei complementar.</li><li>Em ano eleitoral, ampliar benefício é vedado.</li></ul>
       </div>
       <figure className="np-papel" ref={ref} data-pronto={pronto}>
-        <header><img src="/marca/nexium-prime.webp" alt="" width="34" height="34" /><div><b>Presidência da República</b><span>Despacho do Presidente · exemplo</span></div><time>Brasília, 4 de março de 2027</time></header>
+        <header><Simbolo mono /><div><b>Presidência da República</b><span>Despacho do Presidente · exemplo</span></div><time>Brasília, 4 de março de 2027</time></header>
         <blockquote aria-label={TEXTO_DESPACHO}><span aria-hidden="true">{TEXTO_DESPACHO.slice(0, n)}</span><i className="np-cursor" aria-hidden="true" /></blockquote>
         <dl>{TRAMITE.map(([a, b], i) => <div key={a} style={{ ['--i' as string]: i }}><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
         <div className="np-carimbo" aria-hidden="true">Protocolado</div>
@@ -317,7 +318,7 @@ function Titulo({ t, como: Como = 'h2' }: { t: string; como?: 'h1' | 'h2' }) {
 }
 
 function Marca() {
-  return <span className="np-marca"><img src="/marca/nexium-prime.webp" alt="" width="34" height="34" /><span>Nex<i>pública</i></span></span>;
+  return <span className="np-marca"><Simbolo /><span>Nex<i>pública</i></span></span>;
 }
 
 export default function LandingNex({ logado, links }: { logado: boolean; links: LinksLanding }) {
@@ -393,7 +394,7 @@ export default function LandingNex({ logado, links }: { logado: boolean; links: 
       </main>
 
       <footer className="np-rodape"><div className="np-wrap">
-        <div className="np-rodape-topo"><Marca /><p>Uma produção <b>Nexium Prime</b></p></div>
+        <div className="np-rodape-topo"><Marca /><p className="np-producao"><img src="/marca/nexium-prime.webp" alt="" width="30" height="30" />Uma produção <b>Nexium Prime</b></p></div>
         <nav aria-label="Rodapé"><a href="#plenario">Plenário</a><a href="#federacao">Federação</a><a href="#despacho">Despacho</a><a href="#conta">Economia</a><a href="#perguntas">Perguntas</a><a href={links.entrar}>Entrar</a><a href={links.cadastro}>Criar conta</a></nav>
         <p className="np-legal">Partidos, bancadas, instituições e dados de partida são reais. Acontecimentos, votos e falas durante o mandato são simulação e não representam posições de pessoas reais. © 2026 NEXPÚBLICA.</p>
       </div></footer>

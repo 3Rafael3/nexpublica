@@ -1,5 +1,12 @@
 # Histórico do projeto
 
+## 2026-11-29 · Logo própria e polimento do estilo
+- Logo nova da NEXPÚBLICA (`Simbolo`, SVG): um N dourado cujas torres terminam em orelhas de gato, cortado pela faixa presidencial em branco. Substitui o monograma NP no jogo, na landing e no ícone do site (`public/icon.svg`); o NP fica só na assinatura "Uma produção Nexium Prime".
+- O símbolo tem vida: a faixa se desenha ao carregar e as orelhas mexem quando o cursor passa.
+- Polimento geral: grão fino no fundo, cartões com fio dourado e sombra macia, botão dourado com relevo e brilho que atravessa, mola ao apertar, foco e seleção dourados, barras de rolagem finas, campos com realce ao focar.
+- `ChuvaDourada`: lâminas douradas e prateadas caem uma vez quando o governo vence a votação final (não em impeachment, denúncia, veto derrubado ou decreto sustado). Posições fixas por índice, sem sorteio.
+- Tudo respeita movimento reduzido. Só aparência: motor, regras e saves não mudaram.
+
 ## 2026-11-28 · Jogo na identidade Nexium Prime
 - As telas do jogo deixaram o verde-noite e as fontes Unbounded/Instrument Sans. Os tokens escuros em `:root` passaram para preto neutro, dourado champanhe e prata, e `--display`/`--body` para Segoe UI e equivalentes do sistema. O link do Google Fonts saiu do `layout.tsx`: o site não baixa mais nenhuma fonte.
 - `Simbolo` agora é o monograma NP; o logotipo virou "Nexpública" em caixa normal. Ícone do site em `public/icon.png`.

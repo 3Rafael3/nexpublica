@@ -2,10 +2,23 @@
 import { useEffect, useRef, useState } from 'react';
 import {travarFundoDoDialogo} from './rolagemDialogo';
 
-/** Símbolo da marca: o monograma dourado da Nexium Prime. `cor` e `faixa` ficaram só por compatibilidade. */
-export function Simbolo({ className, style, titulo }: { className?: string; style?: React.CSSProperties; cor?: string; faixa?: string; titulo?: string }) {
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img src="/marca/nexium-prime.webp" alt={titulo ?? ''} aria-hidden={titulo ? undefined : true} className={className} style={style} width={28} height={28} />;
+/**
+ * Símbolo da NEXPÚBLICA: um N cujas torres terminam em orelhas de gato (Nexcat), cortado pela faixa presidencial.
+ * `mono` desenha tudo na cor do texto, para papel e impressos. `cor` e `faixa` ficaram só por compatibilidade.
+ */
+export function Simbolo({ className, style, titulo, mono }: { className?: string; style?: React.CSSProperties; cor?: string; faixa?: string; titulo?: string; mono?: boolean }) {
+  const ouro = mono ? 'currentColor' : 'url(#nx-ouro)', faixa = mono ? 'currentColor' : 'url(#nx-faixa)';
+  return (
+    <svg viewBox="0 0 64 64" className={`simbolo${className ? ` ${className}` : ''}`} style={style} role={titulo ? 'img' : undefined} aria-label={titulo} aria-hidden={titulo ? undefined : true}>
+      {!mono && <defs>
+        <linearGradient id="nx-ouro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#F3DFAE" /><stop offset=".55" stopColor="#D6B26E" /><stop offset="1" stopColor="#9C7A3E" /></linearGradient>
+        <linearGradient id="nx-faixa" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#FFFFFF" /><stop offset="1" stopColor="#CFD0CD" /></linearGradient>
+      </defs>}
+      <path className="sb-orelha sb-esq" d="M14 52V11l11.2 12.5V52z" fill={ouro} />
+      <path className="sb-orelha sb-dir" d="M50 52V11L38.8 23.5V52z" fill={ouro} />
+      <path className="sb-faixa" d="M14 24.5h11.6L50 52H38.4z" fill={faixa} opacity={mono ? 0.55 : 1} />
+    </svg>
+  );
 }
 
 export function Logo({ href = '/', curto }: { href?: string; curto?: boolean }) {

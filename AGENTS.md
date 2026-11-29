@@ -123,7 +123,10 @@ O jogo usa pessoas e instituições reais. Regras:
   Uma só família de letra: Segoe UI Variable com os equivalentes do sistema, por `--display` e `--body`. **Não carregue
   fontes da web** nem acrescente outra família. Títulos em peso 700 com espaçamento negativo; caixa alta só em rótulos
   pequenos (`.lbl`). Tokens em `:root` no topo de `globals.css`; o bloco "Jogo no padrão Nexium Prime", no fim, manda.
-  O símbolo é o monograma NP (`public/marca/nexium-prime.webp`, componente `Simbolo`).
+  O símbolo da NEXPÚBLICA é o N com orelhas de gato e a faixa presidencial (componente `Simbolo`, SVG; `mono` para
+  papel). O monograma NP (`public/marca/nexium-prime.webp`) aparece só na assinatura "Uma produção Nexium Prime".
+- Tom: elegante e sério, com graça nos detalhes. Movimento curto e com propósito (orelhas do símbolo, brilho no botão
+  dourado, chuva dourada em votação vencida pelo governo). Nada de emoji, cor berrante ou animação em laço que distraia.
 - Cores de partido continuam valendo onde significam partido (mapa eleitoral, bancadas). Aprovação usa a escala dourada.
 - Celular primeiro: confira em **320px, 390px e computador**. Menu do celular = doca com a cúpula (encerrar o mês).
 - **Legibilidade**: nada de reticências cortando rótulo (quebre linha); texto sobre foto sempre com véu e sombra;
