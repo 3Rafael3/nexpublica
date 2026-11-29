@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
 import { MALHA_UF } from '@/components/jogo/malha-uf';
 
-export interface MapaBrasil3DProps { valores: Record<string, number>; selecionada: string; onSelecionar: (uf: string) => void; movimento: boolean; ativo?: boolean }
+export interface MapaBrasil3DProps { valores: Record<string, number>; selecionada: string; onSelecionar: (uf: string) => void; movimento: boolean; ativo?: boolean; /** Aproxima a câmera (1 = enquadramento da landing). */ zoom?: number }
 
 const ESC = 1 / 30, ALT = 3;
 const ESCURO = new THREE.Color('#2b1e0c'), OURO = new THREE.Color('#e9b851'), CLARO = new THREE.Color('#fff1c4');
@@ -86,7 +86,7 @@ function Pais({ valores, selecionada, onSelecionar, movimento }: MapaBrasil3DPro
 export default function MapaBrasil3D(props: MapaBrasil3DProps) {
   return (
     <div className="np-mapa-cena">
-      <Canvas frameloop={props.ativo === false ? 'never' : 'always'} dpr={[1, 2]} camera={{ fov: 34, near: 0.1, far: 100, position: [0, 22.5, 23.5] }} gl={{ antialias: true, alpha: true }} onCreated={({ camera }) => camera.lookAt(0, 0, 0.4)}>
+      <Canvas frameloop={props.ativo === false ? 'never' : 'always'} dpr={[1, 2]} camera={{ fov: 34, near: 0.1, far: 100, position: [0, 22.5 / (props.zoom ?? 1), 23.5 / (props.zoom ?? 1)] }} gl={{ antialias: true, alpha: true }} onCreated={({ camera }) => camera.lookAt(0, 0, 0.4)}>
         <ambientLight intensity={0.55} />
         <directionalLight position={[-8, 14, 6]} intensity={2.2} color="#fff1d0" />
         <pointLight position={[7, 5, 8]} intensity={60} distance={30} color="#ffb84a" />

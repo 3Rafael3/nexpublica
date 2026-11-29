@@ -1,5 +1,6 @@
 'use client';
 import {menosMovimento} from '@/components/ui/anima';
+import {MapaRelevo} from './MapaRelevo';
 import { useMemo, useState } from 'react';
 import { Caricatura } from '@/components/ui/Caricatura';
 import { realPorNome } from '@/engine/reais';
@@ -24,6 +25,7 @@ export default function FederacaoPainel({s,onAcao,ufInicial}:{s:EstadoJogo;onAca
     <div className="head"><h2>Aprovação em cada estado</h2><span className="pill sim">Simulação · {dataMes(s.mes)}</span></div>
     <p className="muted">{s.nome} · {s.partido}. Selecione uma UF para entender a avaliação e conversar com seu governo.</p>
     <div className="rotina-acoes"><button className="btn ghost" onClick={()=>document.getElementById('motivos-aprovacao-uf')?.scrollIntoView({behavior:menosMovimento()?'auto':'smooth',block:'start'})}>Entender a aprovação</button><button className="btn ghost" onClick={()=>document.getElementById('conversa-governador-uf')?.scrollIntoView({behavior:menosMovimento()?'auto':'smooth',block:'start'})}>Conversar com {gov.nome}</button></div>
+    <MapaRelevo valores={mapa} uf={uf} onSelecionar={k=>{setUf(k);setAviso('');}} />
     <MapaUF uf={mapa} rotulo="Aprovação estadual da sua partida" natureza="aprovacao" {...cor} governo="var(--ouro)" estadoSelecionado={uf} onSelecionar={k=>{setUf(k);setAviso('');}} />
     <section className="uf-resumo" key={`resumo:${uf}`} aria-label={`Agenda territorial de ${UF_DADOS[uf].nome}`}><header><span className="lbl">Em foco / {uf}</span><h3>O que está na agenda do estado.</h3></header><div className="uf-resumo-indices"><div><span>Prioridade educacional</span><b>{f(perfil.necessidades.educacao,0)}<small> / 100</small></b></div><div><span>Prioridade de infraestrutura</span><b>{f(perfil.necessidades.infraestrutura,0)}<small> / 100</small></b></div><div><span>Acordos técnicos em andamento</span><b>{e.acordos.filter(a=>a.concluido==null).length}</b></div></div><p className="dim">Prioridades são índices do modelo derivados do Censo 2022, não indicadores oficiais de desempenho.</p><h4>Programas federais direcionados</h4>{programas.length?<ul>{programas.map(p=><li key={p.medida.id}><b>{p.medida.n}</b><span>{s.vig.some(v=>v.id===p.medida.id)?'Em vigor · efeitos conforme a maturação do programa':'Em tramitação · ainda sem efeitos'}</span></li>)}</ul>:<p className="muted">Nenhum programa próprio direcionado a esta UF em vigor ou em tramitação. Medidas nacionais também podem afetar o estado.</p>}<p className="dim">O registro de um programa não representa obra ou serviço entregue.</p></section>
     <div className="estado-explicacao" id="motivos-aprovacao-uf" key={`motivos:${uf}`}>

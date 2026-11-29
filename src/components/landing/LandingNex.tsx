@@ -271,8 +271,8 @@ const CRISES: [string, string, string][] = [['ev-enchente', 'Enchentes', 'Socorr
 const NUMEROS: [number, string][] = [[513, 'deputados'], [81, 'senadores'], [27, 'governadores'], [48, 'meses de mandato']];
 const OBRAS: [string, string, boolean][] = [
   ['Plenário em 3D', 'As votações da Câmara e do Senado já acontecem num plenário tridimensional dentro do jogo.', true],
-  ['Mapa do Brasil em 3D', 'A aba País com os 27 estados em relevo, respondendo à aprovação e às crises do mandato.', false],
-  ['NEX, assessor de gabinete', 'Um assessor que lê a medida antes de você assinar e aponta quem vai reagir.', false],
+  ['Mapa do Brasil em relevo', 'Na aba País, os 27 estados sobem e descem com a aprovação do seu governo.', true],
+  ['NEX, assessor de gabinete', 'Um gato em 3D que acompanha o seu mandato e avisa o que pede atenção a cada mês.', true],
   ['Ranking e conquistas', 'Nota do mandato conferida no servidor e coleção de feitos.', false],
   ['Modo multiplayer', 'Governo, Congresso e oposição disputados entre jogadores.', false],
 ];

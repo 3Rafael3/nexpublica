@@ -1,5 +1,12 @@
 # Histórico do projeto
 
+## 2026-11-29 · NEX em 3D, mapa em relevo e capa de fim de mandato
+- **NEX, assessor de gabinete** (`ui/Nex3D.tsx`, `jogo/NexAssessor.tsx`): um gato modelado em 3D só com formas do Three.js (sem arquivo de modelo), com a faixa presidencial. Pisca, acompanha o cursor, mexe orelhas e rabo, e muda o olhar conforme o tom do conselho. Fica na tela Agora e apresenta, um por vez, os conselhos que `dicas(s)` já calculava. Não gera texto novo nem altera a partida. Sem WebGL, aparece o símbolo no lugar.
+- **Mapa em relevo na aba País** (`jogo/MapaRelevo.tsx`): reaproveita o `MapaBrasil3D` da landing, agora com a aprovação estadual da partida como altura (20% no chão, 75% no topo). Seleção sincronizada com o mapa plano; pode ser ocultado e a escolha fica no aparelho (`nex-mapa-relevo`). `MapaBrasil3D` ganhou `zoom`.
+- **Fim de mandato como capa de revista** (`Final`, em `Modais.tsx`): nota em letra metálica, manchete, seis números, carimbos e chuva dourada em caso de vitória. Botão "Compartilhar resultado" usa o compartilhamento do aparelho ou copia um resumo. Os números continuam vindo de `notaFinal()`.
+- Landing: "Em obras" marca o mapa em relevo e o NEX como no ar.
+- Conferido no navegador de teste em 1366px e 390px; a capa foi vista com um mandato jogado até o fim pelo jogador automático (`robo.ts`) numa página temporária, já removida.
+
 ## 2026-11-29 · Logo própria e polimento do estilo
 - Logo nova da NEXPÚBLICA (`Simbolo`, SVG): um N dourado cujas torres terminam em orelhas de gato, cortado pela faixa presidencial em branco. Substitui o monograma NP no jogo, na landing e no ícone do site (`public/icon.svg`); o NP fica só na assinatura "Uma produção Nexium Prime".
 - O símbolo tem vida: a faixa se desenha ao carregar e as orelhas mexem quando o cursor passa.

@@ -1,7 +1,7 @@
 'use client';
 import Consequencias from './Consequencias';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Hemiciclo, Modal } from '@/components/ui/basicos';
+import { Hemiciclo, Modal, Simbolo } from '@/components/ui/basicos';
 import { PlenarioVotacao } from '@/components/ui/PlenarioVotacao';
 import { ChuvaDourada } from '@/components/ui/ChuvaDourada';
 import { Caricatura } from '@/components/ui/Caricatura';
@@ -378,19 +378,41 @@ export function Final({ s, onNovo, onLista }: { s: EstadoJogo; onNovo: () => voi
   const t = s.fim!.tipo === 'impeachment' ? `Afastado em ${dataMes(s.mes)}`
     : u?.sucessor ? (u.venceu ? `Seu sucessor venceu${turno}, com ${f(s.fim!.pct!)}%` : `Seu campo perdeu${turno}: ${f(s.fim!.pct!)}%`)
     : s.fim!.tipo === 'eleito' ? `Reeleito${turno} com ${f(s.fim!.pct!)}% dos votos válidos` : `Derrotado${turno}: ${f(s.fim!.pct!)}% dos votos válidos`;
+  const venceu = s.fim!.tipo === 'eleito' || !!u?.venceu;
+  const arte = s.fim!.tipo === 'impeachment' ? 'congresso' : venceu ? 'posse' : 'eleicao';
+  const [copiado, setCopiado] = useState(false);
+  const resumo = `Meu mandato na Nexpública: nota ${n.letra} (${n.nota} pontos). ${t}. Aprovação final ${Math.round(s.op.aprov)}%, inflação ${f(e.ipca)}%, desemprego ${f(e.desemprego)}%.`;
+  const compartilhar = async () => {
+    try {
+      if (navigator.share) await navigator.share({ title: 'Nexpública', text: resumo, url: location.origin });
+      else { await navigator.clipboard.writeText(`${resumo} ${location.origin}`); setCopiado(true); }
+    } catch { /* a pessoa cancelou ou o navegador não permite: nada a fazer */ }
+  };
   return (
     <Modal onFechar={onLista} rotulo="Resultado do mandato">
-      <div className="final-img" style={{ ['--img' as string]: `url(/arte/${s.fim!.tipo === 'impeachment' ? 'congresso' : 'eleicao'}.webp)` }} aria-hidden="true">
-        <FundoVideo src={`/arte/video/${s.fim!.tipo === 'impeachment' ? 'congresso' : 'eleicao'}.mp4`} poster={`/arte/${s.fim!.tipo === 'impeachment' ? 'congresso' : 'eleicao'}.webp`} />
-      </div>
-      <div className="lbl">Fim de mandato · {s.nome} ({s.partido}) · 5 de janeiro de 2031</div>
-      <h2>{t}</h2>
-      {s.fim!.motivo && <p className="muted" style={{ fontSize: 14 }}>{s.fim!.motivo}</p>}
-      <div className="row" style={{ alignItems: 'flex-end', gap: 18 }}><div className="nota">{n.letra}</div><div><div className="num" style={{ fontSize: 24, fontWeight: 700 }}>{n.nota} pontos</div><div className="muted" style={{ fontSize: 13 }}>Aprovação final {Math.round(s.op.aprov)}% · PIB médio {f(n.pibM)}%</div></div></div>
-      <div className="deltas d4"><div><span>Inflação</span><b className="num">{f(e.ipca)}%</b></div><div><span>Desemprego</span><b className="num">{f(e.desemprego)}%</b></div><div><span>Dívida</span><b className="num">{f(e.dbgg)}%</b></div><div><span>Promessas</span><b className="num">{n.cumpridos}/{s.comp.length}</b></div></div>
+      {/* Capa de revista: o mandato vira uma edição histórica. Os números são os mesmos de notaFinal(). */}
+      <article className="capa" data-nota={n.letra}>
+        <div className="capa-fundo" style={{ ['--img' as string]: `url(/arte/${arte}.webp)` }} aria-hidden="true" />
+        {venceu && <ChuvaDourada />}
+        <header className="capa-topo"><span className="capa-marca"><Simbolo />Nexpública</span><small>Edição histórica · fim de mandato</small></header>
+        <div className="capa-nota"><b aria-label={`Nota ${n.letra}`}>{n.letra}</b><span className="num">{n.nota} pontos</span></div>
+        <div className="capa-manchete">
+          <span className="lbl">{s.nome} ({s.partido})</span>
+          <h2>{t}</h2>
+          {s.fim!.motivo && <p>{s.fim!.motivo}</p>}
+        </div>
+        <dl className="capa-numeros">
+          <div><dt>Aprovação final</dt><dd className="num">{Math.round(s.op.aprov)}%</dd></div>
+          <div><dt>PIB médio</dt><dd className="num">{f(n.pibM)}%</dd></div>
+          <div><dt>Inflação</dt><dd className="num">{f(e.ipca)}%</dd></div>
+          <div><dt>Desemprego</dt><dd className="num">{f(e.desemprego)}%</dd></div>
+          <div><dt>Dívida</dt><dd className="num">{f(e.dbgg)}%</dd></div>
+          <div><dt>Promessas</dt><dd className="num">{n.cumpridos}/{s.comp.length}</dd></div>
+        </dl>
+        {n.carimbos.length > 0 && <div className="carimbos">{n.carimbos.map(([c, k]) => <span key={c} className={`carimbo ${k}`}>{c}</span>)}</div>}
+      </article>
       <ResultadoEleicao s={s} />
-      <div className="carimbos">{n.carimbos.map(([c, k]) => <span key={c} className={`carimbo ${k}`}>{c}</span>)}</div>
-      <div className="row"><button className="btn ghost" onClick={onLista}>Meus mandatos</button><button className="btn gold" style={{ flex: 1 }} onClick={onNovo}>Novo mandato</button></div>
+      <div className="row"><button className="btn ghost" onClick={onLista}>Meus mandatos</button><button className="btn ghost" onClick={() => void compartilhar()}>{copiado ? 'Resumo copiado' : 'Compartilhar resultado'}</button><button className="btn gold" style={{ flex: 1 }} onClick={onNovo}>Novo mandato</button></div>
     </Modal>
   );
 }
