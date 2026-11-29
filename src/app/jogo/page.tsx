@@ -7,6 +7,8 @@ export const metadata = { title: 'Gabinete' };
 export const dynamic = 'force-dynamic';
 
 export default async function Page({searchParams}:{searchParams?:{secao?:string}}) {
+  // Sem Supabase configurado não há conta para abrir: leva ao modo visitante em vez de falhar.
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL) redirect('/jogar');
   const sb = criaClienteServidor();
   const { data: { user } } = await sb.auth.getUser();
   if (!user) redirect(`/entrar?destino=${encodeURIComponent(paginaCentral(searchParams?.secao)?`/jogo?secao=${searchParams?.secao}`:'/jogo')}`);

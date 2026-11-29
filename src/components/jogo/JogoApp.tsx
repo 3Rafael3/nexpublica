@@ -153,7 +153,7 @@ function persistenciaNuvem(uid: string): Persistencia {
     async abandonar(id) { const { error } = await sb.from('mandatos').update({ status: 'abandonado' }).eq('id', id); if (error) throw error; },
   };
 }
-/** Modo local, só para desenvolvimento sem Supabase. */
+/** Modo local: desenvolvimento (/dev/jogo) e visitante (/jogar), salvando só no navegador. */
 function persistenciaLocal(): Persistencia {
   const ler = (): Record<string, EstadoJogo> => { try { return JSON.parse(localStorage.getItem('rep-dev') || '{}'); } catch { return {}; } };
   const grava = (x: Record<string, EstadoJogo>) => { localStorage.setItem('rep-dev', JSON.stringify(x)); };

@@ -1,5 +1,9 @@
 # Histórico do projeto
 
+## 2026-11-29 · Modo visitante
+- Nova rota pública `/jogar`: o jogo completo sem conta, salvando só no navegador (mesma persistência local do `/dev/jogo`, que continua só em desenvolvimento). Gabinete com IA e capítulos narrativos seguem exigindo login e avisam isso.
+- Enquanto o Supabase não estiver configurado, os botões da landing levam ao modo visitante em vez do cadastro.
+
 ## 2026-11-29 · NEX em 3D, mapa em relevo e capa de fim de mandato
 - **NEX, assessor de gabinete** (`ui/Nex3D.tsx`, `jogo/NexAssessor.tsx`): um gato modelado em 3D só com formas do Three.js (sem arquivo de modelo), com a faixa presidencial. Pisca, acompanha o cursor, mexe orelhas e rabo, e muda o olhar conforme o tom do conselho. Fica na tela Agora e apresenta, um por vez, os conselhos que `dicas(s)` já calculava. Não gera texto novo nem altera a partida. Sem WebGL, aparece o símbolo no lugar.
 - **Mapa em relevo na aba País** (`jogo/MapaRelevo.tsx`): reaproveita o `MapaBrasil3D` da landing, agora com a aprovação estadual da partida como altura (20% no chão, 75% no topo). Seleção sincronizada com o mapa plano; pode ser ocultado e a escolha fica no aparelho (`nex-mapa-relevo`). `MapaBrasil3D` ganhou `zoom`.
